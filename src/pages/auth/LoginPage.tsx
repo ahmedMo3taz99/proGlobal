@@ -7,6 +7,7 @@ import { defaultCountry, toE164 } from '../../data/countries';
 import { Alert, Button, Field, PasswordField, PhoneField } from '../../components/store/ui';
 import { safeNext } from '../../components/store/AccountButton';
 import AuthFrame, { EMAIL_RE, phoneDigitsOk } from './AuthFrame';
+import { SIGNUP_ENABLED } from '../../lib/store';
 
 type Mode = 'phone' | 'email';
 
@@ -70,7 +71,10 @@ export default function LoginPage() {
 
   return (
     <AuthFrame eyebrow={t('auth.login_eyebrow')} title={t('auth.login_title')} sub={t('auth.login_sub')}
-      footer={<>{t('auth.no_account')} <Link to={`/register${nextQs}`} className="text-[#C084FC] hover:text-[#F0F0FF] font-semibold transition-colors">{t('auth.create_account')}</Link></>}>
+      footer={SIGNUP_ENABLED
+        ? <>{t('auth.no_account')} <Link to={`/register${nextQs}`} className="text-[#C084FC] hover:text-[#F0F0FF] font-semibold transition-colors">{t('auth.create_account')}</Link></>
+        // No WhatsApp sender yet: accounts are created by the first purchase.
+        : <span className="block max-w-sm mx-auto leading-relaxed">{t('auth.auto_account')}</span>}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         <div role="tablist" aria-label={t('auth.sign_in_with')} className="flex gap-1 p-1 rounded-xl bg-[#030303] border border-[#1A1A2E]">
           {tab('phone', t('auth.phone'))}
@@ -88,9 +92,11 @@ export default function LoginPage() {
           <div>
             <PasswordField label={t('auth.password')} autoComplete="current-password" required
               value={password} onChange={e => setPassword(e.target.value)} error={errors.password} />
-            <div className="mt-2 text-end">
-              <Link to="/forgot-password" className="font-body text-xs text-[#F0F0FF]/45 hover:text-[#C084FC] transition-colors">{t('auth.forgot')}</Link>
-            </div>
+            {SIGNUP_ENABLED && (
+              <div className="mt-2 text-end">
+                <Link to="/forgot-password" className="font-body text-xs text-[#F0F0FF]/45 hover:text-[#C084FC] transition-colors">{t('auth.forgot')}</Link>
+              </div>
+            )}
           </div>
         </fieldset>
 

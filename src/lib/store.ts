@@ -9,3 +9,10 @@ export const FAILURE_STATUSES: ReadonlySet<string> = new Set(['failed', 'cancell
 
 export const isPaid = (status: unknown) => SUCCESS_STATUSES.has(String(status ?? '').toLowerCase());
 export const isFailed = (status: unknown) => FAILURE_STATUSES.has(String(status ?? '').toLowerCase());
+
+/**
+ * Self-service sign-up and password reset need ProGlobal's WhatsApp code sender.
+ * Until VITE_SIGNUP_ENABLED=1, /register and /forgot-password redirect to /login
+ * and accounts are created by the first (guest) checkout.
+ */
+export const SIGNUP_ENABLED = import.meta.env.VITE_SIGNUP_ENABLED === '1';

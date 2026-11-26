@@ -6,7 +6,8 @@
 // Demo data:
 //   sign in:   phone +966 500000000  or  demo@proglobal.test  /  demo12345
 //   OTP:       123456 (register + forgot password)
-//   coupons:   PG10 (10%), LAUNCH50 ($50 off), FREE100 (100% → activated without payment)
+//   coupons:   PG10 (10%), LAUNCH50 ($50 off), FREE100 (100% → activated without payment),
+//              PG50 (50%, the promotion-popup offer, ends 2026-11-30T19:59:59Z)
 //   failures:  a guest name/email containing "fail" makes the card payment fail
 // Card orders confirm ~6 s after creation, crypto orders ~20 s.
 import type { RawResponse, Transport } from './api';
@@ -43,6 +44,7 @@ const COUPONS: Record<string, { type: 'percent' | 'fixed'; value: number }> = {
   PG10: { type: 'percent', value: 10 },
   LAUNCH50: { type: 'fixed', value: 50 },
   FREE100: { type: 'percent', value: 100 },
+  PG50: { type: 'percent', value: 50 },
 };
 
 const MONTHS: Record<string, number> = { '1month': 1, '6month': 6, '12month': 12 };
@@ -236,6 +238,10 @@ async function handle(method: string, path: string, query: URLSearchParams, body
     const d = discountFor(s('coupon_code'), p.price);
     if (d.error) return fail(400, L('Invalid or expired coupon code', 'كود الخصم غير صحيح أو منتهي الصلاحية'));
     return ok({ coupon: { code: s('coupon_code').toUpperCase() }, original_price: p.price, discount_amount: d.discount, final_price: Math.max(0, p.price - d.discount), item: { id: p.id, type: 'package' } });
+  }
+
+  if (method === 'GET' && path === 'public/promotion-popup') {
+    return ok({ enabled: false, coupon_offer: { code: 'PG50', value: 50, value_type: 'percent', ends_at: '2026-11-30T19:59:59Z', once_per_customer: true, bonus_days: 30 } });
   }
 
   // ---------------------------------------------------------------- payments

@@ -163,7 +163,7 @@ export function PhoneField({ label, country, onCountry, value, onChange, onBlur,
         <div className="relative shrink-0">
           <select aria-label={t('auth.country_code')} value={country.iso} disabled={disabled}
             onChange={e => { const c = COUNTRIES.find(x => x.iso === e.target.value); if (c) onCountry(c); }}
-            className="appearance-none h-full bg-transparent ps-3 pe-7 py-3 font-body text-base sm:text-sm text-[#F0F0FF] focus:outline-none cursor-pointer border-e border-[#1A1A2E] rounded-s-xl">
+            className="appearance-none h-full w-[7.5rem] sm:w-[9.5rem] truncate bg-transparent ps-3 pe-7 py-3 font-body text-base sm:text-sm text-[#F0F0FF] focus:outline-none cursor-pointer border-e border-[#1A1A2E] rounded-s-xl">
             {COUNTRIES.map(c => (
               <option key={c.iso} value={c.iso} className="bg-[#0D0D0D]">
                 {c.flag} +{c.dial} {isAr ? c.ar : c.en}

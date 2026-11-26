@@ -5,7 +5,7 @@
 // `Accept-Language`. The JWT lives in localStorage under `pg_token`.
 import i18n from '../i18n';
 import type {
-  ApiPackage, ApiProduct, AuthResult, CouponCheck, CreateOrderBody, CreatedOrder, Envelope,
+  ApiPackage, ApiProduct, AuthResult, CouponCheck, CouponOffer, CreateOrderBody, CreatedOrder, Envelope,
   ForgotSendResult, ForgotVerifyResult, Lang, OrderStatus, OrdersResponse, PackageOrder, Paginated,
   PasswordSetResult, PaymentMethod, RegisterStart, SubscriptionsResponse, ApiUser,
 } from './types';
@@ -239,6 +239,8 @@ export const api = {
     request<CouponCheck>('frontend/coupons/validate', {
       method: 'POST', body: { coupon_code, item_id: packageId, item_type: 'package' },
     }),
+
+  promotionPopup: () => request<{ coupon_offer?: CouponOffer | null }>('public/promotion-popup', { auth: false }),
 
   // Payments (routes/api/v1/public.php, user.php)
   paymentMethods: () => request<PaymentMethod[]>('public/payment-methods', { auth: false }),

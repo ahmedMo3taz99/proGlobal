@@ -8,7 +8,10 @@
     "products": "Trading Bots",
     "signin": "Sign in",
     "account": "My account",
-    "home": "Home"
+    "home": "Home",
+    "main": "Main navigation",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu"
   },
   "hero": {
     "badge": "AI-Powered Trading · Est. 2018 · London",
@@ -213,7 +216,8 @@
     "send_code": "Send code",
     "verify": "Verify",
     "new_password": "New password",
-    "save_password": "Save password"
+    "save_password": "Save password",
+    "auto_account": "No account yet? It's created automatically with your first purchase."
   },
   "store": {
     "offline_title": "The store is offline",

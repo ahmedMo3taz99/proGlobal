@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_MOCK_API?: string;
   /** "1" turns on accounts, checkout and payments; anything else = marketing site only. */
   readonly VITE_STORE_ENABLED?: string;
+  /** "1" enables /register and /forgot-password (needs the WhatsApp OTP sender). */
+  readonly VITE_SIGNUP_ENABLED?: string;
   readonly VITE_WHATSAPP?: string;
   readonly VITE_EMAIL?: string;
   readonly VITE_COMPANY_REG?: string;

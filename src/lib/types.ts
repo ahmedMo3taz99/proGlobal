@@ -76,6 +76,16 @@ export interface PaymentMethod {
   is_active: boolean;
 }
 
+/** GET public/promotion-popup → data.coupon_offer (null when no live offer). */
+export interface CouponOffer {
+  code: string;
+  value: number;
+  value_type: 'percent' | 'fixed' | string;
+  ends_at: string;
+  once_per_customer?: boolean;
+  bonus_days?: number | null;
+}
+
 export interface CouponCheck {
   original_price: number;
   discount_amount: number;

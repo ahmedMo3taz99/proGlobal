@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { CRYPTO_CURRENCIES, nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
 import { ltr, money } from '../../lib/format';
+import { claimedCode } from '../../lib/offer';
 import type { CouponCheck, PaymentMethodCode } from '../../lib/types';
 import { defaultCountry, localDigits } from '../../data/countries';
 import BotVisual from '../../components/BotVisual';
@@ -84,8 +85,8 @@ export default function CheckoutPage() {
   const discount = coupon ? Math.min(coupon.discount_amount, price) : 0;
   const total = coupon ? Math.max(0, coupon.final_price) : price;
 
-  const applyCoupon = async () => {
-    const code = couponInput.trim().toUpperCase();
+  const applyCoupon = async (override?: string) => {
+    const code = (override ?? couponInput).trim().toUpperCase();
     if (!code || couponBusy) return;
     setCouponBusy(true);
     setCouponError('');
@@ -99,6 +100,18 @@ export default function CheckoutPage() {
       setCouponBusy(false);
     }
   };
+
+  // A code claimed from the promotion popup is filled in and checked once; the customer can change it.
+  const autoApplied = useRef(false);
+  useEffect(() => {
+    if (autoApplied.current || !hit) return;
+    autoApplied.current = true;
+    const code = claimedCode();
+    if (!code) return;
+    setCouponInput(code);
+    void applyCoupon(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hit]);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -333,7 +346,7 @@ export default function CheckoutPage() {
                     onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void applyCoupon(); } }}
                     error={couponError || undefined} placeholder="PROMO2026" />
                 </div>
-                <Button type="button" variant="ghost" onClick={applyCoupon} loading={couponBusy} disabled={!couponInput.trim()} className="mt-[26px] !py-3">
+                <Button type="button" variant="ghost" onClick={() => void applyCoupon()} loading={couponBusy} disabled={!couponInput.trim()} className="mt-[26px] !py-3">
                   {t('checkout.apply')}
                 </Button>
               </div>

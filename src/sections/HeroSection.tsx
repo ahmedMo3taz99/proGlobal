@@ -1,22 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import ParticleGlobe from '../components/ParticleGlobe';
-import LangToggle from '../components/LangToggle';
-import Logo from '../components/Logo';
-import AccountButton from '../components/store/AccountButton';
 import { scrollTo } from '../utils/scrollTo';
 
 interface Props { onOpenModal: () => void; }
 
-const navLinks = [
-  { key: 'services', id: 'services' },
-  { key: 'tools', id: 'tools' },
-  { key: 'platforms', id: 'platforms' },
-  { key: 'join', id: 'join' },
-];
 
 const dots = [
   { top: '18%', start: '8%',  opacity: 0.5,  dur: 5,   delay: 0 },
@@ -43,7 +32,6 @@ const accentWords = ['Smarter', 'أذكى'];
 export default function HeroSection({ onOpenModal }: Props) {
   const { t } = useTranslation();
   const heroRef = useRef<HTMLElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -89,75 +77,6 @@ export default function HeroSection({ onOpenModal }: Props) {
           />
         ))}
       </div>
-
-      {/* Navbar */}
-      <nav className="absolute top-0 start-0 end-0 z-50 px-4 sm:px-6 md:px-12 py-5 flex items-center justify-between gap-3">
-        <Logo />
-
-        {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-8">
-          <Link to="/bots"
-            className="font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider uppercase transition-colors duration-300 cursor-pointer">
-            {t('nav.products')}
-          </Link>
-          {navLinks.map(({ key, id }) => (
-            <span key={key} onClick={() => scrollTo(id)}
-              className="font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider uppercase transition-colors duration-300 cursor-pointer">
-              {t(`nav.${key}`)}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
-          <LangToggle />
-          <span className="hidden sm:block"><AccountButton /></span>
-          <button onClick={onOpenModal}
-            className="hidden sm:block bg-[#9333EA] text-[#030303] font-body font-semibold text-[10px] sm:text-xs px-3 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-[#F0F0FF] transition-all duration-300 tracking-wider uppercase cursor-pointer whitespace-nowrap">
-            {t('nav.cta')}
-          </button>
-          {/* Hamburger */}
-          <button onClick={() => setMenuOpen(v => !v)}
-            aria-label="Menu" aria-expanded={menuOpen}
-            className="md:hidden w-9 h-9 rounded-full border border-[#1A1A2E] flex flex-col items-center justify-center gap-[5px] hover:border-[#9333EA]/40 transition-colors cursor-pointer">
-            <span className={`block w-4 h-px bg-[#F0F0FF]/70 origin-center transition-transform duration-300 ${menuOpen ? 'rotate-45 translate-y-[6px]' : ''}`}/>
-            <span className={`block w-4 h-px bg-[#F0F0FF]/70 transition-opacity duration-300 ${menuOpen ? 'opacity-0' : ''}`}/>
-            <span className={`block w-4 h-px bg-[#F0F0FF]/70 origin-center transition-transform duration-300 ${menuOpen ? '-rotate-45 -translate-y-[6px]' : ''}`}/>
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile full-screen menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="fixed inset-0 z-40 bg-[#030303]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 md:hidden"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}>
-            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }}>
-              <Link to="/bots" onClick={() => setMenuOpen(false)}
-                className="font-display font-bold text-2xl text-[#F0F0FF]/70 hover:text-[#9333EA] transition-colors cursor-pointer">
-                {t('nav.products')}
-              </Link>
-            </motion.div>
-            {navLinks.map(({ key, id }, i) => (
-              <motion.span key={key} onClick={() => { scrollTo(id); setMenuOpen(false); }}
-                initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: (i + 1) * 0.06, duration: 0.3 }}
-                className="font-display font-bold text-2xl text-[#F0F0FF]/70 hover:text-[#9333EA] transition-colors cursor-pointer">
-                {t(`nav.${key}`)}
-              </motion.span>
-            ))}
-            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: (navLinks.length + 1) * 0.06, duration: 0.3 }}>
-              <AccountButton large onNavigate={() => setMenuOpen(false)} />
-            </motion.div>
-            <motion.button onClick={() => { onOpenModal(); setMenuOpen(false); }}
-              initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}
-              className="bg-[#9333EA] text-[#030303] font-body font-bold text-sm px-8 py-3.5 rounded-full hover:bg-[#F0F0FF] transition-all duration-300 cursor-pointer">
-              {t('nav.cta')}
-            </motion.button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Content */}
       <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-start lg:items-center px-4 sm:px-6 md:px-12 pt-20 pb-10 sm:pt-28 sm:pb-16">

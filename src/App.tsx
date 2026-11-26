@@ -1,12 +1,12 @@
 import './i18n';
 import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import GetStartedModal from './components/GetStartedModal';
-import LangToggle from './components/LangToggle';
-import Logo from './components/Logo';
+import SiteHeader from './components/SiteHeader';
+import CouponOfferPopup from './components/store/CouponOfferPopup';
 import HeroSection from './sections/HeroSection';
 import StatsSection from './sections/StatsSection';
 import BotsSection from './sections/BotsSection';
@@ -18,8 +18,8 @@ import Footer from './sections/Footer';
 import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import { AuthProvider } from './lib/auth';
-import AccountButton, { RequireAuth } from './components/store/AccountButton';
-import { STORE_ENABLED } from './lib/store';
+import { RequireAuth } from './components/store/AccountButton';
+import { SIGNUP_ENABLED, STORE_ENABLED } from './lib/store';
 
 // Store pages load on demand so the marketing pages stay as light as before.
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
@@ -47,29 +47,14 @@ function HomePage({ onOpenModal }: { onOpenModal: () => void }) {
   );
 }
 
-// The home page has its own nav inside the hero; other routes get this slim bar.
-function SubpageHeader() {
-  const { t } = useTranslation();
-  return (
-    <header className="absolute top-0 start-0 end-0 z-50 px-4 sm:px-6 md:px-12 py-5 flex items-center justify-between gap-3 print:hidden">
-      <Logo />
-      <div className="flex items-center gap-2 sm:gap-4">
-        <Link to="/" className="hidden sm:block font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider uppercase transition-colors duration-300">
-          {t('nav.home', { defaultValue: 'Home' })}
-        </Link>
-        <Link to="/bots" className="hidden sm:block font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider rtl:tracking-normal uppercase transition-colors duration-300">
-          {t('nav.products')}
-        </Link>
-        <LangToggle />
-        <AccountButton />
-      </div>
-    </header>
-  );
-}
-
 /** Store routes exist only in builds with VITE_STORE_ENABLED=1; otherwise they lead to /bots. */
 function store(element: JSX.Element): JSX.Element {
   return STORE_ENABLED ? element : <Navigate to="/bots" replace />;
+}
+
+/** Register / forgot-password need the WhatsApp code sender (VITE_SIGNUP_ENABLED=1). */
+function signup(element: JSX.Element): JSX.Element {
+  return SIGNUP_ENABLED ? store(element) : <Navigate to="/login" replace />;
 }
 
 function LegacyBotRedirect() {
@@ -79,7 +64,7 @@ function LegacyBotRedirect() {
 
 function Shell() {
   const { i18n } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
   const openModal = () => setModalOpen(true);
 
@@ -101,10 +86,19 @@ function Shell() {
     return () => cancelAnimationFrame(id);
   }, [pathname]);
 
+  // Section links from other pages arrive as /#services etc.: scroll once the home page is in.
+  useEffect(() => {
+    if (pathname !== '/' || !hash) return;
+    const id = hash.slice(1);
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
+    return () => window.clearTimeout(t);
+  }, [pathname, hash]);
+
   return (
     <div className="bg-[#030303] relative">
       <GetStartedModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
-      {pathname !== '/' && <SubpageHeader />}
+      <SiteHeader onOpenModal={openModal} />
+      <CouponOfferPopup />
       <main>
         <Suspense fallback={<div className="min-h-screen bg-[#030303]" aria-busy="true" />}>
         <Routes>
@@ -115,8 +109,8 @@ function Shell() {
           <Route path="/products" element={<Navigate to="/bots" replace />} />
           <Route path="/products/:slug" element={<LegacyBotRedirect />} />
           <Route path="/login" element={store(<LoginPage />)} />
-          <Route path="/register" element={store(<RegisterPage />)} />
-          <Route path="/forgot-password" element={store(<ForgotPasswordPage />)} />
+          <Route path="/register" element={signup(<RegisterPage />)} />
+          <Route path="/forgot-password" element={signup(<ForgotPasswordPage />)} />
           <Route path="/checkout/:packageId" element={store(<CheckoutPage />)} />
           <Route path="/payment/crypto" element={store(<CryptoPaymentPage />)} />
           <Route path="/payment/callback" element={store(<PaymentCallbackPage />)} />
