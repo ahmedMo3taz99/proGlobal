@@ -1,181 +1,94 @@
-import { useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gsap } from 'gsap';
-import ParticleGlobe from '../components/ParticleGlobe';
+import { Beams, Frame, HorizonArc, PillButton } from '../components/ui';
 import { scrollTo } from '../utils/scrollTo';
 
 interface Props { onOpenModal: () => void; }
 
+const rise = (ms: number) => ({ ['--d' as string]: `${ms}ms` });
 
-const dots = [
-  { top: '18%', start: '8%',  opacity: 0.5,  dur: 5,   delay: 0 },
-  { top: '32%', start: '42%', opacity: 0.25, dur: 6.5, delay: 0.8 },
-  { top: '64%', start: '14%', opacity: 0.35, dur: 4.5, delay: 1.6 },
-  { top: '78%', start: '36%', opacity: 0.2,  dur: 7,   delay: 0.4 },
-  { top: '14%', start: '68%', opacity: 0.3,  dur: 5.5, delay: 2.1 },
-  { top: '46%', start: '88%', opacity: 0.45, dur: 6,   delay: 1.2 },
-  { top: '70%', start: '74%', opacity: 0.25, dur: 4,   delay: 2.6 },
-  { top: '86%', start: '56%', opacity: 0.4,  dur: 6.8, delay: 1.9 },
-];
-
-const tickerItems = [
-  { pair: 'XAU/USD', price: '2,342.50', change: '+1.23%', up: true },
-  { pair: 'EUR/USD', price: '1.0891',   change: '+0.34%', up: true },
-  { pair: 'BTC/USD', price: '67,450',   change: '-0.87%', up: false },
-  { pair: 'GBP/USD', price: '1.2654',   change: '+0.21%', up: true },
-  { pair: 'USD/JPY', price: '149.82',   change: '-0.15%', up: false },
-  { pair: 'SPX500',  price: '5,218',    change: '+0.56%', up: true },
-];
-
-const accentWords = ['Smarter', 'أذكى'];
+/* Monochrome marks for the trust strip — our own simple glyphs, no third-party logos. */
+function MarkCandles() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 3v4M6 15v6M12 2v6M12 16v6M18 5v3M18 14v5" />
+      <rect x="4" y="7" width="4" height="8" rx="1" /><rect x="10" y="8" width="4" height="8" rx="1" /><rect x="16" y="8" width="4" height="6" rx="1" />
+    </svg>
+  );
+}
+function MarkCoin() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 18h7l1.5-5h-7L3 18zM13 18h8l-1.5-5h-7L13 18zM8 11h8l-1.5-5h-5L8 11z" />
+    </svg>
+  );
+}
+function MarkFx() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 8h13l-3-3M20 16H7l3 3" />
+    </svg>
+  );
+}
 
 export default function HeroSection({ onOpenModal }: Props) {
   const { t } = useTranslation();
-  const heroRef = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.hero-badge',    { y: -20, opacity: 0, duration: 0.6 }, 0.2)
-        .from('.hero-line-1',   { y: 60,  opacity: 0, duration: 0.8 }, 0.4)
-        .from('.hero-line-2',   { y: 60,  opacity: 0, duration: 0.8 }, 0.55)
-        .from('.hero-sub',      { y: 30,  opacity: 0, duration: 0.7 }, 0.75)
-        .from('.hero-cta',      { y: 20,  opacity: 0, duration: 0.6 }, 0.9)
-        .from('.hero-trust',    { y: 15,  opacity: 0, duration: 0.5 }, 1.0)
-        .from('.hero-chart',    { x: 60,  opacity: 0, duration: 1.0 }, 0.5)
-        .from('.float-card-1',  { y: 30,  opacity: 0, duration: 0.6 }, 1.1)
-        .from('.float-card-2',  { y: 30,  opacity: 0, duration: 0.6 }, 1.25)
-        .from('.float-card-3',  { scale: 0.8, opacity: 0, duration: 0.6 }, 1.35);
-    }, heroRef);
-    return () => ctx.revert();
-  }, []);
+  const marks = [
+    { icon: <MarkCandles />, name: 'MetaTrader 4', sub: 'MT4' },
+    { icon: <MarkCandles />, name: 'MetaTrader 5', sub: 'MT5' },
+    { icon: <MarkCoin />, name: 'XAU/USD', sub: t('home.hero.mark_gold'), bright: true },
+    { icon: <MarkFx />, name: 'EUR · GBP · JPY', sub: t('home.hero.mark_forex') },
+  ];
 
   return (
-    <section id="home" ref={heroRef} className="h-screen min-h-[600px] relative overflow-hidden bg-[#030303] flex flex-col">
-      {/* Background */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(147,51,234,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(147,51,234,0.04) 1px, transparent 1px)',
-            backgroundSize: '60px 60px',
-          }}
-        />
-        <div className="absolute w-[700px] h-[700px] rounded-full -top-60 -start-40 bg-[radial-gradient(circle,rgba(147,51,234,0.08)_0%,transparent_70%)] blur-[80px]" />
-        <div className="absolute w-[600px] h-[600px] rounded-full top-1/2 -end-20 bg-[radial-gradient(circle,rgba(0,229,255,0.07)_0%,transparent_70%)] blur-[80px]" />
-        {dots.map((d, i) => (
-          <span
-            key={i}
-            className="absolute w-1.5 h-1.5 rounded-full bg-[#9333EA]"
-            style={{
-              top: d.top,
-              insetInlineStart: d.start,
-              opacity: d.opacity,
-              animation: `float-up ${d.dur}s ease-in-out ${d.delay}s infinite`,
-            }}
-          />
-        ))}
-      </div>
+    <section id="home">
+      <Frame className="pg-hero-h flex flex-col">
+        <Beams />
 
-      {/* Content */}
-      <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-start lg:items-center px-4 sm:px-6 md:px-12 pt-20 pb-10 sm:pt-28 sm:pb-16">
-        <div>
-          <div className="hero-badge inline-flex items-center gap-2 bg-[#9333EA]/10 border border-[#9333EA]/25 rounded-full px-3 py-1 sm:px-4 sm:py-1.5 mb-8 max-w-full">
-            <span className="blink-dot w-1.5 h-1.5 rounded-full bg-[#9333EA]" />
-            <span className="font-body text-[9px] sm:text-[11px] text-[#9333EA] tracking-[0.15em] uppercase truncate max-w-[280px] sm:max-w-none">{t('hero.badge')}</span>
-          </div>
-
-          <h1>
-            <span className="hero-line-1 block font-display font-extrabold text-[12vw] min-[480px]:text-[10vw] sm:text-[7vw] lg:text-[5vw] leading-[0.92] rtl:leading-[1.25] tracking-[-0.03em] rtl:tracking-normal text-[#F0F0FF]">
-              {t('hero.headline1')}
-            </span>
-            <span className="hero-line-2 block font-display font-extrabold text-[12vw] min-[480px]:text-[10vw] sm:text-[7vw] lg:text-[5vw] leading-[0.92] rtl:leading-[1.25] tracking-[-0.03em] rtl:tracking-normal text-[#F0F0FF]">
-              {t('hero.headline2').split(' ').map((word, i) => (
-                <span key={i} className={accentWords.some(a => word.startsWith(a)) ? 'text-[#9333EA]' : undefined}>
-                  {i > 0 && ' '}{word}
-                </span>
-              ))}
-            </span>
-          </h1>
-
-          <p className="hero-sub font-body text-[#F0F0FF]/50 text-xs sm:text-sm md:text-base mt-6 max-w-full sm:max-w-md leading-relaxed">
-            {t('hero.sub')}
+        <div className="relative z-10 flex-1 px-5 sm:px-8 pt-32 sm:pt-36 text-center flex flex-col items-center justify-center">
+          <p className="pg-rise inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[11px] sm:text-xs text-muted max-w-full" style={rise(0)}>
+            <span className="w-1.5 h-1.5 rounded-full bg-lavender shadow-[0_0_8px_2px_rgba(165,124,251,0.6)]" aria-hidden="true" />
+            <span className="truncate">{t('hero.badge')}</span>
           </p>
 
-          <div className="hero-cta flex flex-col sm:flex-row gap-3 mt-8 items-stretch sm:items-center">
-            <button onClick={onOpenModal}
-              className="bg-[#9333EA] text-[#030303] font-body font-semibold text-xs px-5 py-3 sm:text-sm sm:px-7 sm:py-3.5 w-full sm:w-auto rounded-full hover:bg-[#F0F0FF] transition-all duration-300 tracking-wide cursor-pointer">
-              {t('hero.cta_primary')}
-            </button>
-            <button onClick={() => scrollTo('bots')}
-              className="border border-[#1A1A2E] text-[#F0F0FF]/60 font-body text-xs px-5 py-3 sm:text-sm sm:px-7 sm:py-3.5 w-full sm:w-auto rounded-full hover:border-[#9333EA]/50 hover:text-[#F0F0FF] transition-all duration-300 cursor-pointer">
-              {t('hero.cta_secondary')}
-            </button>
-          </div>
+          <h1 className="pg-rise pg-display mt-6 text-[2.6rem] leading-[1.05] min-[420px]:text-5xl sm:text-6xl lg:text-[5.25rem] text-ink max-w-5xl" style={rise(80)}>
+            {t('hero.headline1')}{' '}
+            <span className="bg-gradient-to-b from-light via-light to-lavender bg-clip-text text-transparent">{t('hero.headline2')}</span>
+          </h1>
 
-          <div className="hero-trust flex items-center gap-2 sm:gap-4 mt-8 flex-wrap">
-            <span className="hidden sm:inline font-body text-[10px] text-[#F0F0FF]/25 uppercase tracking-wider">{t('hero.trust')}</span>
-            {['MT4', 'MT5', 'TradingView'].map(tag => (
-              <span key={tag} className="font-body text-[10px] font-medium text-[#F0F0FF]/40 border border-[#1A1A2E] rounded-md px-2.5 py-1">
-                {tag}
-              </span>
-            ))}
-          </div>
+          <p className="pg-rise mt-5 sm:mt-6 text-sm sm:text-base lg:text-lg text-muted leading-relaxed max-w-xl" style={rise(160)}>
+            {t('hero.sub')}
+          </p>
         </div>
 
-        {/* Right column — desktop only */}
-        <div className="hidden lg:flex items-center justify-center">
-          {/* Constrained container: float cards anchor to the globe, not the full grid row */}
-          <div className="hero-chart relative mx-auto" style={{ width: 'min(100%, 460px)', aspectRatio: '1 / 1' }}>
-            <ParticleGlobe />
-            <div className="absolute inset-0 pointer-events-none"
-              style={{
-                background: 'radial-gradient(circle at center, rgba(147,51,234,0.15) 0%, transparent 65%)',
-                filter: 'blur(20px)',
-              }} />
-
-            <div className="float-card-1 absolute top-6 start-0 bg-[#0D0D0D] border border-[#1A1A2E] rounded-2xl px-4 py-3 flex items-center gap-3 z-10">
-              <span className="blink-dot w-1.5 h-1.5 rounded-full bg-[#9333EA]" />
-              <div>
-                <p className="font-body text-[10px] text-[#F0F0FF]/40 uppercase tracking-wider">XAU/USD</p>
-                <p className="font-display font-bold text-base text-[#9333EA]" dir="ltr">+2.34%</p>
-              </div>
+        <div className="pg-rise relative mt-6 sm:mt-10" style={rise(260)}>
+          <HorizonArc height="240px" top="64px" width="max(150%, 980px)">
+            <div className="flex items-center gap-3">
+              <PillButton variant="light" size="lg" onClick={onOpenModal}>{t('home.hero.cta')}</PillButton>
+              <PillButton variant="ghost" size="lg" onClick={() => scrollTo('bots')} className="hidden sm:inline-flex bg-bg/40 backdrop-blur" arrow>
+                {t('home.hero.secondary')}
+              </PillButton>
             </div>
+          </HorizonArc>
 
-            <div className="float-card-2 absolute bottom-8 end-0 bg-[#0D0D0D] border border-[#1A1A2E] rounded-2xl px-4 py-3 z-10">
-              <p className="font-body text-[9px] text-[#F0F0FF]/35 uppercase tracking-wider mb-1">Active Signal</p>
-              <p className="font-display font-bold text-sm text-[#F0F0FF]">EUR/USD</p>
-              <p className="font-body text-[10px] text-[#00E5FF]" dir="ltr">Buy · TP 1.0952</p>
-            </div>
-
-            {/* Outer element takes the GSAP entrance, inner one the CSS float — keep separate to avoid transform conflict */}
-            <div className="float-card-3 absolute top-2 end-4 z-10">
-              <div className="bg-[#9333EA]/10 border border-[#9333EA]/30 rounded-xl px-3 py-2"
-                style={{ animation: 'float-up 4s ease-in-out infinite' }}>
-                <p className="font-body text-[9px] text-[#9333EA] uppercase tracking-wider">Robot Active</p>
-                <p className="font-display font-bold text-sm text-[#F0F0FF]">24/7 ✓</p>
-              </div>
-            </div>
+          {/* Trust strip */}
+          <div className="relative z-10 -mt-14 sm:-mt-10 px-5 pb-10 sm:pb-12">
+            <p className="text-center text-[11px] sm:text-xs text-muted/70 mb-5">{t('home.hero.trust_label')}</p>
+            <ul className="mx-auto max-w-4xl grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-x-6 gap-y-5 sm:gap-x-12">
+              {marks.map(m => (
+                <li key={m.name}
+                  className={`flex items-center justify-center gap-2.5 transition-colors duration-300 ${m.bright ? 'text-light/85' : 'text-muted/55 hover:text-muted'}`}>
+                  {m.icon}
+                  <span className="flex flex-col leading-tight text-start">
+                    <span className="text-sm font-medium" dir="ltr">{m.name}</span>
+                    <span className="text-[10px] opacity-75">{m.sub}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </div>
-
-      {/* Ticker tape — forced LTR so the -50% loop works in both directions */}
-      <div dir="ltr" className="absolute bottom-0 start-0 end-0 overflow-hidden bg-[#0D0D0D]/80 border-t border-[#1A1A2E] py-2 sm:py-2.5" aria-hidden="true">
-        <div className="ticker-track">
-          {Array.from({ length: 4 }).flatMap((_, rep) =>
-            tickerItems.map(item => (
-              <div key={`${rep}-${item.pair}`} className="flex items-center gap-1.5 mx-3 sm:mx-6 shrink-0">
-                <span className="font-body text-[9px] sm:text-[10px] text-[#F0F0FF]/50 font-medium tracking-wider">{item.pair}</span>
-                <span className="font-body text-[9px] sm:text-[10px] text-[#F0F0FF] font-semibold">{item.price}</span>
-                <span className={`font-body text-[9px] sm:text-[10px] font-semibold ${item.up ? 'text-[#9333EA]' : 'text-[#FF4D6D]'}`}>{item.change}</span>
-                <span className="text-[#1A1A2E] mx-3">·</span>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      </Frame>
     </section>
   );
 }

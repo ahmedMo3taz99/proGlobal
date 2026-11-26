@@ -14,15 +14,15 @@ const socials = [
 interface Props { size?: 'md' | 'sm'; }
 
 export default function SocialLinks({ size = 'md' }: Props) {
-  const box = size === 'md' ? 'w-9 h-9' : 'w-7 h-7';
-  const px = size === 'md' ? 16 : 13;
+  const box = size === 'md' ? 'w-10 h-10' : 'w-8 h-8';
+  const px = size === 'md' ? 16 : 14;
 
   return (
     <>
       {socials.map(({ name, href, icon }) => (
         <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}
-          className={`${box} rounded-full border border-[#1A1A2E] flex items-center justify-center hover:border-[#9333EA]/40 hover:bg-[#9333EA]/5 transition-all duration-300`}>
-          <svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke="#F0F0FF" strokeOpacity="0.4" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          className={`${box} rounded-full border border-white/10 text-muted flex items-center justify-center hover:text-ink hover:border-lavender/50 hover:bg-primary/10 transition-colors duration-300`}>
+          <svg width={px} height={px} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {icon}
           </svg>
         </a>

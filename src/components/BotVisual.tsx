@@ -71,7 +71,7 @@ function Aura({ uid, a, b, animated }: ArtProps) {
       {/* Lightning bolt = speed of a scalp */}
       <path d="M124 54 L112 72 L120 72 L116 86 L129 66 L121 66 Z" fill="#1A1405" opacity="0.85" />
       <text x="120" y="126" textAnchor="middle" fill={a} opacity="0.6"
-        style={{ fontFamily: 'Inter', fontSize: '8px', fontWeight: 700, letterSpacing: '0.3em' }}>XAU · SCALP</text>
+        style={{ fontFamily: 'Fira Sans', fontSize: '8px', fontWeight: 700, letterSpacing: '0.3em' }}>XAU · SCALP</text>
     </>
   );
 }
@@ -109,11 +109,11 @@ function Falcon({ uid, a, b, animated }: ArtProps) {
         <path d="M0 0 C -12 8, -30 18, -46 20 C -32 12, -20 6, -10 4 Z" fill={`url(#falcon-wing-${uid})`} opacity="0.75" />
         <path d="M-10 4 L 14 0 L 4 6 Z" fill={a} />
         <path d="M-10 4 L -22 10 L -18 4 Z" fill={b} />
-        <circle cx="8" cy="1.5" r="1.2" fill="#030303" />
+        <circle cx="8" cy="1.5" r="1.2" fill="#050309" />
       </g>
       {['$', '€', '£', '¥'].map((s, i) => (
         <text key={s} x={30 + i * 26} y={110 + (i % 2) * 10} fill={i % 2 ? b : a} opacity="0.45"
-          style={{ fontFamily: 'Inter', fontSize: '14px', fontWeight: 700 }}>{s}</text>
+          style={{ fontFamily: 'Fira Sans', fontSize: '14px', fontWeight: 700 }}>{s}</text>
       ))}
     </>
   );
@@ -143,8 +143,8 @@ function Royal({ uid, a, b, animated }: ArtProps) {
       <circle cx="100" cy="70" r="4" fill={`url(#royal-gold-${uid})`}>
         {animated && <animate attributeName="r" values="3.5;5;3.5" dur="2s" repeatCount="indefinite" />}
       </circle>
-      <text x="178" y="47" fill="#10B981" style={{ fontFamily: 'Inter', fontSize: '8px', fontWeight: 700 }}>BUY</text>
-      <text x="178" y="99" fill="#FF4D6D" style={{ fontFamily: 'Inter', fontSize: '8px', fontWeight: 700 }}>SELL</text>
+      <text x="178" y="47" fill="#10B981" style={{ fontFamily: 'Fira Sans', fontSize: '8px', fontWeight: 700 }}>BUY</text>
+      <text x="178" y="99" fill="#FF4D6D" style={{ fontFamily: 'Fira Sans', fontSize: '8px', fontWeight: 700 }}>SELL</text>
       {/* Crown */}
       <g transform="translate(120 14)">
         <path d="M-20 8 L-20 -6 L-10 2 L0 -10 L10 2 L20 -6 L20 8 Z" fill={`url(#royal-gold-${uid})`} />

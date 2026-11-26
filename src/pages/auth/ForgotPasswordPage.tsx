@@ -94,12 +94,12 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthFrame stepKey={step} success={success} title={titles[step][0]}
-      sub={<>{titles[step][1]}{step === 'code' && <> <span dir="ltr" className="text-[#F0F0FF] font-semibold whitespace-nowrap">{e164}</span></>}</>}
-      footer={<Link to="/login" className="text-[#C084FC] hover:text-[#F0F0FF] font-semibold transition-colors">{t('auth.back_to_login')}</Link>}>
+      sub={<>{titles[step][1]}{step === 'code' && <> <span dir="ltr" className="text-[#F5F3FA] font-semibold whitespace-nowrap">{e164}</span></>}</>}
+      footer={<Link to="/login" className="text-[#A57CFB] hover:text-[#F5F3FA] font-semibold transition-colors">{t('auth.back_to_login')}</Link>}>
       {/* Three-segment progress */}
       <div className="grid grid-cols-3 gap-1.5 mb-7" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={stepIndex + 1} aria-label={t('auth.steps')}>
         {[0, 1, 2].map(i => (
-          <span key={i} className={`h-1 rounded-full transition-colors duration-500 ${i <= stepIndex ? 'bg-gradient-to-r from-[#9333EA] to-[#00E5FF]' : 'bg-[#1A1A2E]'}`} />
+          <span key={i} className={`h-1 rounded-full transition-colors duration-500 ${i <= stepIndex ? 'bg-gradient-to-r from-[#7D24F1] to-[#A57CFB]' : 'bg-[#26232E]'}`} />
         ))}
       </div>
 
@@ -119,9 +119,9 @@ export default function ForgotPasswordPage() {
           <AuthError message={error} />
           <Button type="submit" loading={busy} disabled={!CODE_RE.test(code)} className="pg-pill w-full !rounded-2xl !py-4 !text-white text-[15px]">{t('auth.verify')}</Button>
           <div className="flex items-center justify-between font-body text-xs">
-            <button type="button" onClick={() => { setStep('phone'); setError(''); }} className="text-[#F0F0FF]/50 hover:text-[#F0F0FF] transition-colors cursor-pointer">{t('auth.change_number')}</button>
+            <button type="button" onClick={() => { setStep('phone'); setError(''); }} className="text-[#F5F3FA]/50 hover:text-[#F5F3FA] transition-colors cursor-pointer">{t('auth.change_number')}</button>
             <button type="button" onClick={() => sendCode()} disabled={cooldown > 0 || busy}
-              className="tabular-nums text-[#C084FC] hover:text-[#F0F0FF] disabled:text-[#F0F0FF]/35 disabled:cursor-not-allowed transition-colors cursor-pointer">
+              className="tabular-nums text-[#A57CFB] hover:text-[#F5F3FA] disabled:text-[#F5F3FA]/35 disabled:cursor-not-allowed transition-colors cursor-pointer">
               {cooldown > 0 ? t('auth.resend_in', { s: cooldown }) : t('auth.resend')}
             </button>
           </div>

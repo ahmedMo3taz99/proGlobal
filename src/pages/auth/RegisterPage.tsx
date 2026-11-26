@@ -23,11 +23,11 @@ function Steps({ step }: { step: 'details' | 'otp' }) {
         return (
           <li key={label} className="flex items-center gap-2.5 flex-1" aria-current={active ? 'step' : undefined}>
             <span className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-[11px] border transition-all duration-300 ${
-              done ? 'bg-[#00E5FF]/10 border-[#00E5FF]/50 text-[#00E5FF]' : active ? 'bg-[#9333EA] border-[#9333EA] text-white shadow-[0_0_18px_rgba(147,51,234,0.6)]' : 'border-[#1A1A2E] text-[#F0F0FF]/35'}`}>
+              done ? 'bg-[#A57CFB]/10 border-[#A57CFB]/50 text-[#A57CFB]' : active ? 'bg-[#7D24F1] border-[#7D24F1] text-white shadow-[0_0_18px_rgba(125, 36, 241,0.6)]' : 'border-[#26232E] text-[#F5F3FA]/35'}`}>
               {done ? '✓' : i + 1}
             </span>
-            <span className={`font-body text-xs ${active ? 'text-[#F0F0FF]/85' : 'text-[#F0F0FF]/40'}`}>{label}</span>
-            {i === 0 && <span className="flex-1 h-px bg-gradient-to-r from-[#9333EA]/50 to-[#1A1A2E] rtl:bg-gradient-to-l" aria-hidden="true" />}
+            <span className={`font-body text-xs ${active ? 'text-[#F5F3FA]/85' : 'text-[#F5F3FA]/40'}`}>{label}</span>
+            {i === 0 && <span className="flex-1 h-px bg-gradient-to-r from-[#7D24F1]/50 to-[#26232E] rtl:bg-gradient-to-l" aria-hidden="true" />}
           </li>
         );
       })}
@@ -151,9 +151,9 @@ export default function RegisterPage() {
       title={step === 'details' ? t('auth.register_title') : t('auth.otp_title')}
       sub={step === 'details'
         ? t('auth.register_sub')
-        : <>{t('auth.otp_sub')} <span dir="ltr" className="text-[#F0F0FF] font-semibold whitespace-nowrap">{e164}</span></>}
+        : <>{t('auth.otp_sub')} <span dir="ltr" className="text-[#F5F3FA] font-semibold whitespace-nowrap">{e164}</span></>}
       footer={step === 'details'
-        ? <>{t('auth.have_account')} <Link to={`/login${nextQs}`} className="text-[#C084FC] hover:text-[#F0F0FF] font-semibold transition-colors">{t('auth.sign_in')}</Link></>
+        ? <>{t('auth.have_account')} <Link to={`/login${nextQs}`} className="text-[#A57CFB] hover:text-[#F5F3FA] font-semibold transition-colors">{t('auth.sign_in')}</Link></>
         : undefined}>
       <Steps step={step} />
 
@@ -185,7 +185,7 @@ export default function RegisterPage() {
         <form onSubmit={e => { e.preventDefault(); void verify(code); }} noValidate className="flex flex-col gap-5">
           <div className="flex items-center gap-3 rounded-2xl border border-[#25D366]/25 bg-[#25D366]/[0.06] px-4 py-3">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true" className="shrink-0"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.5-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" /></svg>
-            <span className="font-body text-xs text-[#F0F0FF]/65 leading-relaxed">{t('auth.otp_whatsapp')}</span>
+            <span className="font-body text-xs text-[#F5F3FA]/65 leading-relaxed">{t('auth.otp_whatsapp')}</span>
           </div>
           <OtpBoxes label={t('auth.code')} value={code} onChange={v => { setCode(v); if (errors.code) setErrors({}); }}
             onComplete={v => void verify(v)} error={errors.code} disabled={busy} />
@@ -197,9 +197,9 @@ export default function RegisterPage() {
           </Button>
           <div className="flex items-center justify-between gap-3 font-body text-xs">
             <button type="button" onClick={() => { setStep('details'); setFormError(''); }}
-              className="text-[#F0F0FF]/50 hover:text-[#F0F0FF] transition-colors cursor-pointer">{t('auth.change_number')}</button>
+              className="text-[#F5F3FA]/50 hover:text-[#F5F3FA] transition-colors cursor-pointer">{t('auth.change_number')}</button>
             <button type="button" onClick={resend} disabled={cooldown > 0 || busy}
-              className="tabular-nums text-[#C084FC] hover:text-[#F0F0FF] disabled:text-[#F0F0FF]/35 disabled:cursor-not-allowed transition-colors cursor-pointer">
+              className="tabular-nums text-[#A57CFB] hover:text-[#F5F3FA] disabled:text-[#F5F3FA]/35 disabled:cursor-not-allowed transition-colors cursor-pointer">
               {cooldown > 0 ? t('auth.resend_in', { s: cooldown }) : t('auth.resend')}
             </button>
           </div>

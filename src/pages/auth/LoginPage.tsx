@@ -76,19 +76,19 @@ export default function LoginPage() {
   return (
     <AuthFrame title={t('auth.login_title')} sub={t('auth.login_sub')} success={success}
       footer={SIGNUP_ENABLED
-        ? <>{t('auth.no_account')} <Link to={`/register${nextQs}`} className="text-[#C084FC] hover:text-[#F0F0FF] font-semibold transition-colors">{t('auth.create_account')}</Link></>
+        ? <>{t('auth.no_account')} <Link to={`/register${nextQs}`} className="text-[#A57CFB] hover:text-[#F5F3FA] font-semibold transition-colors">{t('auth.create_account')}</Link></>
         // No WhatsApp sender yet: accounts are created by the first purchase.
         : <span className="block max-w-sm mx-auto leading-relaxed">{t('auth.auto_account')}</span>}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
         {/* Phone / email switch with a sliding highlight. */}
-        <div role="tablist" aria-label={t('auth.sign_in_with')} className="relative grid grid-cols-2 p-1 rounded-2xl bg-[#030303] border border-[#1A1A2E]">
+        <div role="tablist" aria-label={t('auth.sign_in_with')} className="relative grid grid-cols-2 p-1 rounded-2xl bg-[#050309] border border-[#26232E]">
           {tabs.map(([m, label]) => (
             <button key={m} type="button" role="tab" aria-selected={mode === m}
               onClick={() => { setMode(m); setErrors({}); setFormError(''); }}
-              className={`relative z-10 rounded-xl py-2.5 font-body text-sm font-semibold transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/50 ${mode === m ? 'text-[#F0F0FF]' : 'text-[#F0F0FF]/45 hover:text-[#F0F0FF]/75'}`}>
+              className={`relative z-10 rounded-xl py-2.5 font-body text-sm font-semibold transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A57CFB]/50 ${mode === m ? 'text-[#F5F3FA]' : 'text-[#F5F3FA]/45 hover:text-[#F5F3FA]/75'}`}>
               {mode === m && (
                 <motion.span layoutId="pg-login-tab" aria-hidden="true"
-                  className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-br from-[#9333EA]/30 to-[#9333EA]/10 shadow-[inset_0_0_0_1px_rgba(168,85,247,0.5)]"
+                  className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-br from-[#7D24F1]/30 to-[#7D24F1]/10 shadow-[inset_0_0_0_1px_rgba(168,85,247,0.5)]"
                   transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />
               )}
               {label}
@@ -112,7 +112,7 @@ export default function LoginPage() {
               error={errors.password || undefined} />
             {SIGNUP_ENABLED && (
               <div className="mt-2.5 text-end">
-                <Link to="/forgot-password" className="font-body text-xs text-[#F0F0FF]/50 hover:text-[#C084FC] transition-colors">{t('auth.forgot')}</Link>
+                <Link to="/forgot-password" className="font-body text-xs text-[#F5F3FA]/50 hover:text-[#A57CFB] transition-colors">{t('auth.forgot')}</Link>
               </div>
             )}
           </div>

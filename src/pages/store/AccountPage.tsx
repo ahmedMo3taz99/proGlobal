@@ -86,22 +86,22 @@ export default function AccountPage() {
       <FadeIn>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
           <div className="flex items-center gap-5 min-w-0">
-            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#9333EA]/30 to-[#00E5FF]/10 border border-[#9333EA]/30 flex items-center justify-center font-display font-extrabold text-2xl sm:text-3xl text-[#F0F0FF] shrink-0" aria-hidden="true">
+            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#7D24F1]/30 to-[#A57CFB]/10 border border-[#7D24F1]/30 flex items-center justify-center font-display font-extrabold text-2xl sm:text-3xl text-[#F5F3FA] shrink-0" aria-hidden="true">
               {(user?.name?.trim()?.[0] ?? '•').toUpperCase()}
             </span>
             <div className="min-w-0">
               <Eyebrow>{t('account.eyebrow')}</Eyebrow>
-              <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-[#F0F0FF] tracking-[-0.03em] rtl:tracking-normal leading-tight truncate">
+              <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-[#F5F3FA] tracking-[-0.03em] rtl:tracking-normal leading-tight truncate">
                 {user?.name ? t('account.hello', { name: user.name.split(' ')[0] }) : t('nav.account')}
               </h1>
-              <p className="font-body text-xs sm:text-sm text-[#F0F0FF]/45 mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              <p className="font-body text-xs sm:text-sm text-[#F5F3FA]/45 mt-1 flex flex-wrap gap-x-4 gap-y-1">
                 {user?.email && !user.email.endsWith('@guest.temp') && <span dir="ltr">{user.email}</span>}
                 {user?.phone && <span dir="ltr">{user.phone}</span>}
               </p>
             </div>
           </div>
           <div className="flex gap-3">
-            <Link to="/bots" className="inline-flex items-center justify-center rounded-xl border border-[#1A1A2E] text-[#F0F0FF]/70 font-body font-bold text-sm px-5 py-3 hover:border-[#9333EA]/50 hover:text-[#F0F0FF] transition-colors">
+            <Link to="/bots" className="inline-flex items-center justify-center rounded-xl border border-[#26232E] text-[#F5F3FA]/70 font-body font-bold text-sm px-5 py-3 hover:border-[#7D24F1]/50 hover:text-[#F5F3FA] transition-colors">
               {t('account.browse')}
             </Link>
             <Button variant="ghost" onClick={logout} loading={leaving}>{t('account.logout')}</Button>
@@ -112,21 +112,21 @@ export default function AccountPage() {
       {error && <div className="mb-8"><Alert>{error}</Alert></div>}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-3 py-24 font-body text-sm text-[#F0F0FF]/50" role="status">
-          <Spinner className="text-[#9333EA]" size={20} /> {t('account.loading')}
+        <div className="flex items-center justify-center gap-3 py-24 font-body text-sm text-[#F5F3FA]/50" role="status">
+          <Spinner className="text-[#7D24F1]" size={20} /> {t('account.loading')}
         </div>
       ) : (
         <>
           {/* Active subscriptions */}
           <FadeIn delay={0.05}>
-            <h2 className="font-display font-bold text-xl text-[#F0F0FF] mb-5 flex items-center gap-3">
+            <h2 className="font-display font-bold text-xl text-[#F5F3FA] mb-5 flex items-center gap-3">
               {t('account.active_bots')}
-              <span className="font-mono text-[11px] text-[#00E5FF] border border-[#00E5FF]/30 rounded-full px-2 py-0.5">{active.length}</span>
+              <span className="font-mono text-[11px] text-[#A57CFB] border border-[#A57CFB]/30 rounded-full px-2 py-0.5">{active.length}</span>
             </h2>
             {active.length === 0 ? (
               <Card className="p-8 text-center mb-14">
-                <p className="font-body text-sm text-[#F0F0FF]/50 mb-5">{t('account.no_active')}</p>
-                <Link to="/bots" className="inline-flex bg-[#9333EA] text-[#030303] font-body font-bold text-sm px-6 py-3 rounded-full hover:bg-[#F0F0FF] transition-colors">{t('account.explore')}</Link>
+                <p className="font-body text-sm text-[#F5F3FA]/50 mb-5">{t('account.no_active')}</p>
+                <Link to="/bots" className="inline-flex bg-[#7D24F1] text-[#050309] font-body font-bold text-sm px-6 py-3 rounded-full hover:bg-[#F5F3FA] transition-colors">{t('account.explore')}</Link>
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-14">
@@ -137,30 +137,30 @@ export default function AccountPage() {
 
           {/* Orders */}
           <FadeIn delay={0.1}>
-            <h2 className="font-display font-bold text-xl text-[#F0F0FF] mb-5">{t('account.orders')}</h2>
+            <h2 className="font-display font-bold text-xl text-[#F5F3FA] mb-5">{t('account.orders')}</h2>
             {!orders || orders.length === 0 ? (
-              <Card className="p-8 text-center font-body text-sm text-[#F0F0FF]/50">{t('account.no_orders')}</Card>
+              <Card className="p-8 text-center font-body text-sm text-[#F5F3FA]/50">{t('account.no_orders')}</Card>
             ) : (
               <Card className="overflow-hidden">
-                <ul className="divide-y divide-[#1A1A2E]">
+                <ul className="divide-y divide-[#26232E]">
                   {orders.map(o => {
                     const d = describe(bots, o.package?.id, t, lang);
                     const paid = isPaid(o.payment_status);
                     return (
                       <li key={o.id} className="grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 px-5 py-4">
                         <div className="min-w-0">
-                          <p className="font-body font-semibold text-sm text-[#F0F0FF] truncate">
-                            {d ? <><span style={{ color: d.accent }}>{d.name}</span> <span className="text-[#F0F0FF]/50 font-normal">· {d.plan}</span></> : (o.package?.name || localized(o.package?.category?.name, lang) || t('account.order'))}
+                          <p className="font-body font-semibold text-sm text-[#F5F3FA] truncate">
+                            {d ? <><span style={{ color: d.accent }}>{d.name}</span> <span className="text-[#F5F3FA]/50 font-normal">· {d.plan}</span></> : (o.package?.name || localized(o.package?.category?.name, lang) || t('account.order'))}
                           </p>
-                          <p className="font-mono text-[10px] text-[#F0F0FF]/35 mt-0.5 truncate" dir="ltr">{o.order_number}</p>
+                          <p className="font-mono text-[10px] text-[#F5F3FA]/35 mt-0.5 truncate" dir="ltr">{o.order_number}</p>
                         </div>
-                        <p className="font-body text-xs text-[#F0F0FF]/45 hidden sm:block">{date(o.created_at ?? o.date, lang)}</p>
-                        <p className="font-display font-bold text-sm text-[#F0F0FF] text-end" dir="ltr">{money(o.price)}</p>
+                        <p className="font-body text-xs text-[#F5F3FA]/45 hidden sm:block">{date(o.created_at ?? o.date, lang)}</p>
+                        <p className="font-display font-bold text-sm text-[#F5F3FA] text-end" dir="ltr">{money(o.price)}</p>
                         <div className="flex items-center gap-3 justify-end col-span-2 sm:col-span-1">
-                          <span className="sm:hidden font-body text-[11px] text-[#F0F0FF]/40 me-auto">{date(o.created_at ?? o.date, lang)}</span>
+                          <span className="sm:hidden font-body text-[11px] text-[#F5F3FA]/40 me-auto">{date(o.created_at ?? o.date, lang)}</span>
                           <StatusPill status={String(o.payment_status)} />
                           {paid
-                            ? <Link to={`/account/orders/${o.id}/invoice`} className="font-body text-xs text-[#C084FC] hover:text-[#F0F0FF] transition-colors whitespace-nowrap">{t('account.invoice')}</Link>
+                            ? <Link to={`/account/orders/${o.id}/invoice`} className="font-body text-xs text-[#A57CFB] hover:text-[#F5F3FA] transition-colors whitespace-nowrap">{t('account.invoice')}</Link>
                             : <span className="w-[42px]" aria-hidden="true" />}
                         </div>
                       </li>
@@ -173,7 +173,7 @@ export default function AccountPage() {
 
           {past.length > 0 && (
             <FadeIn delay={0.15}>
-              <h2 className="font-display font-bold text-xl text-[#F0F0FF]/70 mt-14 mb-5">{t('account.expired')}</h2>
+              <h2 className="font-display font-bold text-xl text-[#F5F3FA]/70 mt-14 mb-5">{t('account.expired')}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                 {past.map(r => <SubscriptionCard key={r.key} row={r} bots={bots} lang={lang} />)}
               </div>
@@ -188,7 +188,7 @@ export default function AccountPage() {
 function SubscriptionCard({ row, bots, lang }: { row: SubRow; bots: Catalog | null; lang: Lang }) {
   const { t } = useTranslation();
   const d = describe(bots, row.packageId, t, lang);
-  const accent = d?.accent ?? '#9333EA';
+  const accent = d?.accent ?? '#7D24F1';
   const start = row.start ? new Date(row.start.replace(' ', 'T')).getTime() : NaN;
   const end = row.end ? new Date(row.end.replace(' ', 'T')).getTime() : NaN;
   const span = end - start;
@@ -201,25 +201,25 @@ function SubscriptionCard({ row, bots, lang }: { row: SubRow; bots: Catalog | nu
       <div className="relative">
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="min-w-0">
-            <h3 className="font-display font-extrabold text-lg text-[#F0F0FF] leading-tight truncate">{d?.name ?? (row.fallbackName || t('account.subscription'))}</h3>
+            <h3 className="font-display font-extrabold text-lg text-[#F5F3FA] leading-tight truncate">{d?.name ?? (row.fallbackName || t('account.subscription'))}</h3>
             {d && <p className="font-body text-xs font-medium mt-0.5" style={{ color: accent }}>{d.plan}</p>}
           </div>
           <StatusPill status={row.active ? 'active' : 'expired'} />
         </div>
         <dl className="grid grid-cols-2 gap-3 font-body mb-4">
-          <div><dt className="text-[9px] text-[#F0F0FF]/35 uppercase tracking-wider rtl:tracking-normal">{t('account.started')}</dt><dd className="text-sm text-[#F0F0FF]/80">{date(row.start, lang)}</dd></div>
-          <div><dt className="text-[9px] text-[#F0F0FF]/35 uppercase tracking-wider rtl:tracking-normal">{t('account.expires')}</dt><dd className="text-sm text-[#F0F0FF]/80">{date(row.end, lang)}</dd></div>
+          <div><dt className="text-[9px] text-[#F5F3FA]/35 uppercase tracking-wider rtl:tracking-normal">{t('account.started')}</dt><dd className="text-sm text-[#F5F3FA]/80">{date(row.start, lang)}</dd></div>
+          <div><dt className="text-[9px] text-[#F5F3FA]/35 uppercase tracking-wider rtl:tracking-normal">{t('account.expires')}</dt><dd className="text-sm text-[#F5F3FA]/80">{date(row.end, lang)}</dd></div>
         </dl>
         {row.active && (
           <>
-            <div className="h-1 rounded-full bg-[#1A1A2E] overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={t('account.period_used')}>
+            <div className="h-1 rounded-full bg-[#26232E] overflow-hidden" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={t('account.period_used')}>
               <div className="h-full rounded-full" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${accent}, ${accent}AA)` }} />
             </div>
-            {daysLeft !== null && <p className="font-mono text-[10px] text-[#F0F0FF]/40 mt-2">{t('account.days_left', { count: daysLeft })}</p>}
+            {daysLeft !== null && <p className="font-mono text-[10px] text-[#F5F3FA]/40 mt-2">{t('account.days_left', { count: daysLeft })}</p>}
           </>
         )}
         {d && !row.active && (
-          <Link to={`/bots/${d.slug}`} className="inline-block mt-1 font-body text-xs font-semibold hover:text-[#F0F0FF] transition-colors" style={{ color: accent }}>{t('account.renew')}</Link>
+          <Link to={`/bots/${d.slug}`} className="inline-block mt-1 font-body text-xs font-semibold hover:text-[#F5F3FA] transition-colors" style={{ color: accent }}>{t('account.renew')}</Link>
         )}
       </div>
     </Card>

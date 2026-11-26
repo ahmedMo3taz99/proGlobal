@@ -37,12 +37,12 @@ function BrandPanel() {
       <div className="flex items-center justify-between"><Logo /></div>
 
       <div className="max-w-lg">
-        <p className="font-body text-[11px] tracking-[0.25em] rtl:tracking-normal uppercase text-[#00E5FF]/80 mb-5">{t('auth.brand_eyebrow')}</p>
-        <h1 className="font-display font-extrabold text-4xl xl:text-[3.4rem] leading-[1.04] rtl:leading-[1.3] tracking-[-0.03em] rtl:tracking-normal text-[#F0F0FF]">
+        <p className="font-body text-[11px] tracking-[0.25em] rtl:tracking-normal uppercase text-[#A57CFB]/80 mb-5">{t('auth.brand_eyebrow')}</p>
+        <h1 className="font-display font-extrabold text-4xl xl:text-[3.4rem] leading-[1.04] rtl:leading-[1.3] tracking-[-0.03em] rtl:tracking-normal text-[#F5F3FA]">
           {t('auth.panel_title_1')}<br />
-          <span className="bg-gradient-to-r from-[#C084FC] via-[#A855F7] to-[#00E5FF] bg-clip-text text-transparent">{t('auth.panel_title_2')}</span>
+          <span className="bg-gradient-to-r from-[#A57CFB] via-[#8F46F5] to-[#A57CFB] bg-clip-text text-transparent">{t('auth.panel_title_2')}</span>
         </h1>
-        <p className="font-body text-sm xl:text-base text-[#F0F0FF]/55 leading-relaxed mt-5 max-w-md">{t('auth.brand_sub')}</p>
+        <p className="font-body text-sm xl:text-base text-[#F5F3FA]/55 leading-relaxed mt-5 max-w-md">{t('auth.brand_sub')}</p>
 
         <ul className="mt-10 flex flex-col gap-3 max-w-sm" aria-label={t('nav.products')}>
           {PRODUCTS.map((p, i) => (
@@ -50,8 +50,8 @@ function BrandPanel() {
               style={{ borderColor: p.accentColor + '33', background: `linear-gradient(110deg, ${p.accentColor}14, rgba(13,13,13,0.6) 60%)` }}>
               <span className="w-2 h-2 rounded-full shrink-0" style={{ background: p.accentColor, boxShadow: `0 0 12px ${p.accentColor}` }} aria-hidden="true" />
               <span className="flex-1 min-w-0">
-                <span className="block font-display font-bold text-sm text-[#F0F0FF] truncate">{isAr ? p.nameAr : p.nameEn}</span>
-                <span className="block font-body text-[11px] text-[#F0F0FF]/40 truncate">{p.pair.split('·')[0].trim()} · {isAr ? p.strategyAr : p.strategyEn}</span>
+                <span className="block font-display font-bold text-sm text-[#F5F3FA] truncate">{isAr ? p.nameAr : p.nameEn}</span>
+                <span className="block font-body text-[11px] text-[#F5F3FA]/40 truncate">{p.pair.split('·')[0].trim()} · {isAr ? p.strategyAr : p.strategyEn}</span>
               </span>
               <svg width="64" height="26" viewBox="0 0 64 26" fill="none" aria-hidden="true">
                 <path className="pg-spark" d={SPARKS[i % SPARKS.length]} stroke={p.accentColor} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -61,10 +61,10 @@ function BrandPanel() {
         </ul>
       </div>
 
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-xs text-[#F0F0FF]/40">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-body text-xs text-[#F5F3FA]/40">
         {[t('auth.trust_platforms'), t('auth.trust_hours'), t('auth.trust_payments')].map((x, i) => (
           <span key={x} className="flex items-center gap-3">
-            {i > 0 && <span className="w-1 h-1 rounded-full bg-[#F0F0FF]/25" aria-hidden="true" />}
+            {i > 0 && <span className="w-1 h-1 rounded-full bg-[#F5F3FA]/25" aria-hidden="true" />}
             {x}
           </span>
         ))}
@@ -108,13 +108,13 @@ export default function AuthFrame({ title, sub, children, footer, stepKey, succe
             <Logo />
             <LangToggle />
           </div>
-          <p className="font-display font-extrabold text-2xl leading-tight rtl:leading-snug text-[#F0F0FF] mt-6">
-            {t('auth.panel_title_1')} <span className="text-[#C084FC]">{t('auth.panel_title_2')}</span>
+          <p className="font-display font-extrabold text-2xl leading-tight rtl:leading-snug text-[#F5F3FA] mt-6">
+            {t('auth.panel_title_1')} <span className="text-[#A57CFB]">{t('auth.panel_title_2')}</span>
           </p>
         </div>
 
         <div className="hidden lg:flex items-center justify-between px-10 xl:px-14 pt-8">
-          <Link to="/" className="inline-flex items-center gap-2 font-body text-xs text-[#F0F0FF]/50 hover:text-[#F0F0FF] transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/50">
+          <Link to="/" className="inline-flex items-center gap-2 font-body text-xs text-[#F5F3FA]/50 hover:text-[#F5F3FA] transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A57CFB]/50">
             <span className="rtl:-scale-x-100 inline-block" aria-hidden="true">←</span> {t('auth.back_to_site')}
           </Link>
           <LangToggle />
@@ -134,22 +134,22 @@ export default function AuthFrame({ title, sub, children, footer, stepKey, succe
                       <circle className="pg-success-ring" cx="50" cy="50" r="46" fill="none" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" transform="rotate(-90 50 50)" />
                       <path className="pg-success-tick" d="M32 51l12 12 24-26" fill="none" stroke="#22C55E" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <p className="font-display font-bold text-xl text-[#F0F0FF] mt-6">{success}</p>
-                    <p className="font-body text-xs text-[#F0F0FF]/45 mt-2">{t('auth.redirecting')}</p>
+                    <p className="font-display font-bold text-xl text-[#F5F3FA] mt-6">{success}</p>
+                    <p className="font-body text-xs text-[#F5F3FA]/45 mt-2">{t('auth.redirecting')}</p>
                   </motion.div>
                 ) : (
                   <motion.div key={stepKey ?? 'form'}
                     initial={reduced ? false : { opacity: 0, x: 18 * dirSign }} animate={{ opacity: 1, x: 0 }}
                     exit={reduced ? { opacity: 0 } : { opacity: 0, x: -18 * dirSign }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-                    <h2 className="font-display font-extrabold text-[1.7rem] sm:text-3xl text-[#F0F0FF] tracking-tight rtl:tracking-normal leading-tight">{title}</h2>
-                    {sub ? <div className="font-body text-sm text-[#F0F0FF]/50 leading-relaxed mt-2 mb-7">{sub}</div> : <div className="mb-7" />}
+                    <h2 className="font-display font-extrabold text-[1.7rem] sm:text-3xl text-[#F5F3FA] tracking-tight rtl:tracking-normal leading-tight">{title}</h2>
+                    {sub ? <div className="font-body text-sm text-[#F5F3FA]/50 leading-relaxed mt-2 mb-7">{sub}</div> : <div className="mb-7" />}
                     {children}
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
-            {footer && !success && <div className="mt-6 text-center font-body text-sm text-[#F0F0FF]/50">{footer}</div>}
-            <Link to="/" className="lg:hidden mt-6 flex justify-center items-center gap-2 font-body text-xs text-[#F0F0FF]/45 hover:text-[#F0F0FF]">
+            {footer && !success && <div className="mt-6 text-center font-body text-sm text-[#F5F3FA]/50">{footer}</div>}
+            <Link to="/" className="lg:hidden mt-6 flex justify-center items-center gap-2 font-body text-xs text-[#F5F3FA]/45 hover:text-[#F5F3FA]">
               <span className="rtl:-scale-x-100 inline-block" aria-hidden="true">←</span> {t('auth.back_to_site')}
             </Link>
           </div>
@@ -167,7 +167,7 @@ export function AuthError({ message }: { message: string }) {
     <div aria-live="assertive" aria-atomic="true">
       {message && (
         <div key={message} role="alert"
-          className="pg-shake flex items-start gap-2.5 rounded-xl border border-[#FF4D6D]/40 bg-[#FF4D6D]/[0.08] px-4 py-3 font-body text-sm text-[#F0F0FF]/85 leading-relaxed">
+          className="pg-shake flex items-start gap-2.5 rounded-xl border border-[#FF4D6D]/40 bg-[#FF4D6D]/[0.08] px-4 py-3 font-body text-sm text-[#F5F3FA]/85 leading-relaxed">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF4D6D" strokeWidth="2" strokeLinecap="round" className="mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
           <span>{message}</span>
         </div>
@@ -220,7 +220,7 @@ export function OtpBoxes({ value, onChange, onComplete, label, error, disabled }
 
   return (
     <div>
-      <p id="otp-label" className="block font-body text-[11px] text-[#F0F0FF]/45 uppercase tracking-wider rtl:tracking-normal mb-2.5">{label}</p>
+      <p id="otp-label" className="block font-body text-[11px] text-[#F5F3FA]/45 uppercase tracking-wider rtl:tracking-normal mb-2.5">{label}</p>
       {/* Codes read left to right in both languages. */}
       <div role="group" aria-labelledby="otp-label" dir="ltr" className="grid grid-cols-6 gap-2 sm:gap-2.5">
         {digits.map((d, i) => {
@@ -260,13 +260,13 @@ export function PasswordStrength({ password }: { password: string }) {
   const { t } = useTranslation();
   if (!password) return null;
   const score = passwordScore(password);
-  const colors = ['#1A1A2E', '#FF4D6D', '#F5C542', '#00E5FF', '#22C55E'];
+  const colors = ['#26232E', '#FF4D6D', '#F5C542', '#A57CFB', '#22C55E'];
   const names = ['', t('auth.pw_weak'), t('auth.pw_fair'), t('auth.pw_good'), t('auth.pw_strong')];
   return (
     <div className="mt-2.5" aria-live="polite">
       <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
         {[1, 2, 3, 4].map(i => (
-          <span key={i} className="h-1 rounded-full transition-colors duration-300" style={{ background: i <= score ? colors[score] : '#1A1A2E' }} />
+          <span key={i} className="h-1 rounded-full transition-colors duration-300" style={{ background: i <= score ? colors[score] : '#26232E' }} />
         ))}
       </div>
       <p className="mt-1.5 font-body text-[11px]" style={{ color: colors[score] }}>{t('auth.pw_strength')}: {names[score]}</p>

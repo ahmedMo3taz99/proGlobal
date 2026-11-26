@@ -4,7 +4,7 @@ export type EmblemState = 'pending' | 'success' | 'failure' | 'unknown';
 
 /** Large animated status mark used on the payment screens. */
 export default function StatusEmblem({ state }: { state: EmblemState }) {
-  const c = state === 'success' ? '#22C55E' : state === 'failure' ? '#FF4D6D' : state === 'unknown' ? '#F5C542' : '#00E5FF';
+  const c = state === 'success' ? '#22C55E' : state === 'failure' ? '#FF4D6D' : state === 'unknown' ? '#F5C542' : '#A57CFB';
   return (
     <div className="relative w-28 h-28 mx-auto" aria-hidden="true">
       {state === 'pending' && [0, 1].map(i => (
@@ -15,7 +15,7 @@ export default function StatusEmblem({ state }: { state: EmblemState }) {
       ))}
       <div className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(circle, ${c}22 0%, transparent 70%)` }} />
       <svg viewBox="0 0 112 112" className="absolute inset-0">
-        <circle cx="56" cy="56" r="44" fill="#0D0D0D" stroke={c + '30'} strokeWidth="2" />
+        <circle cx="56" cy="56" r="44" fill="#0E0C12" stroke={c + '30'} strokeWidth="2" />
         {state === 'pending' ? (
           <motion.circle cx="56" cy="56" r="44" fill="none" stroke={c} strokeWidth="2.5" strokeLinecap="round"
             strokeDasharray="70 207" style={{ transformOrigin: '56px 56px' }}

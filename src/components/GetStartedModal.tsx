@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 
 interface Props { isOpen: boolean; onClose: () => void; }
@@ -114,27 +113,23 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
     ...f, interests: f.interests.includes(key) ? f.interests.filter(i => i !== key) : [...f.interests, key]
   }));
 
-  const base = 'bg-[#030303] border rounded-xl px-4 py-3 text-[#F0F0FF] font-body text-base sm:text-sm placeholder:text-[#F0F0FF]/25 focus:outline-none transition-colors w-full';
-  const ok  = 'border-[#1A1A2E] focus:border-[#9333EA]/50';
+  const base = 'bg-[#050309] border rounded-xl px-4 py-3 text-[#F5F3FA] font-body text-base sm:text-sm placeholder:text-[#F5F3FA]/25 focus:outline-none transition-colors w-full';
+  const ok  = 'border-[#26232E] focus:border-[#7D24F1]/50';
   const err = 'border-[#FF4D6D]/60 focus:border-[#FF4D6D]';
 
   const fieldClass = (f: string) => `${base} ${touched[f] && errors[f as keyof FormErrors] ? err : ok}`;
 
   return (
-    <AnimatePresence>
+    <>
       {isOpen && (
-        <motion.div className="fixed inset-0 z-[100] flex items-center justify-center px-3 sm:px-4"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => { if (!submittingRef.current) onClose(); }}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }}/>
-          <motion.div role="dialog" aria-modal="true"
-            className="relative z-10 bg-[#0D0D0D] border border-[#1A1A2E] rounded-2xl p-6 sm:rounded-3xl sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto"
-            initial={{ opacity: 0, y: 40, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+        <div className="pg-fade-in fixed inset-0 z-[100] flex items-center justify-center px-3 sm:px-4">
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => { if (!submittingRef.current) onClose(); }}/>
+          <div role="dialog" aria-modal="true" aria-label={t('modal.title')}
+            className="pg-pop-in relative z-10 bg-surface border border-white/10 rounded-2xl p-6 sm:rounded-[28px] sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-[0_30px_80px_-20px_rgba(125,36,241,0.45)]">
 
             <button onClick={() => { if (!submittingRef.current) onClose(); }} aria-label={t('modal.close')}
-              className="absolute top-5 end-5 w-8 h-8 rounded-full bg-[#1A1A2E] flex items-center justify-center hover:bg-[#9333EA]/20 transition-colors cursor-pointer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F0F0FF" strokeWidth="2.5" strokeLinecap="round">
+              className="absolute top-5 end-5 w-8 h-8 rounded-full bg-[#26232E] flex items-center justify-center hover:bg-[#7D24F1]/20 transition-colors cursor-pointer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F3FA" strokeWidth="2.5" strokeLinecap="round">
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
             </button>
@@ -142,8 +137,8 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
             {!submitted ? (
               <>
                 <div className="mb-7">
-                  <h2 className="font-display font-bold text-xl sm:text-2xl text-[#F0F0FF] mb-2">{t('modal.title')}</h2>
-                  <p className="font-body text-[#F0F0FF]/50 text-sm">{t('modal.sub')}</p>
+                  <h2 className="font-display font-bold text-xl sm:text-2xl text-[#F5F3FA] mb-2">{t('modal.title')}</h2>
+                  <p className="font-body text-[#F5F3FA]/50 text-sm">{t('modal.sub')}</p>
                 </div>
                 <form onSubmit={handleSubmit} noValidate aria-busy={submitting} className="flex flex-col gap-4">
                   <div className="hidden" aria-hidden="true">
@@ -189,15 +184,15 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
                   </select>
 
                   <div>
-                    <p className="font-body text-[10px] text-[#F0F0FF]/40 uppercase tracking-wider mb-3">{t('modal.interest')}</p>
+                    <p className="font-body text-[10px] text-[#F5F3FA]/40 uppercase tracking-wider mb-3">{t('modal.interest')}</p>
                     <div className="flex flex-wrap gap-2">
                       {interests.map(key => (
                         <button type="button" key={key} aria-pressed={form.interests.includes(key)}
                           onClick={() => toggleInterest(key)}
                           className={`font-body text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border transition-all duration-200 cursor-pointer ${
                             form.interests.includes(key)
-                              ? 'bg-[#9333EA]/15 border-[#9333EA]/50 text-[#9333EA]'
-                              : 'border-[#1A1A2E] text-[#F0F0FF]/40 hover:border-[#9333EA]/30'
+                              ? 'bg-[#7D24F1]/15 border-[#7D24F1]/50 text-[#7D24F1]'
+                              : 'border-[#26232E] text-[#F5F3FA]/40 hover:border-[#7D24F1]/30'
                           }`}>
                           {t(`modal.${key}`)}
                         </button>
@@ -207,7 +202,7 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
 
                   {submitError && <p role="alert" className="font-body text-sm text-[#FF4D6D]">{submitError}</p>}
                   <button type="submit" disabled={submitting}
-                    className="bg-[#9333EA] text-[#030303] font-body font-bold text-sm py-3.5 sm:py-4 rounded-xl hover:bg-[#F0F0FF] transition-all duration-300 tracking-wide mt-2 cursor-pointer">
+                    className="pg-btn pg-btn--light pg-btn--lg mt-2">
                     {t(submitting ? 'modal.submitting' : 'modal.submit')}
                   </button>
                   </fieldset>
@@ -215,22 +210,22 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
               </>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="w-16 h-16 rounded-full bg-[#9333EA]/15 border border-[#9333EA]/30 flex items-center justify-center mb-6">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9333EA" strokeWidth="2.5" strokeLinecap="round">
+                <div className="w-16 h-16 rounded-full bg-[#7D24F1]/15 border border-[#7D24F1]/30 flex items-center justify-center mb-6">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7D24F1" strokeWidth="2.5" strokeLinecap="round">
                     <path d="M20 6L9 17l-5-5"/>
                   </svg>
                 </div>
-                <h3 className="font-display font-bold text-2xl text-[#F0F0FF] mb-3">{t('modal.success_title')}</h3>
-                <p className="font-body text-[#F0F0FF]/50 text-sm leading-relaxed max-w-xs">{t('modal.success_sub')}</p>
+                <h3 className="font-display font-bold text-2xl text-[#F5F3FA] mb-3">{t('modal.success_title')}</h3>
+                <p className="font-body text-[#F5F3FA]/50 text-sm leading-relaxed max-w-xs">{t('modal.success_sub')}</p>
                 <button onClick={() => { if (!submittingRef.current) onClose(); }}
-                  className="mt-8 border border-[#1A1A2E] text-[#F0F0FF]/50 font-body text-sm px-6 py-2.5 rounded-full hover:border-[#9333EA]/40 transition-colors cursor-pointer">
+                  className="mt-8 border border-[#26232E] text-[#F5F3FA]/50 font-body text-sm px-6 py-2.5 rounded-full hover:border-[#7D24F1]/40 transition-colors cursor-pointer">
                   {t('modal.close')}
                 </button>
               </div>
             )}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

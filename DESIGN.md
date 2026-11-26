@@ -1,0 +1,91 @@
+# Pro Global — design system
+
+Dark, violet-tinted, calm. Reference: the "Crypto Trading Landing Page" Dribbble shot
+(beams from the top, glowing planet-horizon arc, gradient-border cards, hatch-bar chart,
+light lavender pill CTA). We reproduce the visual language in CSS/SVG with our own content —
+no bitmaps, no third-party logos.
+
+**Layout rule (owner decision): full-bleed.** Sections, hero, join and footer run edge to edge
+at full viewport width; there is no inset frame or border around the page. Backgrounds and
+glows (Beams, HorizonArc, violet washes) span the full width; readable content is held in
+`<Container>` (max-width 1200px + gutter). The hero is at least one full viewport tall
+(`.pg-hero-h`, 100svh).
+
+## Tokens
+
+Defined once as CSS variables in `src/index.css` (`:root`, RGB channels) and mapped in
+`tailwind.config.js`, so opacity modifiers work (`bg-primary/10`, `text-ink/70`).
+
+| Token      | Hex                     | Tailwind           | Use                                   |
+|------------|-------------------------|--------------------|---------------------------------------|
+| bg         | `#050309`               | `bg-bg`            | page background                       |
+| surface    | `#0E0C12`               | `bg-surface`       | raised areas, inputs, modals          |
+| card       | `#18171A`               | `bg-card`          | cards                                 |
+| line       | `rgba(255,255,255,.08)` | `border-line`      | hairlines, dividers                   |
+| primary    | `#7D24F1`               | `*-primary`        | filled buttons, active chips, borders |
+| lavender   | `#A57CFB`               | `*-lavender`       | numbers, eyebrows, glows, focus ring  |
+| light      | `#F1EBFE`               | `*-light`          | light pill CTA, highlights            |
+| ink        | `#F5F3FA`               | `text-ink`         | primary text                          |
+| muted      | `#A9A3B8`               | `text-muted`       | secondary text                        |
+| danger / success | `#FF5C7A` / `#34D399` | `text-danger` … | status only                           |
+
+Radii: `rounded-card` 20px, `rounded-frame` 32px; pills are `rounded-full`.
+Easing: `ease-out` = `cubic-bezier(.22,1,.36,1)` (`--pg-ease`).
+
+Never hard-code the old palette (`#9333EA`, `#00E5FF`, `#030303`, Syne/Inter/Cairo). Phase-A did a
+mechanical hex swap in the phase-B pages; they should move to the token classes above.
+
+## Typography
+
+- **Fira Sans** 400/500/600 for Latin, **IBM Plex Sans Arabic** 400/500/600 for Arabic — one stack
+  for everything (`font-sans` = `font-display` = `font-body`). Arabic glyphs fall through to Plex, so
+  mixed text (Arabic + "MT4", "XAU/USD") keeps Fira for the Latin parts. Loaded from Google Fonts with
+  `display=swap` + preconnect (index.html).
+- Headings: `.pg-display` (weight 500, tight tracking, balanced wrap). In RTL it switches to
+  line-height 1.3 and zero tracking automatically. Never letter-space Arabic
+  (`rtl:tracking-normal` on any `tracking-*`).
+- Eyebrows: `text-xs text-lavender uppercase tracking-[0.18em] rtl:tracking-normal`.
+
+## Components — `src/components/ui` (import from `'../components/ui'`)
+
+| Component | Props | Notes |
+|---|---|---|
+| `Container` | `className` | max-w 1200 + responsive gutter. |
+| `Frame` | `as`, `id`, `className`, `inset?`, `ariaLabel` | Section shell, full-bleed by default (clips glows, no border). `inset` = rounded 32px + light hairline border fading down, for boxed panels. |
+| `Beams` | `className` | Violet light fanning down from the top of the nearest positioned parent (conic gradient + blur, one slow opacity breathe). Mid-page, add a `from-bg` top gradient so they don't start on a hard line (see JoinSection). |
+| `HorizonArc` | `height`, `width` (planet diameter, e.g. `'max(150%, 980px)'`), `top` (rim offset), `fade`, `children` | Glowing planet rim (box-shadows on one element). `children` are centred on the rim (the hero CTA). |
+| `GlowCard` | `number?` ("01"), `solid?`, `lift?`, `as`, `className` | `#18171A` card, gradient border strongest at the bottom-end corner (mirrors in RTL), brightens on hover. `solid` = purple gradient highlight card. |
+| `PillButton` | `variant: light \| primary \| outline \| ghost`, `size: sm \| md \| lg`, `to` (router Link) / `href` / `onClick`, `type`, `disabled`, `arrow`, `ariaLabel`, `target` | The only button shape. light = hero CTA, primary = filled, outline = purple border (header), ghost = quiet secondary. Same look via plain classes: `pg-btn pg-btn--light pg-btn--lg`. `Arrow` is exported (mirrors in RTL). |
+| `Chip` | `active?`, `onSolid?` | Outline pill tag; `active` = filled purple. |
+| `SectionHeading` | `title`, `aside?`, `eyebrow?`, `align: split \| center`, `level` | Title at start, small paragraph at end (desktop), reveals on scroll. |
+| `HatchBars` | `values` (0–100), `labels?`, `highlight?`, `ticks?`, `ariaLabel` | SVG pill bars with diagonal hatch, one gradient bar; grow in once on reveal. |
+| `Sparkline` | `values`, `height?` | Lavender area line; draws itself when an ancestor gets `is-in`. |
+| `StatPanel` | `label`, `value`, `badge?`, `icon?`, `spark?`, `stats?: {label, value}[]` | Side stats card (icon, big value, sparkline, 2-up stats). |
+| `Reveal` / `useReveal()` | `delay` (ms), `as`, `className` | Scroll-in: one shared IntersectionObserver adds `is-in`; CSS does opacity+translate (700ms). |
+
+Other shared pieces: `Logo` (wordmark + arc mark), `LangToggle`, `SocialLinks`, `IsoStack`
+(isometric cube visual, SVG), `BotVisual` (per-bot artwork).
+
+## Motion
+
+- Only `transform` and `opacity` animate. 400–700ms, `--pg-ease`.
+- Load: `.pg-rise` with `--d` delay (hero). Scroll: `Reveal`. Lists on sub-pages: `.pg-enter-stagger`
+  on a parent staggers its children. Dialogs: `.pg-fade-in` (backdrop) + `.pg-pop-in` (panel).
+- `prefers-reduced-motion: reduce` disables all of it globally (index.css).
+- No GSAP, no three.js. `motion` (framer) is still used by phase-B pages (auth, checkout, store `ui.tsx`,
+  `StatusEmblem`); it is lazy-loaded with those routes and must not be imported by the home page,
+  header, footer or anything in `src/components/ui`.
+
+## RTL
+
+Arabic is default (`<html dir="rtl">`). Use logical utilities only: `ps/pe`, `ms/me`, `start/end`,
+`text-start/end`, `border-s/e`. Things that must stay LTR (prices, pairs, chart axes, the wordmark)
+get `dir="ltr"` on the smallest element — not on absolutely positioned wrappers (their `start/end`
+would flip). Directional icons get `rtl:-scale-x-100`.
+
+## Performance rules
+
+- Every route except `/` is lazy (`App.tsx`); the lead form (`GetStartedModal`) loads on first open and
+  is prefetched when the browser is idle.
+- Visuals are CSS/SVG with fixed aspect ratios (no layout shift). No raster images on the home page.
+- Keep the home critical path free of `motion`; check `dist/index.html` has a single entry script.

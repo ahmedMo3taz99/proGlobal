@@ -97,7 +97,7 @@ export default function PaymentCallbackPage() {
   const itemName = hit
     ? `${lang === 'ar' ? hit.bot.product.nameAr : hit.bot.product.nameEn} — ${hit.plan.key ? t(`pricing.${hit.plan.key}`) : ''}`
     : localized(order?.package?.name, lang) || localized(order?.package?.category?.name, lang);
-  const accent = hit?.bot.product.accentColor ?? '#9333EA';
+  const accent = hit?.bot.product.accentColor ?? '#7D24F1';
   const underpaid = String(status).toLowerCase() === 'insufficient_amount';
 
   const copy: Record<View, [string, string]> = {
@@ -110,7 +110,7 @@ export default function PaymentCallbackPage() {
   };
   const [title, body] = copy[view];
   const emblem = view === 'success' ? 'success' : view === 'failure' ? 'failure' : view === 'unconfirmed' || view === 'slow' ? 'unknown' : 'pending';
-  const line = emblem === 'success' ? '#22C55E' : emblem === 'failure' ? '#FF4D6D' : emblem === 'unknown' ? '#F5C542' : '#00E5FF';
+  const line = emblem === 'success' ? '#22C55E' : emblem === 'failure' ? '#FF4D6D' : emblem === 'unknown' ? '#F5C542' : '#A57CFB';
 
   return (
     <PageShell width="max-w-2xl">
@@ -120,26 +120,26 @@ export default function PaymentCallbackPage() {
           <StatusEmblem state={emblem} />
 
           <div role="status" aria-live="polite">
-            <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-[#F0F0FF] mt-8 mb-3 tracking-tight rtl:tracking-normal">{title}</h1>
-            <p className="font-body text-sm text-[#F0F0FF]/55 leading-relaxed max-w-md mx-auto">{body}</p>
+            <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-[#F5F3FA] mt-8 mb-3 tracking-tight rtl:tracking-normal">{title}</h1>
+            <p className="font-body text-sm text-[#F5F3FA]/55 leading-relaxed max-w-md mx-auto">{body}</p>
           </div>
 
           {(view === 'pending' || view === 'checking') && (
             <div className="max-w-xs mx-auto mt-7">
-              <div className="h-1 rounded-full bg-[#1A1A2E] overflow-hidden">
-                <div className="h-full bg-[#00E5FF] transition-[width] duration-1000 ease-linear" style={{ width: `${Math.min(100, (elapsed / MAX_WAIT_S) * 100)}%` }} />
+              <div className="h-1 rounded-full bg-[#26232E] overflow-hidden">
+                <div className="h-full bg-[#A57CFB] transition-[width] duration-1000 ease-linear" style={{ width: `${Math.min(100, (elapsed / MAX_WAIT_S) * 100)}%` }} />
               </div>
-              <p className="font-mono text-[10px] text-[#F0F0FF]/35 mt-2">{t('payment.checking')}</p>
+              <p className="font-mono text-[10px] text-[#F5F3FA]/35 mt-2">{t('payment.checking')}</p>
             </div>
           )}
 
           {order && (
-            <dl className="mt-9 text-start rounded-2xl border border-[#1A1A2E] bg-[#030303]/60 divide-y divide-[#1A1A2E] font-body text-sm">
-              <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F0F0FF]/45">{t('payment.order')}</dt><dd className="font-mono text-xs text-[#F0F0FF]/85 break-all" dir="ltr">{order.order_number}</dd></div>
-              {itemName && <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F0F0FF]/45">{t('payment.item')}</dt><dd className="text-[#F0F0FF]/85 text-end" style={{ color: hit ? accent : undefined }}>{itemName}</dd></div>}
-              <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F0F0FF]/45">{t('payment.amount')}</dt><dd className="text-[#F0F0FF] font-semibold" dir="ltr">{money(order.price)}</dd></div>
+            <dl className="mt-9 text-start rounded-2xl border border-[#26232E] bg-[#050309]/60 divide-y divide-[#26232E] font-body text-sm">
+              <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F5F3FA]/45">{t('payment.order')}</dt><dd className="font-mono text-xs text-[#F5F3FA]/85 break-all" dir="ltr">{order.order_number}</dd></div>
+              {itemName && <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F5F3FA]/45">{t('payment.item')}</dt><dd className="text-[#F5F3FA]/85 text-end" style={{ color: hit ? accent : undefined }}>{itemName}</dd></div>}
+              <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F5F3FA]/45">{t('payment.amount')}</dt><dd className="text-[#F5F3FA] font-semibold" dir="ltr">{money(order.price)}</dd></div>
               {underpaid && (order.required_amount ?? 0) > 0 && (
-                <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F0F0FF]/45">{t('payment.paid_vs_required')}</dt><dd className="text-[#FF4D6D]" dir="ltr">{order.paid_amount ? money(order.paid_amount) : '—'} / {money(order.required_amount)}</dd></div>
+                <div className="flex justify-between gap-4 px-5 py-3"><dt className="text-[#F5F3FA]/45">{t('payment.paid_vs_required')}</dt><dd className="text-[#FF4D6D]" dir="ltr">{order.paid_amount ? money(order.paid_amount) : '—'} / {money(order.required_amount)}</dd></div>
               )}
             </dl>
           )}
@@ -163,8 +163,8 @@ export default function PaymentCallbackPage() {
         </Card>
       </FadeIn>
       {view !== 'success' && (
-        <p className="font-body text-xs text-[#F0F0FF]/35 text-center mt-6 leading-relaxed">
-          {t('payment.help')} <Link to="/account" className="text-[#C084FC] hover:text-[#F0F0FF]">{t('nav.account')}</Link>
+        <p className="font-body text-xs text-[#F5F3FA]/35 text-center mt-6 leading-relaxed">
+          {t('payment.help')} <Link to="/account" className="text-[#A57CFB] hover:text-[#F5F3FA]">{t('nav.account')}</Link>
         </p>
       )}
     </PageShell>
@@ -199,16 +199,16 @@ function GuestPassword({ token, onDone }: { token: string; onDone: (jwt: string)
     return (
       <div className="mt-8 text-start">
         <Alert tone="success">
-          {done === 'signed_in' ? t('payment.password_saved') : <>{t('payment.password_saved_login')} <Link to="/login?next=/account" className="text-[#C084FC] font-semibold">{t('auth.sign_in')}</Link></>}
+          {done === 'signed_in' ? t('payment.password_saved') : <>{t('payment.password_saved_login')} <Link to="/login?next=/account" className="text-[#A57CFB] font-semibold">{t('auth.sign_in')}</Link></>}
         </Alert>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-9 text-start rounded-2xl border border-[#9333EA]/30 bg-[#9333EA]/[0.05] p-5 sm:p-6">
-      <h2 className="font-display font-bold text-lg text-[#F0F0FF] mb-1">{t('payment.guest_title')}</h2>
-      <p className="font-body text-xs text-[#F0F0FF]/50 mb-5 leading-relaxed">{t('payment.guest_body')}</p>
+    <form onSubmit={submit} noValidate className="mt-9 text-start rounded-2xl border border-[#7D24F1]/30 bg-[#7D24F1]/[0.05] p-5 sm:p-6">
+      <h2 className="font-display font-bold text-lg text-[#F5F3FA] mb-1">{t('payment.guest_title')}</h2>
+      <p className="font-body text-xs text-[#F5F3FA]/50 mb-5 leading-relaxed">{t('payment.guest_body')}</p>
       <PasswordField label={t('auth.new_password')} autoComplete="new-password" value={password}
         onChange={e => setPassword(e.target.value)} error={error || undefined} hint={t('auth.password_hint')} disabled={busy} />
       <Button type="submit" loading={busy} className="w-full mt-4">{t('auth.save_password')}</Button>

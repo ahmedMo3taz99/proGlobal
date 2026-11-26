@@ -1,61 +1,57 @@
-import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Container, HatchBars, Reveal, StatPanel } from '../components/ui';
 
-const numberClass = 'font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-[#9333EA]';
-const labelClass = 'font-body text-[#F0F0FF]/40 text-[9px] sm:text-xs uppercase tracking-[0.2em] rtl:tracking-normal mt-2';
-const cellClass = 'bg-[#0D0D0D] flex flex-col items-center justify-center py-7 px-3 sm:py-10 sm:px-6 text-center';
+// Illustrative activity profile across a trading day (GMT): peaks in the London / New York overlap.
+const HOURS = ['00', '03', '06', '09', '12', '15', '18', '21'];
+const ACTIVITY = [34, 42, 58, 74, 88, 100, 66, 46];
+const PEAK = 5;
+const SPARK = [12, 14, 13, 17, 16, 19, 18, 22, 21, 24, 23, 27, 26, 29, 31, 30, 34];
 
+/** "Performance overview"-style panel: purple-bordered frame, hatch bar chart + side stat card. */
 export default function StatsSection() {
   const { t } = useTranslation();
-  const statsRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const counters = [
-        { el: '.stat-0', end: 6,  suffix: '+' },
-        { el: '.stat-1', end: 24, suffix: '/7' },
-        { el: '.stat-2', end: 3,  suffix: '' },
-      ];
-      counters.forEach(({ el, end, suffix }) => {
-        const node = statsRef.current?.querySelector(el);
-        if (!node) return;
-        const obj = { val: 0 };
-        ScrollTrigger.create({
-          trigger: node,
-          start: 'top 85%',
-          once: true,
-          onEnter: () => gsap.to(obj, {
-            val: end, duration: 2, ease: 'power2.out',
-            onUpdate: () => { node.textContent = Math.round(obj.val) + suffix; }
-          })
-        });
-      });
-    }, statsRef);
-    return () => ctx.revert();
-  }, []);
 
   return (
-    <section id="stats" ref={statsRef} className="bg-[#0D0D0D] border-y border-[#1A1A2E] py-14 px-6 md:px-12">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-[#1A1A2E]">
-        <div className={cellClass}>
-          <span className={`stat-0 ${numberClass}`} dir="ltr">0</span>
-          <span className={labelClass}>{t('stats.years')}</span>
-        </div>
-        <div className={cellClass}>
-          <span className={`stat-1 ${numberClass}`} dir="ltr">0</span>
-          <span className={labelClass}>{t('stats.uptime')}</span>
-        </div>
-        <div className={cellClass}>
-          <span className={`stat-2 ${numberClass}`} dir="ltr">0</span>
-          <span className={labelClass}>{t('stats.tools')}</span>
-        </div>
-        <div className={cellClass}>
-          <span className={`stat-3 ${numberClass}`}>UK</span>
-          <span className={labelClass}>{t('stats.partner')}</span>
-        </div>
-      </div>
+    <section id="stats" className="scroll-mt-24 py-20 sm:py-28">
+      <Container>
+        <Reveal className="relative rounded-[28px] border border-primary/60 bg-bg p-4 sm:p-6 lg:p-8 shadow-[0_0_80px_-30px_rgba(125,36,241,0.7)]">
+          <div className="text-center pt-4 pb-8 sm:pb-10">
+            <p className="text-xs sm:text-[13px] text-lavender tracking-[0.18em] rtl:tracking-normal uppercase">{t('home.perf.eyebrow')}</p>
+            <h2 className="pg-display mt-3 text-2xl sm:text-4xl text-ink max-w-2xl mx-auto">{t('home.perf.title')}</h2>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+            <div className="rounded-card border border-line bg-surface/60 p-5 sm:p-6 flex flex-col">
+              <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
+                <div>
+                  <h3 className="text-sm sm:text-base font-medium text-ink">{t('home.perf.chart_title')}</h3>
+                  <p className="text-[11px] sm:text-xs text-muted mt-1">{t('home.perf.chart_note')}</p>
+                </div>
+                <span className="inline-flex items-center gap-2 text-[11px] text-muted">
+                  <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-b from-lavender to-primary" aria-hidden="true" />
+                  {t('home.perf.legend')}
+                </span>
+              </div>
+              <HatchBars className="mt-auto" values={ACTIVITY} labels={HOURS} highlight={PEAK}
+                ticks={['100%', '75%', '50%', '25%']} ariaLabel={t('home.perf.chart_aria')} />
+            </div>
+
+            <StatPanel
+              label={t('home.perf.panel_label')}
+              value={t('home.perf.panel_value')}
+              badge={t('home.perf.panel_badge')}
+              spark={SPARK}
+              stats={[
+                { label: t('home.perf.s_uptime'), value: <span dir="ltr">24/7</span> },
+                { label: t('home.perf.s_bots'), value: '3' },
+                { label: t('home.perf.s_platforms'), value: <span dir="ltr">MT4/5</span> },
+                { label: t('home.perf.s_company'), value: 'UK' },
+              ]}
+            />
+          </div>
+          <p className="mt-5 text-center text-[11px] text-muted/70">{t('pricing.disclaimer')}</p>
+        </Reveal>
+      </Container>
     </section>
   );
 }

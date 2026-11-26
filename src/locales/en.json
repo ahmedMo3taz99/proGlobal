@@ -365,5 +365,78 @@
     "sub": "Pick the strategy that fits how you trade — each bot runs 24/5 on MT4 & MT5 with built-in risk management.",
     "view": "View bot",
     "compare": "Compare all bots"
+  },
+  "home": {
+    "hero": {
+      "cta": "Start trading now",
+      "secondary": "Explore the bots",
+      "trust_label": "Built for the platforms and markets you trade",
+      "mark_gold": "Gold",
+      "mark_forex": "Forex majors"
+    },
+    "features": {
+      "eyebrow": "Why Pro Global",
+      "title": "Trading that runs on discipline, not emotion.",
+      "aside": "Fully automated execution powered by AI: the robot follows its rules on every trade, in every session, so your strategy never depends on mood or sleep.",
+      "f1_title": "Trades around the clock",
+      "f1_desc": "Each bot watches its market and executes its strategy automatically through the trading week: no missed sessions, no late entries.",
+      "f2_title": "Risk management built in",
+      "f2_desc": "A stop-loss on every trade, adjustable risk per trade and a news filter that pauses trading during high-impact events.",
+      "f3_title": "Runs on MT4 & MT5",
+      "f3_desc": "Install it on the MetaTrader platform you already use, with continuous updates and 24/7 technical support."
+    },
+    "statement": {
+      "part1": "AI-driven robots that read gold and forex markets",
+      "part2": "and execute with precision, so you never have to stare at charts again.",
+      "details": "At a glance",
+      "d_founded": "Founded",
+      "d_base": "Based in",
+      "d_base_v": "London, UK",
+      "d_markets": "Markets",
+      "d_markets_v": "Gold & Forex",
+      "aside": "Built on proprietary AI trained on millions of market data points, and refined continuously by our team since 2018."
+    },
+    "perf": {
+      "eyebrow": "Under the hood",
+      "title": "Built to work the busiest hours of the market",
+      "chart_title": "Robot activity across a trading day",
+      "chart_note": "Illustrative profile, hours in GMT",
+      "chart_aria": "Illustrative bar chart of robot activity across a trading day, peaking during the London and New York overlap.",
+      "legend": "London / New York overlap",
+      "panel_label": "Experience in the markets",
+      "panel_value": "6+ years",
+      "panel_badge": "Est. 2018",
+      "s_uptime": "Robot uptime",
+      "s_bots": "Trading bots",
+      "s_platforms": "Platforms",
+      "s_company": "UK registered"
+    },
+    "bots": {
+      "eyebrow": "Our bots"
+    },
+    "tools": {
+      "eyebrow": "Introducing",
+      "cta": "View all bots"
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "From sign-up to live trading in four steps",
+      "s1": "Pick a bot",
+      "s1_desc": "Gold scalping, forex precision or a gold hedge strategy.",
+      "s2": "Choose a plan",
+      "s2_desc": "Monthly, 6 months or 12 months.",
+      "s3": "Connect MT4 / MT5",
+      "s3_desc": "We help you install it on your own account.",
+      "s4": "Let it trade",
+      "s4_desc": "The robot executes 24/5 with risk rules in place."
+    },
+    "join": {
+      "cta": "Join Pro Global Solutions"
+    },
+    "footer": {
+      "explore": "Explore",
+      "company": "Company",
+      "back_top": "Back to top"
+    }
   }
 }

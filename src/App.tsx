@@ -2,9 +2,6 @@ import './i18n';
 import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import GetStartedModal from './components/GetStartedModal';
 import SiteHeader from './components/SiteHeader';
 import CouponOfferPopup from './components/store/CouponOfferPopup';
 import HeroSection from './sections/HeroSection';
@@ -12,16 +9,20 @@ import StatsSection from './sections/StatsSection';
 import BotsSection from './sections/BotsSection';
 import ServicesSection from './sections/ServicesSection';
 import ToolsSection from './sections/ToolsSection';
+import StatementSection from './sections/StatementSection';
 import PlatformsSection from './sections/PlatformsSection';
 import JoinSection from './sections/JoinSection';
 import Footer from './sections/Footer';
-import ProductsPage from './pages/ProductsPage';
-import ProductDetailPage from './pages/ProductDetailPage';
 import { AuthProvider } from './lib/auth';
 import { RequireAuth } from './components/store/AccountButton';
 import { SIGNUP_ENABLED, STORE_ENABLED } from './lib/store';
 
-// Store pages load on demand so the marketing pages stay as light as before.
+// Every page except home loads on demand, so the home page ships only what it renders.
+// The lead form only loads once someone opens it (warmed up when the browser is idle).
+const loadModal = () => import('./components/GetStartedModal');
+const GetStartedModal = lazy(loadModal);
+const ProductsPage = lazy(() => import('./pages/ProductsPage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
@@ -31,15 +32,14 @@ const PaymentCallbackPage = lazy(() => import('./pages/store/PaymentCallbackPage
 const AccountPage = lazy(() => import('./pages/store/AccountPage'));
 const InvoicePage = lazy(() => import('./pages/store/InvoicePage'));
 
-gsap.registerPlugin(ScrollTrigger);
-
 function HomePage({ onOpenModal }: { onOpenModal: () => void }) {
   return (
     <>
       <HeroSection onOpenModal={onOpenModal} />
+      <ServicesSection />
+      <StatementSection />
       <StatsSection />
       <BotsSection onOpenModal={onOpenModal} />
-      <ServicesSection onOpenModal={onOpenModal} />
       <ToolsSection />
       <PlatformsSection />
       <JoinSection onOpenModal={onOpenModal} />
@@ -110,25 +110,19 @@ function Shell() {
   const { i18n } = useTranslation();
   const { pathname, hash } = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
-  const openModal = () => setModalOpen(true);
+  const [modalMounted, setModalMounted] = useState(false);
+  const openModal = () => { setModalMounted(true); setModalOpen(true); };
+
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(() => { loadModal(); }) : window.setTimeout(() => { loadModal(); }, 2500);
+    return () => { if (!w.requestIdleCallback) window.clearTimeout(id); };
+  }, []);
 
   useEffect(() => {
     document.documentElement.dir = i18n.language === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = i18n.language;
-    // Text lengths change with the language, so pinned positions must be re-measured
-    ScrollTrigger.refresh();
   }, [i18n.language]);
-
-  // Synchronously revert GSAP pins before React's commit phase to prevent removeChild DOM errors
-  useLayoutEffect(() => {
-    return () => { ScrollTrigger.getAll().forEach(st => st.kill()); };
-  }, [pathname]);
-
-  // After new route renders, re-measure any new ScrollTriggers
-  useEffect(() => {
-    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(id);
-  }, [pathname]);
 
   // Section links from other pages arrive as /#services etc.: scroll once the home page is in.
   useEffect(() => {
@@ -141,7 +135,7 @@ function Shell() {
   // Auth pages are standalone: no header, footer, popup or ticker.
   if (AUTH_PATHS.test(pathname)) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-[#030303]" aria-busy="true" />}>
+      <Suspense fallback={<div className="min-h-screen bg-bg" aria-busy="true" />}>
         <Routes>
           <Route path="/login" element={store(<LoginPage />)} />
           <Route path="/register" element={signup(<RegisterPage />)} />
@@ -152,12 +146,16 @@ function Shell() {
   }
 
   return (
-    <div className="bg-[#030303] relative">
-      <GetStartedModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+    <div className="bg-bg relative">
+      {modalMounted && (
+        <Suspense fallback={null}>
+          <GetStartedModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+        </Suspense>
+      )}
       <SiteHeader onOpenModal={openModal} />
       <CouponOfferPopup />
       <main>
-        <Suspense fallback={<div className="min-h-screen bg-[#030303]" aria-busy="true" />}>
+        <Suspense fallback={<div className="min-h-screen bg-bg" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<HomePage onOpenModal={openModal} />} />
           <Route path="/bots" element={<ProductsPage onOpenModal={openModal} />} />
