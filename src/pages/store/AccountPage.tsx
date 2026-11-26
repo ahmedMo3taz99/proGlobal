@@ -54,7 +54,6 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [leaving, setLeaving] = useState(false);
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   useEffect(() => {
     let alive = true;

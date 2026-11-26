@@ -1,0 +1,104 @@
+/* Standalone auth pages (/login, /register, /forgot-password).
+   Brand panel: drifting gradient mesh + faint grid; form: glass card. */
+
+.pg-auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #030303;
+  color: #f0f0ff;
+}
+
+/* ---------- brand panel ---------- */
+.pg-auth-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #05040a;
+}
+.pg-auth-panel::before {
+  /* Hairline grid that fades out towards the edges. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(147, 51, 234, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 51, 234, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 20%, transparent 75%);
+}
+.pg-mesh {
+  position: absolute;
+  z-index: -2;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform;
+}
+.pg-mesh-a { width: 58%; aspect-ratio: 1; top: -12%; inset-inline-start: -10%; background: radial-gradient(circle, rgba(147, 51, 234, 0.55), transparent 65%); animation: pg-mesh-a 18s ease-in-out infinite alternate; }
+.pg-mesh-b { width: 50%; aspect-ratio: 1; bottom: -14%; inset-inline-end: -8%; background: radial-gradient(circle, rgba(0, 229, 255, 0.28), transparent 65%); animation: pg-mesh-b 22s ease-in-out infinite alternate; }
+.pg-mesh-c { width: 40%; aspect-ratio: 1; top: 38%; inset-inline-start: 32%; background: radial-gradient(circle, rgba(192, 132, 252, 0.3), transparent 65%); animation: pg-mesh-c 26s ease-in-out infinite alternate; }
+@keyframes pg-mesh-a { to { transform: translate(14%, 18%) scale(1.15); } }
+@keyframes pg-mesh-b { to { transform: translate(-16%, -12%) scale(1.1); } }
+@keyframes pg-mesh-c { to { transform: translate(-20%, 10%) scale(0.9); } }
+
+/* Bot chips float gently, each on its own phase. */
+.pg-chip { animation: pg-chip-float 6s ease-in-out infinite; }
+.pg-chip:nth-child(2) { animation-delay: -2s; }
+.pg-chip:nth-child(3) { animation-delay: -4s; }
+@keyframes pg-chip-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.pg-spark { stroke-dasharray: 160; stroke-dashoffset: 160; animation: pg-spark-draw 2.2s ease-out 0.4s forwards; }
+@keyframes pg-spark-draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- form side ---------- */
+.pg-auth-card {
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(147, 51, 234, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(16, 14, 24, 0.86), rgba(10, 10, 14, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+/* Larger inputs with a soft focus glow inside the auth card. */
+.pg-auth .pg-input { min-height: 52px; font-size: 15px; transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; }
+.pg-auth .pg-input:focus,
+.pg-auth .pg-input-wrap:focus-within { box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.16), 0 0 24px -6px rgba(147, 51, 234, 0.45); }
+
+/* 6-box OTP */
+.pg-otp-box {
+  width: 100%;
+  aspect-ratio: 0.86;
+  max-height: 64px;
+  border-radius: 14px;
+  background: #030303;
+  border: 1px solid #1a1a2e;
+  color: #f0f0ff;
+  text-align: center;
+  font: 700 24px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  caret-color: #00e5ff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.pg-otp-box:focus { outline: none; border-color: rgba(0, 229, 255, 0.7); box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.12); transform: translateY(-1px); }
+.pg-otp-box.is-filled { border-color: rgba(147, 51, 234, 0.6); }
+.pg-otp-box.is-error { border-color: rgba(255, 77, 109, 0.7); }
+
+/* Error banner: slide in + a short shake. */
+.pg-shake { animation: pg-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes pg-shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-4px); }
+  40%, 60% { transform: translateX(4px); }
+}
+
+/* Success check drawn before redirecting. */
+.pg-success-ring { stroke-dasharray: 289; stroke-dashoffset: 289; animation: pg-draw 0.6s ease-out forwards; }
+.pg-success-tick { stroke-dasharray: 60; stroke-dashoffset: 60; animation: pg-draw 0.4s ease-out 0.45s forwards; }
+@keyframes pg-draw { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-mesh, .pg-chip, .pg-spark, .pg-shake, .pg-success-ring, .pg-success-tick { animation: none !important; }
+  .pg-spark, .pg-success-ring, .pg-success-tick { stroke-dashoffset: 0; }
+  .pg-otp-box:focus { transform: none; }
+}

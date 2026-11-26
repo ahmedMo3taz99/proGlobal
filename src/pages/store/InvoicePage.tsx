@@ -25,7 +25,6 @@ export default function InvoicePage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     if (!id) return;
     api.order(id).then(setOrder).catch(err => setError(err instanceof ApiError ? err.message : t('common.err_generic')));
   }, [id, t]);

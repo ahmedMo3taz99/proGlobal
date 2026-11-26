@@ -57,7 +57,6 @@ export default function CheckoutPage() {
   const [formError, setFormError] = useState('');
   const [paying, setPaying] = useState(false);
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   useEffect(() => {
     let alive = true;

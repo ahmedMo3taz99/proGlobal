@@ -69,7 +69,6 @@ export default function PaymentCallbackPage() {
     }
   }, [orderId]);
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   // Poll every 3 s until the API settles the order, for at most 3 minutes per round.
   useEffect(() => {

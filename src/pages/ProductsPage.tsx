@@ -17,7 +17,6 @@ export default function ProductsPage({ onOpenModal }: Props) {
   const catalog = useCatalog();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
     const ctx = gsap.context(() => {
       gsap.from('.pg-hero > *', { y: 30, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', delay: 0.1 });
     }, heroRef);

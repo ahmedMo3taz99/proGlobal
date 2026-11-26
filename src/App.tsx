@@ -1,6 +1,6 @@
 import './i18n';
 import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -62,6 +62,50 @@ function LegacyBotRedirect() {
   return <Navigate to={`/bots/${slug ?? ''}`} replace />;
 }
 
+// Scroll position per history entry, for Back/Forward.
+const savedScroll = new Map<string, number>();
+
+/**
+ * Every new page starts at the top, instantly (html has scroll-behavior: smooth,
+ * so the jump is forced to 'instant'). Hash links (/#services) are scrolled by the
+ * Shell instead. Back/Forward (POP) returns to the position saved for that entry:
+ * the browser's own restoration runs before React renders the page, so it is
+ * switched to manual and done here.
+ */
+function ScrollToTop() {
+  const { pathname, hash, key } = useLocation();
+  const navType = useNavigationType();
+
+  useEffect(() => {
+    try { window.history.scrollRestoration = 'manual'; } catch { /* old browsers */ }
+  }, []);
+
+  // Remember where this entry is scrolled to.
+  useEffect(() => {
+    const onScroll = () => savedScroll.set(key, window.scrollY);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [key]);
+
+  useLayoutEffect(() => {
+    if (hash && navType !== 'POP') return;
+    if (navType !== 'POP') { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); return; }
+    const target = savedScroll.get(key) ?? 0;
+    // Lazy pages and images grow the document after the first paint: retry briefly.
+    let tries = 0;
+    let raf = 0;
+    const restore = () => {
+      window.scrollTo({ top: target, left: 0, behavior: 'instant' });
+      if (Math.abs(window.scrollY - target) > 2 && tries++ < 40) raf = requestAnimationFrame(restore);
+    };
+    restore();
+    return () => cancelAnimationFrame(raf);
+  }, [pathname, hash, key, navType]);
+  return null;
+}
+
+const AUTH_PATHS = /^\/(login|register|forgot-password)\/?$/;
+
 function Shell() {
   const { i18n } = useTranslation();
   const { pathname, hash } = useLocation();
@@ -93,6 +137,19 @@ function Shell() {
     const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
     return () => window.clearTimeout(t);
   }, [pathname, hash]);
+
+  // Auth pages are standalone: no header, footer, popup or ticker.
+  if (AUTH_PATHS.test(pathname)) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#030303]" aria-busy="true" />}>
+        <Routes>
+          <Route path="/login" element={store(<LoginPage />)} />
+          <Route path="/register" element={signup(<RegisterPage />)} />
+          <Route path="/forgot-password" element={signup(<ForgotPasswordPage />)} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   return (
     <div className="bg-[#030303] relative">
@@ -129,6 +186,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ScrollToTop />
         <Shell />
       </AuthProvider>
     </BrowserRouter>

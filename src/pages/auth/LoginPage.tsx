@@ -1,13 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion, useReducedMotion } from 'motion/react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { defaultCountry, toE164 } from '../../data/countries';
-import { Alert, Button, Field, PasswordField, PhoneField } from '../../components/store/ui';
+import { Button, Field, PasswordField, PhoneField } from '../../components/store/ui';
 import { safeNext } from '../../components/store/AccountButton';
-import AuthFrame, { EMAIL_RE, phoneDigitsOk } from './AuthFrame';
 import { SIGNUP_ENABLED } from '../../lib/store';
+import AuthFrame, { AuthError, EMAIL_RE, phoneDigitsOk, successDelay } from './AuthFrame';
 
 type Mode = 'phone' | 'email';
 
@@ -17,6 +18,7 @@ export default function LoginPage() {
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const { signIn, isSignedIn } = useAuth();
+  const reduced = useReducedMotion();
 
   const [mode, setMode] = useState<Mode>('phone');
   const [country, setCountry] = useState(defaultCountry);
@@ -26,22 +28,29 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState<string | null>(null);
+  const done = useRef(false);
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
-  useEffect(() => { if (isSignedIn && !busy) navigate(next, { replace: true }); }, [isSignedIn, busy, next, navigate]);
+  // Already signed in when arriving: go straight on.
+  useEffect(() => { if (isSignedIn && !done.current) navigate(next, { replace: true }); }, [isSignedIn, next, navigate]);
 
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (mode === 'phone' && !phoneDigitsOk(phone)) e.identifier = t('auth.err_phone');
-    if (mode === 'email' && !EMAIL_RE.test(email.trim())) e.identifier = t('auth.err_email');
-    if (!password) e.password = t('auth.err_password_required');
-    return e;
+  const checkIdentifier = () =>
+    mode === 'phone'
+      ? (phoneDigitsOk(phone) ? '' : t('auth.err_phone'))
+      : (EMAIL_RE.test(email.trim()) ? '' : t('auth.err_email'));
+
+  const blurIdentifier = () => {
+    if (!(mode === 'phone' ? phone : email)) return;
+    setErrors(e => ({ ...e, identifier: checkIdentifier() }));
   };
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (busy) return;
-    const e = validate();
+    if (busy || success) return;
+    const e: Record<string, string> = {};
+    const idErr = checkIdentifier();
+    if (idErr) e.identifier = idErr;
+    if (!password) e.password = t('auth.err_password_required');
     setErrors(e);
     setFormError('');
     if (Object.keys(e).length) return;
@@ -49,8 +58,10 @@ export default function LoginPage() {
     try {
       const identifier = mode === 'phone' ? toE164(country.dial, phone) : email.trim().toLowerCase();
       const res = await api.login(identifier, password);
+      done.current = true;
       signIn(res);
-      navigate(next, { replace: true });
+      setSuccess(t('auth.welcome_back', { name: res.user?.name?.split(' ')[0] ?? '' }));
+      window.setTimeout(() => navigate(next, { replace: true }), successDelay());
     } catch (err) {
       if (err instanceof ApiError && err.kind === 'validation') setErrors(err.fieldErrors);
       setFormError(err instanceof ApiError ? err.message : t('common.err_generic'));
@@ -59,50 +70,57 @@ export default function LoginPage() {
     }
   };
 
-  const tab = (m: Mode, label: string) => (
-    <button type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setErrors({}); }}
-      className={`flex-1 rounded-lg py-2 font-body text-xs font-semibold tracking-wide transition-all duration-300 cursor-pointer ${
-        mode === m ? 'bg-[#9333EA]/15 text-[#E9D5FF] shadow-[inset_0_0_0_1px_rgba(147,51,234,0.45)]' : 'text-[#F0F0FF]/45 hover:text-[#F0F0FF]/80'}`}>
-      {label}
-    </button>
-  );
-
   const nextQs = next !== '/account' ? `?next=${encodeURIComponent(next)}` : '';
+  const tabs: [Mode, string][] = [['phone', t('auth.phone')], ['email', t('auth.email')]];
 
   return (
-    <AuthFrame eyebrow={t('auth.login_eyebrow')} title={t('auth.login_title')} sub={t('auth.login_sub')}
+    <AuthFrame title={t('auth.login_title')} sub={t('auth.login_sub')} success={success}
       footer={SIGNUP_ENABLED
         ? <>{t('auth.no_account')} <Link to={`/register${nextQs}`} className="text-[#C084FC] hover:text-[#F0F0FF] font-semibold transition-colors">{t('auth.create_account')}</Link></>
         // No WhatsApp sender yet: accounts are created by the first purchase.
         : <span className="block max-w-sm mx-auto leading-relaxed">{t('auth.auto_account')}</span>}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-        <div role="tablist" aria-label={t('auth.sign_in_with')} className="flex gap-1 p-1 rounded-xl bg-[#030303] border border-[#1A1A2E]">
-          {tab('phone', t('auth.phone'))}
-          {tab('email', t('auth.email'))}
+        {/* Phone / email switch with a sliding highlight. */}
+        <div role="tablist" aria-label={t('auth.sign_in_with')} className="relative grid grid-cols-2 p-1 rounded-2xl bg-[#030303] border border-[#1A1A2E]">
+          {tabs.map(([m, label]) => (
+            <button key={m} type="button" role="tab" aria-selected={mode === m}
+              onClick={() => { setMode(m); setErrors({}); setFormError(''); }}
+              className={`relative z-10 rounded-xl py-2.5 font-body text-sm font-semibold transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/50 ${mode === m ? 'text-[#F0F0FF]' : 'text-[#F0F0FF]/45 hover:text-[#F0F0FF]/75'}`}>
+              {mode === m && (
+                <motion.span layoutId="pg-login-tab" aria-hidden="true"
+                  className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-br from-[#9333EA]/30 to-[#9333EA]/10 shadow-[inset_0_0_0_1px_rgba(168,85,247,0.5)]"
+                  transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />
+              )}
+              {label}
+            </button>
+          ))}
         </div>
 
         <fieldset disabled={busy} className="contents">
           {mode === 'phone' ? (
             <PhoneField label={t('auth.phone')} country={country} onCountry={setCountry}
-              value={phone} onChange={setPhone} error={errors.identifier} required />
+              value={phone} onChange={v => { setPhone(v); if (errors.identifier) setErrors(e => ({ ...e, identifier: '' })); }}
+              onBlur={blurIdentifier} error={errors.identifier || undefined} required />
           ) : (
-            <Field label={t('auth.email')} type="email" autoComplete="email" dir="ltr" required
-              value={email} onChange={e => setEmail(e.target.value)} error={errors.identifier} placeholder="name@example.com" />
+            <Field label={t('auth.email')} type="email" autoComplete="email" dir="ltr" required autoFocus
+              value={email} onChange={e => { setEmail(e.target.value); if (errors.identifier) setErrors(x => ({ ...x, identifier: '' })); }}
+              onBlur={blurIdentifier} error={errors.identifier || undefined} placeholder="name@example.com" />
           )}
           <div>
             <PasswordField label={t('auth.password')} autoComplete="current-password" required
-              value={password} onChange={e => setPassword(e.target.value)} error={errors.password} />
+              value={password} onChange={e => { setPassword(e.target.value); if (errors.password) setErrors(x => ({ ...x, password: '' })); }}
+              error={errors.password || undefined} />
             {SIGNUP_ENABLED && (
-              <div className="mt-2 text-end">
-                <Link to="/forgot-password" className="font-body text-xs text-[#F0F0FF]/45 hover:text-[#C084FC] transition-colors">{t('auth.forgot')}</Link>
+              <div className="mt-2.5 text-end">
+                <Link to="/forgot-password" className="font-body text-xs text-[#F0F0FF]/50 hover:text-[#C084FC] transition-colors">{t('auth.forgot')}</Link>
               </div>
             )}
           </div>
         </fieldset>
 
-        {formError && <Alert>{formError}</Alert>}
+        <AuthError message={formError} />
 
-        <Button type="submit" loading={busy} className="w-full mt-1">
+        <Button type="submit" loading={busy} className="pg-pill w-full !rounded-2xl !py-4 !text-white text-[15px] mt-1">
           {busy ? t('auth.signing_in') : t('auth.sign_in')}
         </Button>
       </form>

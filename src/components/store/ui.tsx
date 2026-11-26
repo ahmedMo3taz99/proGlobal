@@ -87,7 +87,7 @@ export function Alert({ tone = 'error', children }: { tone?: 'error' | 'info' | 
   );
 }
 
-const inputBase = 'w-full bg-[#030303] border rounded-xl px-4 py-3 text-[#F0F0FF] font-body text-base sm:text-sm placeholder:text-[#F0F0FF]/25 focus:outline-none transition-colors disabled:opacity-50';
+const inputBase = 'pg-input w-full bg-[#030303] border rounded-xl px-4 py-3 text-[#F0F0FF] font-body text-base sm:text-sm placeholder:text-[#F0F0FF]/25 focus:outline-none transition-colors disabled:opacity-50';
 const inputOk = 'border-[#1A1A2E] focus:border-[#9333EA]/60';
 const inputErr = 'border-[#FF4D6D]/60 focus:border-[#FF4D6D]';
 
@@ -159,7 +159,7 @@ export function PhoneField({ label, country, onCountry, value, onChange, onBlur,
     <div>
       <label htmlFor={id} className="block font-body text-[11px] text-[#F0F0FF]/45 uppercase tracking-wider rtl:tracking-normal mb-2">{label}</label>
       {/* Phone numbers always read left-to-right, also in Arabic. */}
-      <div dir="ltr" className={`flex rounded-xl border bg-[#030303] transition-colors focus-within:border-[#9333EA]/60 ${error ? 'border-[#FF4D6D]/60' : 'border-[#1A1A2E]'}`}>
+      <div dir="ltr" className={`pg-input-wrap flex min-h-[48px] rounded-xl border bg-[#030303] transition-colors focus-within:border-[#9333EA]/60 ${error ? 'border-[#FF4D6D]/60' : 'border-[#1A1A2E]'}`}>
         <div className="relative shrink-0">
           <select aria-label={t('auth.country_code')} value={country.iso} disabled={disabled}
             onChange={e => { const c = COUNTRIES.find(x => x.iso === e.target.value); if (c) onCountry(c); }}

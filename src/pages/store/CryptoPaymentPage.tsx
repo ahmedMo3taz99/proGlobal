@@ -64,7 +64,6 @@ export default function CryptoPaymentPage() {
   const payment = useMemo(() => loadCryptoPayment(orderId, location.state), [orderId, location.state]);
   const meta = payment ? CRYPTO_CURRENCIES.find(c => c.code === payment.currency.toUpperCase()) : undefined;
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
 
   // Watch the order; jump to the success screen as soon as the API confirms.
   useEffect(() => {
