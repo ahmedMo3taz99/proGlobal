@@ -65,7 +65,7 @@ use the token classes above.
 
 Other shared pieces: `Logo` (wordmark + arc mark), `LangToggle`, `SocialLinks`, `IsoStack`
 (isometric cube visual, SVG), `BotVisual` (per-bot SVG artwork), `BotImage` (per-bot product shot
-`public/bots/<slug>.webp` 1600×1195 + `<slug>-800.webp`, srcset/sizes, lazy by default, `priority` for the
+`public/media/bots/<slug>.webp` 1600×1195 + `<slug>-800.webp`, srcset/sizes, lazy by default, `priority` for the
 detail hero; falls back to `BotVisual` in the same box if the file is missing — no layout shift).
 
 Store/auth primitives live in `src/components/store/ui.tsx`: `PageShell` (full-bleed Frame + Beams),

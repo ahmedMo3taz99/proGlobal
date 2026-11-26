@@ -12,7 +12,7 @@ export default function BotThumb({ product, className = '' }: { product: Product
     <span className={`relative block overflow-hidden bg-[#0B0912] ${className}`} aria-hidden="true">
       {broken
         ? <span className="absolute inset-0 flex items-center justify-center text-xs font-medium text-lavender bg-primary/15">{product.nameEn[0]}</span>
-        : <img src={`/bots/${product.slug}-800.webp`} alt="" loading="eager" decoding="async" width={800} height={597}
+        : <img src={`/media/bots/${product.slug}-800.webp`} alt="" loading="eager" decoding="async" width={800} height={597}
             onError={() => setBroken(true)} className="absolute inset-0 w-full h-full object-cover" />}
     </span>
   );

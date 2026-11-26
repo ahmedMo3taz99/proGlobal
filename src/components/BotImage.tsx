@@ -25,13 +25,13 @@ interface Props {
 }
 
 /**
- * Per-bot product shot: `public/bots/<slug>.webp` (1600×1195) + `<slug>-800.webp`, dark violet ground. Until that
+ * Per-bot product shot: `public/media/bots/<slug>.webp` (1600×1195) + `<slug>-800.webp`, dark violet ground. Until that
  * file exists — or if it fails — the SVG BotVisual is shown in the same box, so
  * there is no layout shift either way. The photo fades in over the SVG once decoded.
  */
 export default function BotImage({ product, priority = false, ratio = true, alt = '', sizes = '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 92vw', className = '' }: Props) {
-  const src = `/bots/${product.slug}.webp`;
-  const srcSet = `/bots/${product.slug}-800.webp 800w, ${src} 1600w`;
+  const src = `/media/bots/${product.slug}.webp`;
+  const srcSet = `/media/bots/${product.slug}-800.webp 800w, ${src} 1600w`;
   const [state, setState] = useState<State>(() => (missing.has(src) ? 'missing' : 'loading'));
   const ref = useRef<HTMLImageElement>(null);
 
