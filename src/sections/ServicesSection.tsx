@@ -81,7 +81,7 @@ export default function ServicesSection({ onOpenModal }: Props) {
           </ul>
 
           <div className="flex flex-col sm:flex-row gap-3 mt-8 md:mt-auto md:pt-8">
-            <button onClick={() => navigate('/products')}
+            <button onClick={() => navigate('/bots')}
               className="font-body font-semibold text-sm rounded-full px-6 py-3 bg-[#9333EA] text-white cursor-pointer
                 transition-all duration-300 hover:bg-[#A855F7] hover:shadow-[0_0_30px_rgba(147,51,234,0.4)]">
               {t('services.view_all_bots')}

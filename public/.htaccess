@@ -8,11 +8,23 @@ DirectoryIndex index.html
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Server-side endpoints (e.g. /api/register.php for the "Get started" form)
+    # are never handed to the SPA, even when the target does not exist.
+    RewriteRule ^api(/|$) - [L]
+
     # Serve existing files and directories directly.
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # Let React Router handle application routes, including page refreshes.
+    # Let React Router handle application routes (/bots, /checkout/:id,
+    # /payment/callback, /account, ...), including page refreshes.
     RewriteRule ^ index.html [L]
+</IfModule>
+
+# The SPA shell must never be cached, or a deploy keeps serving stale chunk names.
+<IfModule mod_headers.c>
+    <FilesMatch "^index\.html$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
 </IfModule>

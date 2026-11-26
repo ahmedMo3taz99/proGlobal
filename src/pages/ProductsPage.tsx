@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { gsap } from 'gsap';
 import BotVisual from '../components/BotVisual';
 import { PRODUCTS } from '../data/products';
+import { useCatalog } from '../lib/catalog';
 
 interface Props { onOpenModal: () => void; }
 
@@ -13,6 +14,7 @@ export default function ProductsPage({ onOpenModal }: Props) {
   const isAr = i18n.language === 'ar';
   const navigate = useNavigate();
   const heroRef = useRef<HTMLDivElement>(null);
+  const catalog = useCatalog();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -45,12 +47,16 @@ export default function ProductsPage({ onOpenModal }: Props) {
       <div className="px-4 sm:px-6 md:px-12 pb-20 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                       {PRODUCTS.map((product, i) => {
-              const lowest = Math.min(...product.plans.map(p => p.price));
+              // Live prices once the API catalog is in; the static ones until then.
+              const live = catalog.status === 'ready' ? catalog.bots.get(product.slug) : undefined;
+              const lowest = Math.min(...(live ? live.plans.map(p => p.price) : product.plans.map(p => p.price)));
               return (
                 <motion.div key={product.id}
                   initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: i * 0.06 }}
-                  onClick={() => navigate(`/products/${product.slug}`)}
+                  onClick={() => navigate(`/bots/${product.slug}`)}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/bots/${product.slug}`); } }}
+                  role="link" tabIndex={0} aria-label={isAr ? product.nameAr : product.nameEn}
                   className="group bg-[#0D0D0D] border rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer transition-all duration-500 hover:-translate-y-1"
                   style={{ borderColor: product.accentColor + '25', background: `linear-gradient(160deg, ${product.accentColor}0D 0%, #0D0D0D 45%)` }}
                   onMouseEnter={e => (e.currentTarget.style.borderColor = product.accentColor + '50')}

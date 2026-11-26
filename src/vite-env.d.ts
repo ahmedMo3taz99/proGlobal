@@ -1,1 +1,16 @@
 /// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  /** API base, e.g. https://v2.api.pro-traders-group.com/api/v1 */
+  readonly VITE_API_URL?: string;
+  /** "1" serves the storefront from local fixtures (never enable in production). */
+  readonly VITE_MOCK_API?: string;
+  readonly VITE_WHATSAPP?: string;
+  readonly VITE_EMAIL?: string;
+  readonly VITE_COMPANY_REG?: string;
+  readonly VITE_COMPANY_ADDRESS?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

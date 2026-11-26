@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import ParticleGlobe from '../components/ParticleGlobe';
 import LangToggle from '../components/LangToggle';
 import Logo from '../components/Logo';
+import AccountButton from '../components/store/AccountButton';
 import { scrollTo } from '../utils/scrollTo';
 
 interface Props { onOpenModal: () => void; }
@@ -104,6 +105,7 @@ export default function HeroSection({ onOpenModal }: Props) {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LangToggle />
+          <span className="hidden sm:block"><AccountButton /></span>
           <button onClick={onOpenModal}
             className="hidden sm:block bg-[#9333EA] text-[#030303] font-body font-semibold text-[10px] sm:text-xs px-3 sm:px-5 py-2 sm:py-2.5 rounded-full hover:bg-[#F0F0FF] transition-all duration-300 tracking-wider uppercase cursor-pointer whitespace-nowrap">
             {t('nav.cta')}
@@ -134,6 +136,9 @@ export default function HeroSection({ onOpenModal }: Props) {
                 {t(`nav.${key}`)}
               </motion.span>
             ))}
+            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: navLinks.length * 0.06, duration: 0.3 }}>
+              <AccountButton large onNavigate={() => setMenuOpen(false)} />
+            </motion.div>
             <motion.button onClick={() => { onOpenModal(); setMenuOpen(false); }}
               initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }}
               className="bg-[#9333EA] text-[#030303] font-body font-bold text-sm px-8 py-3.5 rounded-full hover:bg-[#F0F0FF] transition-all duration-300 cursor-pointer">

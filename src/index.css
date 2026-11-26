@@ -84,3 +84,11 @@ html[dir="rtl"] .font-body {
   .ticker-track, .ticker-r1, .ticker-r2, .blink-dot { animation: none; }
   html, body { scroll-behavior: auto; }
 }
+
+/* Printable invoice (/account/orders/:id/invoice): print only the sheet. */
+@media print {
+  html, body { background: #fff !important; }
+  body * { visibility: hidden; }
+  .invoice-sheet, .invoice-sheet * { visibility: visible; }
+  .invoice-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; }
+}

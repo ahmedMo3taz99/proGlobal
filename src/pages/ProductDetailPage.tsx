@@ -5,10 +5,12 @@ import { gsap } from 'gsap';
 import { motion } from 'motion/react';
 import { PRODUCTS } from '../data/products';
 import BotVisual from '../components/BotVisual';
+import { useCatalog } from '../lib/catalog';
+import { Spinner } from '../components/store/ui';
 
 interface Props { onOpenModal: () => void; }
 
-export default function ProductDetailPage({ onOpenModal }: Props) {
+export default function ProductDetailPage(_props: Props) {
   const { slug } = useParams<{ slug: string }>();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -16,10 +18,11 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
   const heroRef = useRef<HTMLDivElement>(null);
 
   const product = PRODUCTS.find(p => p.slug === slug);
+  const catalog = useCatalog();
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (!product) { navigate('/products', { replace: true }); return; }
+    if (!product) { navigate('/bots', { replace: true }); return; }
     const ctx = gsap.context(() => {
       gsap.from('.pd-hero > *', { y: 30, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'power3.out', delay: 0.1 });
     }, heroRef);
@@ -29,14 +32,24 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
   if (!product) return null;
 
   const others = PRODUCTS.filter(p => p.slug !== slug);
-  const whatsapp = import.meta.env.VITE_WHATSAPP as string;
+  const live = catalog.status === 'ready' ? catalog.bots.get(product.slug) : undefined;
+  const loading = catalog.status === 'loading';
+  // API unreachable, or this bot is not on sale in the API yet.
+  const offline = catalog.status === 'error' || (catalog.status === 'ready' && !live);
+  const plans: { label: string; price: number; badge?: 'popular' | 'best'; packageId: number | null }[] = live
+    ? live.plans.map(pl => ({
+        label: pl.key ? t(`pricing.${pl.key}`) : t('pricing.months', { count: pl.months ?? 1 }),
+        price: pl.price, badge: pl.badge, packageId: pl.packageId,
+      }))
+    : product.plans.map(pl => ({ label: t(`pricing.${pl.labelKey}`), price: pl.price, badge: pl.badge, packageId: null }));
+  const whatsapp = import.meta.env.VITE_WHATSAPP ?? '';
 
   return (
     <div className="bg-[#030303] min-h-screen">
       {/* Hero */}
       <div ref={heroRef} className="pt-24 sm:pt-28 pb-16 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
         {/* Back */}
-        <button onClick={() => navigate('/products')}
+        <button onClick={() => navigate('/bots')}
           className="font-body text-xs text-[#F0F0FF]/40 hover:text-[#9333EA] transition-colors mb-8 cursor-pointer flex items-center gap-1">
           {t('products.back')}
         </button>
@@ -98,7 +111,7 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3">
-              <button onClick={onOpenModal}
+              <button onClick={() => document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                 className="font-body font-bold text-sm px-7 py-3.5 rounded-full w-full sm:w-auto text-center transition-all duration-300 cursor-pointer"
                 style={{background:product.accentColor, color:'#030303'}}>
                 {t('products.subscribe')}
@@ -125,15 +138,25 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
         </div>
       </div>
 
-      {/* Pricing */}
-      <section className="bg-[#0D0D0D] border-y border-[#1A1A2E] py-16 px-4 sm:px-6 md:px-12">
+      {/* Pricing — live prices & package ids from the API; static prices (no buying) if it is unreachable */}
+      <section id="plans" className="bg-[#0D0D0D] border-y border-[#1A1A2E] py-16 px-4 sm:px-6 md:px-12 scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#F0F0FF] text-center mb-10">{t('products.choose_plan')}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {product.plans.map((plan, i) => {
+          {offline && (
+            <div role="status" className="max-w-xl mx-auto mb-10 flex items-start gap-3 rounded-2xl border border-[#F5C542]/30 bg-[#F5C542]/[0.06] px-5 py-4">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C542" strokeWidth="2" strokeLinecap="round" className="mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              <p className="font-body text-sm text-[#F0F0FF]/70 leading-relaxed">
+                {t('store.offline_plans')}{' '}
+                {whatsapp && <a href={`https://wa.me/${whatsapp.replace(/[^0-9]/g,'')}`} target="_blank" rel="noopener noreferrer" className="text-[#F5C542] font-semibold hover:text-[#F0F0FF]">{t('store.contact_whatsapp')}</a>}
+              </p>
+            </div>
+          )}
+          <div className={`grid grid-cols-1 gap-4 ${plans.length === 2 ? 'sm:grid-cols-2 max-w-2xl mx-auto' : plans.length >= 3 ? 'sm:grid-cols-3' : 'max-w-sm mx-auto'}`}>
+            {plans.map((plan, i) => {
               const isHL = plan.badge === 'popular';
+              const canBuy = plan.packageId !== null;
               return (
-                <motion.div key={i}
+                <motion.div key={plan.packageId ?? plan.label}
                   initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }}
                   viewport={{ once: true }} transition={{ delay: i * 0.1 }}
                   className="relative rounded-2xl p-5 sm:p-6 flex flex-col gap-4 border transition-all duration-300"
@@ -147,8 +170,10 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
                   )}
 
                   <div className="pt-2">
-                    <p className="font-body text-[10px] text-[#F0F0FF]/40 uppercase tracking-[0.2em] rtl:tracking-normal mb-1">{t(`pricing.${plan.labelKey}`)}</p>
-                    <p className="font-display font-extrabold text-3xl text-[#F0F0FF]">${plan.price.toLocaleString()}</p>
+                    <p className="font-body text-[10px] text-[#F0F0FF]/40 uppercase tracking-[0.2em] rtl:tracking-normal mb-1">{plan.label}</p>
+                    <p className="font-display font-extrabold text-3xl text-[#F0F0FF]" dir="ltr">
+                      {loading ? <span className="inline-block h-8 w-24 rounded-md bg-[#1A1A2E] animate-pulse align-middle" aria-hidden="true"/> : `$${plan.price.toLocaleString('en-US')}`}
+                    </p>
                   </div>
 
                   <div className="flex flex-col gap-2 flex-1">
@@ -163,10 +188,13 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
                     ))}
                   </div>
 
-                  <button onClick={onOpenModal}
-                    className="w-full py-3 rounded-xl font-body font-bold text-sm tracking-wide transition-all duration-300 cursor-pointer"
+                  <button onClick={() => { if (canBuy) navigate(`/checkout/${plan.packageId}`); }}
+                    disabled={!canBuy}
+                    aria-label={`${t('products.subscribe')} — ${plan.label}`}
+                    className="w-full py-3 rounded-xl font-body font-bold text-sm tracking-wide transition-all duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 inline-flex items-center justify-center gap-2"
                     style={isHL ? {background:product.accentColor, color:'#030303'} : {border:`1px solid ${product.accentColor}40`, color:product.accentColor}}>
-                    {t('products.subscribe')}
+                    {loading && <Spinner size={14}/>}
+                    {offline ? t('store.unavailable') : t('products.subscribe')}
                   </button>
                 </motion.div>
               );
@@ -181,9 +209,12 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
         <h3 className="font-display font-bold text-xl text-[#F0F0FF] mb-8">{t('products.also_like')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {others.map(p => {
-            const lowest = Math.min(...p.plans.map(pl => pl.price));
+            const liveOther = catalog.status === 'ready' ? catalog.bots.get(p.slug) : undefined;
+            const lowest = Math.min(...(liveOther ? liveOther.plans.map(pl => pl.price) : p.plans.map(pl => pl.price)));
             return (
-              <div key={p.id} onClick={() => navigate(`/products/${p.slug}`)}
+              <div key={p.id} onClick={() => navigate(`/bots/${p.slug}`)}
+                role="link" tabIndex={0} aria-label={isAr ? p.nameAr : p.nameEn}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/bots/${p.slug}`); } }}
                 className="bg-[#0D0D0D] border border-[#1A1A2E] rounded-2xl overflow-hidden cursor-pointer hover:border-[#9333EA]/30 transition-all duration-300 group">
                 <div className="h-36 bg-[#030303] p-3 relative overflow-hidden" dir="ltr">
                   <div className="absolute inset-0 opacity-20 pointer-events-none"

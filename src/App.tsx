@@ -1,6 +1,6 @@
 import './i18n';
-import { useState, useEffect, useLayoutEffect } from 'react';
-import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
+import { useState, useEffect, useLayoutEffect, lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -16,6 +16,18 @@ import JoinSection from './sections/JoinSection';
 import Footer from './sections/Footer';
 import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
+import { AuthProvider } from './lib/auth';
+import AccountButton, { RequireAuth } from './components/store/AccountButton';
+
+// Store pages load on demand so the marketing pages stay as light as before.
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
+const CheckoutPage = lazy(() => import('./pages/store/CheckoutPage'));
+const CryptoPaymentPage = lazy(() => import('./pages/store/CryptoPaymentPage'));
+const PaymentCallbackPage = lazy(() => import('./pages/store/PaymentCallbackPage'));
+const AccountPage = lazy(() => import('./pages/store/AccountPage'));
+const InvoicePage = lazy(() => import('./pages/store/InvoicePage'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,16 +48,25 @@ function HomePage({ onOpenModal }: { onOpenModal: () => void }) {
 function SubpageHeader() {
   const { t } = useTranslation();
   return (
-    <header className="absolute top-0 start-0 end-0 z-50 px-4 sm:px-6 md:px-12 py-5 flex items-center justify-between gap-3">
+    <header className="absolute top-0 start-0 end-0 z-50 px-4 sm:px-6 md:px-12 py-5 flex items-center justify-between gap-3 print:hidden">
       <Logo />
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
         <Link to="/" className="hidden sm:block font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider uppercase transition-colors duration-300">
           {t('nav.home', { defaultValue: 'Home' })}
         </Link>
+        <Link to="/bots" className="hidden sm:block font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider rtl:tracking-normal uppercase transition-colors duration-300">
+          {t('nav.products')}
+        </Link>
         <LangToggle />
+        <AccountButton />
       </div>
     </header>
   );
+}
+
+function LegacyBotRedirect() {
+  const { slug } = useParams<{ slug: string }>();
+  return <Navigate to={`/bots/${slug ?? ''}`} replace />;
 }
 
 function Shell() {
@@ -77,14 +98,27 @@ function Shell() {
       <GetStartedModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
       {pathname !== '/' && <SubpageHeader />}
       <main>
+        <Suspense fallback={<div className="min-h-screen bg-[#030303]" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<HomePage onOpenModal={openModal} />} />
-          <Route path="/products" element={<ProductsPage onOpenModal={openModal} />} />
-          <Route path="/products/:slug" element={<ProductDetailPage onOpenModal={openModal} />} />
+          <Route path="/bots" element={<ProductsPage onOpenModal={openModal} />} />
+          <Route path="/bots/:slug" element={<ProductDetailPage onOpenModal={openModal} />} />
+          {/* Old URLs keep working. */}
+          <Route path="/products" element={<Navigate to="/bots" replace />} />
+          <Route path="/products/:slug" element={<LegacyBotRedirect />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/checkout/:packageId" element={<CheckoutPage />} />
+          <Route path="/payment/crypto" element={<CryptoPaymentPage />} />
+          <Route path="/payment/callback" element={<PaymentCallbackPage />} />
+          <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+          <Route path="/account/orders/:id/invoice" element={<RequireAuth><InvoicePage /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
-      <Footer />
+      <div className="print:hidden"><Footer /></div>
     </div>
   );
 }
@@ -92,7 +126,9 @@ function Shell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Shell />
+      <AuthProvider>
+        <Shell />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

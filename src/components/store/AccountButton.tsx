@@ -1,0 +1,51 @@
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
+import { useAuth } from '../../lib/auth';
+
+/** Header control: "Sign in" when signed out, "My account" when signed in. */
+export default function AccountButton({ onNavigate, large = false }: { onNavigate?: () => void; large?: boolean }) {
+  const { t } = useTranslation();
+  const { isSignedIn, user } = useAuth();
+  const initial = (user?.name?.trim()?.[0] ?? '').toUpperCase();
+
+  if (large) {
+    return (
+      <Link to={isSignedIn ? '/account' : '/login'} onClick={onNavigate}
+        className="font-display font-bold text-2xl text-[#F0F0FF]/70 hover:text-[#9333EA] transition-colors">
+        {isSignedIn ? t('nav.account') : t('nav.signin')}
+      </Link>
+    );
+  }
+
+  return (
+    <Link to={isSignedIn ? '/account' : '/login'} onClick={onNavigate}
+      className="flex items-center gap-2 border border-[#1A1A2E] rounded-full ps-1.5 pe-3 py-1 hover:border-[#9333EA]/40 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/50">
+      <span className="w-6 h-6 rounded-full flex items-center justify-center bg-[#9333EA]/15 border border-[#9333EA]/30 text-[#C084FC] font-display font-bold text-[10px]" aria-hidden="true">
+        {isSignedIn && initial ? initial : (
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+          </svg>
+        )}
+      </span>
+      <span className="font-body text-[11px] text-[#F0F0FF]/70 font-medium tracking-wider rtl:tracking-normal whitespace-nowrap">
+        {isSignedIn ? t('nav.account') : t('nav.signin')}
+      </span>
+    </Link>
+  );
+}
+
+export function RequireAuth({ children }: { children: ReactNode }) {
+  const { isSignedIn } = useAuth();
+  const loc = useLocation();
+  if (!isSignedIn) {
+    return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
+  }
+  return <>{children}</>;
+}
+
+/** Only same-site paths are honoured as a post-login destination. */
+export function safeNext(raw: string | null, fallback = '/account'): string {
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
+  return raw;
+}
