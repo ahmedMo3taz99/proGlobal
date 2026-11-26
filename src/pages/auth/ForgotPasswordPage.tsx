@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
     setFieldError('');
     void run(async () => {
       const res = await api.setPassword(resetToken, password);
-      if (res.token) { signIn({ token: res.token }); navigate('/account', { replace: true }); }
+      if (res?.token) { signIn({ token: res.token }); navigate('/account', { replace: true }); }
       else navigate('/login', { replace: true });
     });
   };

@@ -32,7 +32,7 @@ export default function InvoicePage() {
   const hit = order?.package?.id && catalog.status === 'ready' ? findPackage(catalog.bots, order.package.id) : null;
   const item = hit
     ? `${hit.bot.product.nameEn} — ${hit.plan.key ? t(`pricing.${hit.plan.key}`) : ''}`
-    : order?.package?.name ?? '';
+    : order?.package?.name || order?.package?.description || '';
   const reg = import.meta.env.VITE_COMPANY_REG;
   const address = import.meta.env.VITE_COMPANY_ADDRESS || 'London, United Kingdom';
 

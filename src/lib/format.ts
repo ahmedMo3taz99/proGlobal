@@ -11,6 +11,11 @@ export function money(v: unknown): string {
   return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 }
 
+/** Wrap a left-to-right token (price, code) for use inside translated RTL sentences. */
+export function ltr(s: string): string {
+  return `\u2066${s}\u2069`;
+}
+
 export function date(v: string | null | undefined, lang: Lang): string {
   if (!v) return '—';
   const d = new Date(v.includes('T') || v.includes('Z') ? v : v.replace(' ', 'T'));
@@ -33,6 +38,12 @@ export function planKeyOf(time: PackageTime): 'monthly' | 'semi' | 'annual' | nu
 /** Localised plain-text value of a {ar,en} or string field. */
 export function localized(v: string | Record<string, string> | null | undefined, lang: Lang): string {
   if (!v) return '';
-  if (typeof v === 'string') return v;
+  if (typeof v === 'string') {
+    // user/subscriptions legacy rows carry the category name as a JSON string.
+    if (v.trim().startsWith('{')) {
+      try { return localized(JSON.parse(v) as Record<string, string>, lang); } catch { return v; }
+    }
+    return v;
+  }
   return v[lang] ?? v.en ?? v.ar ?? '';
 }

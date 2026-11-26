@@ -257,7 +257,8 @@
     "redirecting": "Preparing payment…",
     "secure_card": "Encrypted payment. We never see your card details.",
     "secure_crypto": "Paid directly from your wallet to ours.",
-    "err_no_url": "We couldn't start the payment. Please try again or choose another method."
+    "err_no_url": "We couldn't start the payment. Please try again or choose another method.",
+    "card_aed": "Card payments are charged in AED at the equivalent amount (USD × 3.67)."
   },
   "crypto": {
     "eyebrow": "Crypto payment",
@@ -281,7 +282,7 @@
     "slow_title": "Still processing",
     "slow_body": "Your payment hasn't been confirmed yet. Crypto transfers can take a few more minutes — you can check again, or find the order in your account later.",
     "success_title": "You're all set!",
-    "success_body": "Your payment is confirmed and your subscription is active. Your invoice is on its way to your email.",
+    "success_body": "Your payment is confirmed and your subscription is active. Your invoice is always available in your account.",
     "failed_title": "Payment not completed",
     "failed_body": "The payment was declined or cancelled. No money was taken — you can try again.",
     "insufficient_title": "Amount too low",
@@ -300,7 +301,8 @@
     "help": "Need help? Find all your orders in",
     "password_saved": "Password saved — you're signed in.",
     "guest_title": "Secure your account",
-    "guest_body": "We created an account for you. Set a password to sign in and manage your subscription."
+    "guest_body": "We created an account for you. Set a password to sign in and manage your subscription.",
+    "password_saved_login": "Password saved. You can now"
   },
   "account": {
     "eyebrow": "My account",

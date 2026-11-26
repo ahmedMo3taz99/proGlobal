@@ -19,7 +19,7 @@ export default function AccountButton({ onNavigate, large = false }: { onNavigat
   }
 
   return (
-    <Link to={isSignedIn ? '/account' : '/login'} onClick={onNavigate}
+    <Link to={isSignedIn ? '/account' : '/login'} onClick={onNavigate} aria-label={isSignedIn ? t('nav.account') : t('nav.signin')}
       className="flex items-center gap-2 border border-[#1A1A2E] rounded-full ps-1.5 pe-3 py-1 hover:border-[#9333EA]/40 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/50">
       <span className="w-6 h-6 rounded-full flex items-center justify-center bg-[#9333EA]/15 border border-[#9333EA]/30 text-[#C084FC] font-display font-bold text-[10px]" aria-hidden="true">
         {isSignedIn && initial ? initial : (

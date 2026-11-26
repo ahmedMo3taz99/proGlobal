@@ -6,9 +6,9 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { CRYPTO_CURRENCIES, nextStepFor, rememberOrder } from '../../lib/checkout';
-import { money } from '../../lib/format';
+import { ltr, money } from '../../lib/format';
 import type { CouponCheck, PaymentMethodCode } from '../../lib/types';
-import { defaultCountry, toE164 } from '../../data/countries';
+import { defaultCountry, localDigits } from '../../data/countries';
 import BotVisual from '../../components/BotVisual';
 import { Alert, Button, Card, Eyebrow, FadeIn, Field, PageShell, PhoneField, Spinner } from '../../components/store/ui';
 import { EMAIL_RE, phoneDigitsOk } from '../auth/AuthFrame';
@@ -136,7 +136,8 @@ export default function CheckoutPage() {
           : {
               customer_name: name.trim(),
               customer_email: email.trim().toLowerCase(),
-              ...(phone.trim() ? { customer_phone: toE164(country.dial, phone), customer_country_code: country.dial } : {}),
+              // Contract §5: local number + country code with '+'.
+              ...(phone.trim() ? { customer_phone: localDigits(phone), customer_country_code: `+${country.dial}` } : {}),
             }),
       });
       rememberOrder(order.order_id);
@@ -204,7 +205,8 @@ export default function CheckoutPage() {
       <label key={code}
         className={`relative flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-all duration-300 ${selected ? 'bg-[#9333EA]/[0.07]' : 'hover:border-[#9333EA]/30'}`}
         style={{ borderColor: selected ? '#9333EA99' : '#1A1A2E' }}>
-        <input type="radio" name="method" value={code} checked={selected} onChange={() => setMethod(code)} className="sr-only peer" />
+        <input type="radio" name="method" value={code} checked={selected} onChange={() => setMethod(code)} className="sr-only peer"
+          aria-label={card ? t('checkout.card') : t('checkout.crypto')} />
         <span className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#00E5FF]/60 ${selected ? 'border-[#9333EA]' : 'border-[#F0F0FF]/25'}`}>
           {selected && <span className="w-1.5 h-1.5 rounded-full bg-[#9333EA]" />}
         </span>
@@ -223,12 +225,12 @@ export default function CheckoutPage() {
     );
   };
 
-  const payLabel = paying ? t('checkout.redirecting') : t('checkout.pay', { amount: money(total) });
+  const payLabel = paying ? t('checkout.redirecting') : t('checkout.pay', { amount: ltr(money(total)) });
 
   return (
     <PageShell width="max-w-6xl">
       <FadeIn>
-        <Link to={`/bots/${p.slug}`} className="inline-flex items-center gap-1 font-body text-xs text-[#F0F0FF]/40 hover:text-[#9333EA] transition-colors mb-8">
+        <Link to={`/bots/${p.slug}`} className="flex w-fit items-center gap-1 font-body text-xs text-[#F0F0FF]/40 hover:text-[#9333EA] transition-colors mb-8">
           <span className="rtl:-scale-x-100 inline-block">←</span> {t('checkout.back_to', { name: isAr ? p.nameAr : p.nameEn })}
         </Link>
         <Eyebrow color={accent}>{t('checkout.eyebrow')}</Eyebrow>
@@ -287,15 +289,16 @@ export default function CheckoutPage() {
               </div>
             )}
             {errors.method && <p className="mt-2 font-body text-[11px] text-[#FF4D6D]">{errors.method}</p>}
+            {method === 'ngenius' && <p className="mt-3 font-body text-[11px] text-[#F0F0FF]/40 leading-relaxed">{t('checkout.card_aed')}</p>}
 
             {method === 'arrows' && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="overflow-hidden">
                 <p className="font-body text-[11px] text-[#F0F0FF]/45 uppercase tracking-wider rtl:tracking-normal mt-6 mb-3">{t('checkout.pick_currency')}</p>
-                <div role="radiogroup" aria-label={t('checkout.pick_currency')} className="grid grid-cols-3 sm:grid-cols-5 gap-2" dir="ltr">
+                <div role="radiogroup" aria-label={t('checkout.pick_currency')} className="grid grid-cols-4 gap-2" dir="ltr">
                   {CRYPTO_CURRENCIES.map(c => {
                     const on = currency === c.code;
                     return (
-                      <button type="button" role="radio" aria-checked={on} key={c.code} onClick={() => setCurrency(c.code)}
+                      <button type="button" role="radio" aria-checked={on} key={c.code} onClick={() => setCurrency(c.code)} aria-label={`${c.label} ${c.net}`}
                         className={`rounded-xl border px-2 py-2.5 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]/60 ${
                           on ? 'border-[#00E5FF]/60 bg-[#00E5FF]/[0.07]' : 'border-[#1A1A2E] hover:border-[#00E5FF]/30'}`}>
                         <span className={`block font-display font-bold text-sm ${on ? 'text-[#00E5FF]' : 'text-[#F0F0FF]/80'}`}>{c.label}</span>
@@ -311,9 +314,9 @@ export default function CheckoutPage() {
           <Section n={3} title={t('checkout.coupon')}>
             {coupon ? (
               <div className="flex items-center justify-between gap-3 rounded-xl border border-[#22C55E]/35 bg-[#22C55E]/[0.06] px-4 py-3">
-                <span className="font-body text-sm text-[#F0F0FF]/80">
-                  <span className="font-mono font-bold text-[#22C55E] me-2" dir="ltr">{coupon.code}</span>
-                  {t('checkout.coupon_applied', { amount: money(discount) })}
+                <span className="flex flex-wrap items-center gap-x-2 font-body text-sm text-[#F0F0FF]/80">
+                  <span className="font-mono font-bold text-[#22C55E]" dir="ltr">{coupon.code}</span>
+                  {t('checkout.coupon_applied', { amount: ltr(money(discount)) })}
                 </span>
                 <button type="button" onClick={() => { setCoupon(null); setCouponInput(''); }}
                   className="font-body text-xs text-[#F0F0FF]/50 hover:text-[#FF4D6D] transition-colors cursor-pointer">{t('checkout.remove')}</button>

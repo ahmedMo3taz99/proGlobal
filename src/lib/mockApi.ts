@@ -49,11 +49,13 @@ const MONTHS: Record<string, number> = { '1month': 1, '6month': 6, '12month': 12
 
 function allPackages() {
   return PRODUCTS.flatMap(p => p.packages.map(([id, time, price]) => ({
-    id, product_id: p.id, name: `${p.name} — ${MONTHS[time]}M`, price, time, is_featured: time === '6month',
-    features: { ar: [], en: [] }, category: { id: 1, name: 'Bots' },
+    // Bot plans have name: null (contract §1); the category carries the bot name.
+    id, product_id: p.id, name: null, description: `${p.name} — ${MONTHS[time]} months`, price, time, is_featured: time === '6month',
+    features: { ar: [], en: [] }, category: { id: p.id + 100, name: p.name },
   })));
 }
 const pkg = (id: number) => allPackages().find(p => p.id === id);
+const toSql = (d: Date) => d.toISOString().slice(0, 19).replace('T', ' ');
 
 function seed(): DB {
   const now = new Date();
@@ -110,7 +112,7 @@ function orderOut(db: DB, o: MOrder) {
   const p = pkg(o.package_id);
   return {
     id: o.id, order_number: o.order_number,
-    package: p ? { ...p, name: p.name } : null,
+    package: p ?? null,
     price: o.price, original_price: o.original_price, discount_amount: o.discount_amount,
     payment_method: o.payment_method, payment_status: settle(db, o), transaction_id: null,
     date: iso(new Date(o.created)), created_at: iso(new Date(o.created)),
@@ -250,7 +252,9 @@ async function handle(method: string, path: string, query: URLSearchParams, body
     let guestReset: string | null = null;
     if (!user) {
       const email = s('customer_email').toLowerCase();
-      const phone = s('customer_phone');
+      const cc = s('customer_country_code').replace(/^\+?/, '+');
+      const local = s('customer_phone').replace(/\D/g, '');
+      const phone = local ? (s('customer_phone').startsWith('+') ? `+${local}` : `${cc === '+' ? '' : cc}${local}`) : '';
       if (!email && !phone.startsWith('+')) {
         return fail(422, L('Validation errors', 'أخطاء في البيانات'), { customer_contact: [L('Either email or phone number with country code is required', 'يجب إدخال البريد الإلكتروني أو رقم الهاتف مع كود الدولة')] });
       }
@@ -263,7 +267,7 @@ async function handle(method: string, path: string, query: URLSearchParams, body
       }
     }
     const d = discountFor(s('coupon_code') || undefined, p.price);
-    if (d.error) return fail(400, L('Invalid or expired coupon code', 'كود الخصم غير صحيح أو منتهي الصلاحية'), undefined, { error_code: 'coupon_invalid' });
+    if (d.error) return fail(422, L('Invalid or expired coupon code', 'كود الخصم غير صحيح أو منتهي الصلاحية'), undefined, { error_code: 'coupon_invalid' });
     const total = Math.max(0, p.price - d.discount);
     const methodCode = body.payment_method === 'arrows' ? 'arrows' : 'ngenius';
     const failing = /fail/i.test(`${s('customer_name')} ${s('customer_email')}`);
@@ -297,7 +301,7 @@ async function handle(method: string, path: string, query: URLSearchParams, body
     return ok({
       id: o.id, order_number: o.order_number, payment_status: st, payment_method: o.payment_method,
       price: o.price, original_price: o.original_price, discount_amount: o.discount_amount,
-      package: p ? { id: p.id, name: { en: p.name, ar: p.name }, category: { id: 1, name: { en: 'Bots', ar: 'بوتات' } } } : null,
+      package: p ? { id: p.id, name: null, category: { id: p.category.id, name: { en: p.category.name, ar: p.category.name } } } : null,
       required_amount: o.price, paid_amount: st === 'completed' ? o.price : 0,
     });
   }
@@ -313,8 +317,9 @@ async function handle(method: string, path: string, query: URLSearchParams, body
       const legacy = db.subs.filter(x => x.user_id === me.id).map(x => {
         const p = pkg(x.package_id);
         return {
-          id: x.id, package_id: x.package_id, package: { id: x.package_id, price: p?.price ?? 0, category: { id: 1, name: 'Bots' } },
-          start_at: x.start_at, expire_at: x.expire_at, is_active: new Date(x.expire_at).getTime() > Date.now(),
+          // category.name is a JSON *string* here, as in the real API (contract §6).
+          id: x.id, package_id: x.package_id, package: { id: x.package_id, price: p?.price ?? 0, category: p ? { id: p.category.id, name: JSON.stringify({ en: p.category.name, ar: p.category.name }) } : null },
+          start_at: toSql(new Date(x.start_at)), expire_at: toSql(new Date(x.expire_at)), is_active: new Date(x.expire_at).getTime() > Date.now(),
           package_price: p?.price ?? 0, paid_amount: p?.price ?? 0, original_price: p?.price ?? 0, discount_amount: 0,
         };
       });

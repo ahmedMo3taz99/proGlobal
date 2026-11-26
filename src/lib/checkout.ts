@@ -3,7 +3,6 @@ import type { CreatedOrder } from './types';
 export const CRYPTO_CURRENCIES: { code: string; label: string; net: string }[] = [
   { code: 'USDT_TRC20', label: 'USDT', net: 'TRC20' },
   { code: 'USDT_ERC20', label: 'USDT', net: 'ERC20' },
-  { code: 'USDT_SOL', label: 'USDT', net: 'Solana' },
   { code: 'USDC_ERC20', label: 'USDC', net: 'ERC20' },
   { code: 'USDC_SOL', label: 'USDC', net: 'Solana' },
   { code: 'BTC', label: 'BTC', net: 'Bitcoin' },

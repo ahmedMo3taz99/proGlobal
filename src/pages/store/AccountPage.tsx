@@ -12,15 +12,17 @@ interface SubRow { key: string; packageId: number | null; start: string | null; 
 
 function subRows(res: SubscriptionsResponse | null, lang: Lang): SubRow[] {
   if (!res) return [];
-  // Paid package orders activate rows in user_packages ("legacy_subscriptions");
-  // newer package_subscriptions rows are listed too.
+  // Paid package orders activate rows in user_packages ("legacy_subscriptions") —
+  // the source of truth for "my bots" (contract §6). package_subscriptions rows
+  // are only shown for packages that have no legacy row, to avoid duplicates.
   const legacy = (res.legacy_subscriptions ?? []).map(s => ({
     key: `l${s.id}`, packageId: s.package_id ?? s.package?.id ?? null, start: s.start_at, end: s.expire_at,
     active: !!s.is_active, fallbackName: localized(s.package?.category?.name, lang),
   }));
-  const modern = (res.subscriptions ?? []).map(s => ({
+  const covered = new Set<number | null>(legacy.map(l => l.packageId));
+  const modern = (res.subscriptions ?? []).filter(s => !covered.has(s.package?.id ?? null)).map(s => ({
     key: `s${s.id}`, packageId: s.package?.id ?? null, start: s.start_date ?? null, end: s.end_date ?? null,
-    active: !!s.is_active, fallbackName: s.package?.name ?? '',
+    active: !!s.is_active, fallbackName: localized(s.package?.category?.name, lang),
   }));
   return [...legacy, ...modern].sort((a, b) => Number(b.active) - Number(a.active) || String(b.end).localeCompare(String(a.end)));
 }
@@ -73,8 +75,9 @@ export default function AccountPage() {
 
   const logout = async () => {
     setLeaving(true);
-    await signOut();
+    // Leave the protected page first so RequireAuth doesn't bounce to /login.
     navigate('/', { replace: true });
+    await signOut();
   };
 
   return (
@@ -147,7 +150,7 @@ export default function AccountPage() {
                       <li key={o.id} className="grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 px-5 py-4">
                         <div className="min-w-0">
                           <p className="font-body font-semibold text-sm text-[#F0F0FF] truncate">
-                            {d ? <><span style={{ color: d.accent }}>{d.name}</span> <span className="text-[#F0F0FF]/50 font-normal">· {d.plan}</span></> : (o.package?.name || t('account.order'))}
+                            {d ? <><span style={{ color: d.accent }}>{d.name}</span> <span className="text-[#F0F0FF]/50 font-normal">· {d.plan}</span></> : (o.package?.name || localized(o.package?.category?.name, lang) || t('account.order'))}
                           </p>
                           <p className="font-mono text-[10px] text-[#F0F0FF]/35 mt-0.5 truncate" dir="ltr">{o.order_number}</p>
                         </div>

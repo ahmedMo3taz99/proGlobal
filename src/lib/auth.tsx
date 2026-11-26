@@ -51,6 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setUser = useCallback((u: ApiUser) => { setUserState(u); writeUser(u); }, []);
 
+  // Signed in without a user object (password reset returns only a token): load it.
+  useEffect(() => {
+    if (!token || user) return;
+    let alive = true;
+    api.profile().then(r => { if (alive && r?.user) setUser(r.user); }).catch(() => { /* 401 handled by the client */ });
+    return () => { alive = false; };
+  }, [token, user, setUser]);
+
   const signIn = useCallback<AuthValue['signIn']>(result => {
     setToken(result.token);
     if (result.user) setUser(result.user);

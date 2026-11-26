@@ -61,8 +61,12 @@ export function defaultCountry(): Country {
   return COUNTRIES[0];
 }
 
-/** "+966501234567" from a dial code and a local number (leading zeros dropped). */
+/** Digits of a local number without trunk zeros: "050 123 4567" → "501234567". */
+export function localDigits(local: string): string {
+  return local.replace(/\D/g, '').replace(/^0+/, '');
+}
+
+/** "+966501234567" from a dial code and a local number. */
 export function toE164(dial: string, local: string): string {
-  const digits = local.replace(/\D/g, '').replace(/^0+/, '');
-  return `+${dial}${digits}`;
+  return `+${dial}${localDigits(local)}`;
 }

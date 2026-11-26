@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { CRYPTO_CURRENCIES } from '../../lib/checkout';
-import { money, toNumber } from '../../lib/format';
+import { ltr, money, toNumber } from '../../lib/format';
 import { Button, Card, Eyebrow, FadeIn, PageShell } from '../../components/store/ui';
 
 const POLL_MS = 5000;
@@ -20,7 +20,7 @@ function CopyRow({ label, value, mono = true }: { label: string; value: string; 
     <div className="rounded-2xl border border-[#1A1A2E] bg-[#030303]/70 p-4">
       <p className="font-body text-[10px] text-[#F0F0FF]/40 uppercase tracking-wider rtl:tracking-normal mb-2">{label}</p>
       <div className="flex items-center gap-3" dir="ltr">
-        <p className={`flex-1 min-w-0 break-all select-all text-[#F0F0FF] ${mono ? 'font-mono text-xs sm:text-sm' : 'font-display font-bold text-xl'}`}>{value}</p>
+        <p className={`flex-1 min-w-0 break-all select-all text-[#F0F0FF] ${mono ? 'font-mono text-xs sm:text-sm' : 'font-mono font-bold text-xl'}`}>{value}</p>
         <button type="button" onClick={copy} aria-label={`${t('crypto.copy')} ${label}`}
           className={`shrink-0 rounded-lg border px-3 py-1.5 font-body text-[11px] font-semibold transition-colors cursor-pointer ${copied ? 'border-[#22C55E]/50 text-[#22C55E]' : 'border-[#1A1A2E] text-[#F0F0FF]/60 hover:border-[#00E5FF]/40 hover:text-[#00E5FF]'}`}>
           {copied ? t('crypto.copied') : t('crypto.copy')}
@@ -71,7 +71,7 @@ export default function CryptoPaymentPage() {
         <Eyebrow color="#00E5FF">{t('crypto.eyebrow')}</Eyebrow>
         <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-[#F0F0FF] tracking-[-0.03em] rtl:tracking-normal leading-tight mb-3">{t('crypto.title')}</h1>
         <p className="font-body text-sm text-[#F0F0FF]/50 leading-relaxed mb-8">
-          {t('crypto.sub', { currency: meta ? `${meta.label} (${meta.net})` : currency })}
+          {t('crypto.sub', { currency: ltr(meta ? `${meta.label} (${meta.net})` : currency) })}
         </p>
 
         <Card className="p-5 sm:p-7 flex flex-col gap-4 relative overflow-hidden">

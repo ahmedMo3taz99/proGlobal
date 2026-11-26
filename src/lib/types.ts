@@ -23,7 +23,9 @@ export type PackageTime =
 
 export interface ApiPackage {
   id: number;
-  name: string;
+  /** Always null for bot plans — show the product name + time. */
+  name: string | null;
+  description?: string | null;
   price: number;
   time: PackageTime;
   is_featured?: boolean;
@@ -123,7 +125,7 @@ export interface OrderStatus {
   discount_amount?: number | string | null;
   required_amount?: number;
   paid_amount?: number | null;
-  package?: { id: number; name: string | Record<string, string> } | null;
+  package?: { id: number; name: string | Record<string, string> | null; category?: { id: number; name: string | Record<string, string> } | null } | null;
 }
 
 export interface PackageOrder {

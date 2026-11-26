@@ -10,10 +10,10 @@ export default function AuthFrame({ eyebrow, title, sub, children, footer }: {
   const points = [t('auth.point_1'), t('auth.point_2'), t('auth.point_3')];
   return (
     <PageShell>
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,460px)] gap-10 lg:gap-20 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] gap-10 lg:gap-16 xl:gap-20 items-center">
         <FadeIn className="hidden lg:block">
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h1 className="font-display font-extrabold text-5xl xl:text-6xl text-[#F0F0FF] tracking-[-0.03em] rtl:tracking-normal leading-[1.02] rtl:leading-[1.25] mb-6">
+          <h1 className="font-display font-extrabold text-4xl xl:text-5xl text-[#F0F0FF] tracking-[-0.03em] rtl:tracking-normal leading-[1.02] rtl:leading-[1.25] mb-6">
             {t('auth.panel_title_1')}<br />
             <span className="text-[#9333EA]">{t('auth.panel_title_2')}</span>
           </h1>

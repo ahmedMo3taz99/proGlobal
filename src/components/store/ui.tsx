@@ -7,8 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { COUNTRIES, type Country } from '../../data/countries';
 
 export function PageShell({ children, width = 'max-w-6xl' }: { children: ReactNode; width?: string }) {
+  // overflow-clip, not hidden: a hidden box can still be scrolled sideways by focus() in RTL.
   return (
-    <div className="relative bg-[#030303] min-h-screen overflow-hidden">
+    <div className="relative bg-[#030303] min-h-screen overflow-clip">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute inset-0"
           style={{
@@ -103,7 +104,8 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
   return (
     <div className={className}>
       <label htmlFor={fid} className="block font-body text-[11px] text-[#F0F0FF]/45 uppercase tracking-wider rtl:tracking-normal mb-2">{label}</label>
-      <div className="relative">
+      {/* dir (e.g. ltr for email/password) applies to the box too, so the trailing button sits at its end. */}
+      <div className="relative" dir={rest.dir}>
         <input ref={ref} id={fid} {...rest}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? msgId : undefined}
@@ -191,9 +193,9 @@ export function OtpField({ value, onChange, label, error, disabled }: { value: s
           inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6}
           aria-invalid={error ? true : undefined}
           placeholder="••••••"
-          className={`${inputBase} ${error ? inputErr : inputOk} text-center font-display font-bold !text-2xl tracking-[0.6em] ps-[0.6em] py-4`} />
+          className={`${inputBase} ${error ? inputErr : inputOk} text-center font-mono font-bold !text-2xl tracking-[0.6em] ps-[0.6em] py-4`} />
         {/* Progress hairline: fills in cyan as digits arrive. */}
-        <div className="pointer-events-none absolute bottom-0 inset-x-4 h-px bg-[#1A1A2E] overflow-hidden rounded-full" aria-hidden="true">
+        <div className="pointer-events-none absolute bottom-2 inset-x-8 h-px bg-[#1A1A2E] overflow-hidden rounded-full" aria-hidden="true">
           <div className="h-full bg-[#00E5FF] transition-[width] duration-300" style={{ width: `${(value.length / 6) * 100}%` }} />
         </div>
       </div>

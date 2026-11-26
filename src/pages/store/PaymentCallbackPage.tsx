@@ -89,7 +89,7 @@ export default function PaymentCallbackPage() {
   const hit = pkgId && catalog.status === 'ready' ? findPackage(catalog.bots, pkgId) : null;
   const itemName = hit
     ? `${lang === 'ar' ? hit.bot.product.nameAr : hit.bot.product.nameEn} — ${hit.plan.key ? t(`pricing.${hit.plan.key}`) : ''}`
-    : localized(order?.package?.name, lang);
+    : localized(order?.package?.name, lang) || localized(order?.package?.category?.name, lang);
   const accent = hit?.bot.product.accentColor ?? '#9333EA';
 
   const title = state === 'success' ? t('payment.success_title')
@@ -167,7 +167,7 @@ function GuestPassword({ token, onDone }: { token: string; onDone: (jwt: string)
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<'signed_in' | 'saved' | null>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -176,8 +176,8 @@ function GuestPassword({ token, onDone }: { token: string; onDone: (jwt: string)
     setError('');
     try {
       const res = await api.setPassword(token, password);
-      setDone(true);
-      if (res.token) onDone(res.token);
+      if (res?.token) { onDone(res.token); setDone('signed_in'); }
+      else setDone('saved');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('common.err_generic'));
     } finally {
@@ -185,7 +185,15 @@ function GuestPassword({ token, onDone }: { token: string; onDone: (jwt: string)
     }
   };
 
-  if (done) return <div className="mt-8 text-start"><Alert tone="success">{t('payment.password_saved')}</Alert></div>;
+  if (done) {
+    return (
+      <div className="mt-8 text-start">
+        <Alert tone="success">
+          {done === 'signed_in' ? t('payment.password_saved') : <>{t('payment.password_saved_login')} <Link to="/login?next=/account" className="text-[#C084FC] font-semibold">{t('auth.sign_in')}</Link></>}
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={submit} noValidate className="mt-9 text-start rounded-2xl border border-[#9333EA]/30 bg-[#9333EA]/[0.05] p-5 sm:p-6">
