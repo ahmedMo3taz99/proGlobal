@@ -249,15 +249,6 @@ html[dir="rtl"] .pg-display { line-height: 1.3; letter-spacing: 0; }
 }
 .pg-btn--ghost:hover { color: rgb(var(--pg-ink)); border-color: rgba(255,255,255,0.2); }
 
-/* Legacy gradient pill still used by auth pages (phase B) — now on the new primary. */
-.pg-pill {
-  background: linear-gradient(135deg, #8F46F5 0%, rgb(var(--pg-primary)) 60%, #6A16D9 100%);
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset, 0 10px 28px -10px rgb(var(--pg-primary) / 0.8);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-}
-.pg-pill:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.pg-pill:active { transform: translateY(0) scale(0.98); }
-
 /* ---------- Chip ---------- */
 .pg-chip {
   display: inline-flex;
@@ -317,11 +308,8 @@ html[dir="rtl"] .pg-display { line-height: 1.3; letter-spacing: 0; }
     radial-gradient(40% 50% at 85% 80%, rgb(var(--pg-lavender) / 0.10), transparent 70%);
 }
 
-/* Legacy helpers still used by phase-B pages. */
+/* Sub-page lists: children rise in one after another on load. */
 @keyframes blink-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-.blink-dot { animation: blink-dot 1.2s ease-in-out infinite; }
-@keyframes draw-chart { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
-@keyframes float-up { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
 .pg-enter-stagger > * { animation: pg-rise 0.7s var(--pg-ease) both; }
 .pg-enter-stagger > *:nth-child(2) { animation-delay: 0.08s; }
 .pg-enter-stagger > *:nth-child(3) { animation-delay: 0.16s; }
@@ -339,7 +327,7 @@ html[dir="rtl"] .pg-display { line-height: 1.3; letter-spacing: 0; }
   .pg-reveal { opacity: 1; transform: none; }
   .pg-bar { transform: none; }
   .pg-draw { stroke-dashoffset: 0; }
-  .pg-pill:hover, .pg-glow-card--lift:hover { transform: none; }
+  .pg-glow-card--lift:hover { transform: none; }
 }
 
 /* Printable invoice (/account/orders/:id/invoice): print only the sheet. */
@@ -347,7 +335,7 @@ html[dir="rtl"] .pg-display { line-height: 1.3; letter-spacing: 0; }
   html, body { background: #fff !important; }
   body * { visibility: hidden; }
   .invoice-sheet, .invoice-sheet * { visibility: visible; }
-  .invoice-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .invoice-sheet { position: absolute; inset: 0 auto auto 0; width: 100%; color: #000; box-shadow: none; }
 }
 
 /* IsoStack (home "introducing" visual): gentle float + twinkling sparks, transform/opacity only. */
@@ -355,6 +343,81 @@ html[dir="rtl"] .pg-display { line-height: 1.3; letter-spacing: 0; }
 @keyframes pg-iso-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .pg-iso-spark { animation: pg-spark 2.8s ease-in-out infinite; }
 @keyframes pg-spark { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+
+/* ---------- Form fields (store, auth, lead form) ----------
+   One look for every input: surface fill, hairline border, lavender focus ring.
+   Kept before @tailwind utilities so utility classes (pe-12, text-center…) still win. */
+.pg-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(var(--pg-muted));
+}
+.pg-field,
+.pg-field-wrap {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgb(var(--pg-surface));
+  color: rgb(var(--pg-ink));
+  transition: border-color 0.25s var(--pg-ease), box-shadow 0.25s var(--pg-ease);
+}
+.pg-field { padding: 0.75rem 1rem; font-size: 0.875rem; }
+.pg-field-wrap { display: flex; }
+.pg-field::placeholder, .pg-field-wrap input::placeholder { color: rgb(var(--pg-muted) / 0.5); }
+.pg-field:hover, .pg-field-wrap:hover { border-color: rgba(255, 255, 255, 0.18); }
+.pg-field:focus,
+.pg-field-wrap:focus-within {
+  outline: none;
+  border-color: rgb(var(--pg-lavender) / 0.75);
+  box-shadow: 0 0 0 4px rgb(var(--pg-primary) / 0.18);
+}
+.pg-field:disabled { opacity: 0.55; cursor: not-allowed; }
+.pg-field.is-error, .pg-field-wrap.is-error { border-color: rgb(255 92 122 / 0.7); }
+.pg-field.is-error:focus, .pg-field-wrap.is-error:focus-within { box-shadow: 0 0 0 4px rgb(255 92 122 / 0.14); }
+select.pg-field {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23A9A3B8' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+}
+[dir="rtl"] select.pg-field { background-position: left 1rem center; }
+.pg-field option, .pg-field-wrap option { background: rgb(var(--pg-surface)); color: rgb(var(--pg-ink)); }
+
+/* Selectable tile (payment method, crypto currency): hairline → purple when checked. */
+.pg-option {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgb(var(--pg-surface));
+  transition: border-color 0.3s var(--pg-ease), background-color 0.3s var(--pg-ease), box-shadow 0.3s var(--pg-ease);
+  cursor: pointer;
+}
+.pg-option:hover { border-color: rgb(var(--pg-lavender) / 0.4); }
+.pg-option.is-on {
+  border-color: rgb(var(--pg-primary));
+  background: linear-gradient(160deg, rgb(var(--pg-primary) / 0.16), rgb(var(--pg-surface)) 70%);
+  box-shadow: 0 0 0 1px rgb(var(--pg-primary) / 0.5) inset, 0 12px 30px -18px rgb(var(--pg-primary));
+}
+.pg-option:has(:focus-visible), .pg-option:focus-visible { outline: 2px solid rgb(var(--pg-lavender)); outline-offset: 2px; }
+
+/* ---------- StatusEmblem (payment screens) ---------- */
+.pg-emblem-ring { animation: pg-emblem-ring 2.2s ease-out infinite; }
+.pg-emblem-ring + .pg-emblem-ring { animation-delay: 1.1s; }
+@keyframes pg-emblem-ring { from { transform: scale(0.8); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
+.pg-emblem-spin { transform-origin: 56px 56px; transform-box: view-box; animation: pg-spin 1.4s linear infinite; }
+@keyframes pg-spin { to { transform: rotate(360deg); } }
+.pg-emblem-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pg-draw-in 0.6s ease-out forwards; animation-delay: var(--d, 0ms); }
+@keyframes pg-draw-in { to { stroke-dashoffset: 0; } }
+.pg-emblem-dot { animation: blink-dot 1.2s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+
+/* Multi-step forms: each new step slides in from the reading direction. */
+.pg-step-in { animation: pg-step-in 0.35s var(--pg-ease) both; }
+@keyframes pg-step-in { from { opacity: 0; transform: translate3d(var(--pg-step-x, 18px), 0, 0); } to { opacity: 1; transform: none; } }
+[dir="rtl"] .pg-step-in { --pg-step-x: -18px; }
 
 /* Utilities last so Tailwind classes (hidden, sm:inline-flex, !…) can override the pg-* component classes above. */
 @tailwind utilities;

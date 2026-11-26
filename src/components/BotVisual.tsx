@@ -3,7 +3,8 @@ import type { Product } from '../data/products';
 
 interface Props {
   product: Product;
-  height?: number;
+  /** Pixel height, or a CSS length such as '100%' to fill a sized box. */
+  height?: number | string;
   animated?: boolean;
 }
 

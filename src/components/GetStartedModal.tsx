@@ -113,11 +113,8 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
     ...f, interests: f.interests.includes(key) ? f.interests.filter(i => i !== key) : [...f.interests, key]
   }));
 
-  const base = 'bg-[#050309] border rounded-xl px-4 py-3 text-[#F5F3FA] font-body text-base sm:text-sm placeholder:text-[#F5F3FA]/25 focus:outline-none transition-colors w-full';
-  const ok  = 'border-[#26232E] focus:border-[#7D24F1]/50';
-  const err = 'border-[#FF4D6D]/60 focus:border-[#FF4D6D]';
-
-  const fieldClass = (f: string) => `${base} ${touched[f] && errors[f as keyof FormErrors] ? err : ok}`;
+  const bad = (f: string) => !!(touched[f] && errors[f as keyof FormErrors]);
+  const fieldClass = (f: string) => `pg-field ${bad(f) ? 'is-error' : ''}`;
 
   return (
     <>
@@ -125,11 +122,11 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
         <div className="pg-fade-in fixed inset-0 z-[100] flex items-center justify-center px-3 sm:px-4">
           <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => { if (!submittingRef.current) onClose(); }}/>
           <div role="dialog" aria-modal="true" aria-label={t('modal.title')}
-            className="pg-pop-in relative z-10 bg-surface border border-white/10 rounded-2xl p-6 sm:rounded-[28px] sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-[0_30px_80px_-20px_rgba(125,36,241,0.45)]">
+            className="pg-pop-in relative z-10 bg-card border border-white/10 rounded-card p-6 sm:rounded-[28px] sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-[0_30px_80px_-20px_rgba(125,36,241,0.45)]">
 
             <button onClick={() => { if (!submittingRef.current) onClose(); }} aria-label={t('modal.close')}
-              className="absolute top-5 end-5 w-8 h-8 rounded-full bg-[#26232E] flex items-center justify-center hover:bg-[#7D24F1]/20 transition-colors cursor-pointer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F5F3FA" strokeWidth="2.5" strokeLinecap="round">
+              className="absolute top-5 end-5 w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-muted hover:text-ink hover:border-lavender/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                 <path d="M18 6L6 18M6 6l12 12"/>
               </svg>
             </button>
@@ -137,8 +134,8 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
             {!submitted ? (
               <>
                 <div className="mb-7">
-                  <h2 className="font-display font-bold text-xl sm:text-2xl text-[#F5F3FA] mb-2">{t('modal.title')}</h2>
-                  <p className="font-body text-[#F5F3FA]/50 text-sm">{t('modal.sub')}</p>
+                  <h2 className="pg-display text-2xl sm:text-3xl text-ink mb-2 pe-10">{t('modal.title')}</h2>
+                  <p className="text-muted text-sm leading-relaxed">{t('modal.sub')}</p>
                 </div>
                 <form onSubmit={handleSubmit} noValidate aria-busy={submitting} className="flex flex-col gap-4">
                   <div className="hidden" aria-hidden="true">
@@ -147,36 +144,36 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
                   <fieldset disabled={submitting} className="contents">
 
                   <div>
-                    <input required type="text" placeholder={t('modal.name')}
+                    <input required type="text" placeholder={t('modal.name')} aria-label={t('modal.name')} aria-invalid={bad('name') || undefined} aria-describedby={bad('name') ? 'gs-name-err' : undefined}
                       value={form.name} onChange={e => setField('name', e.target.value)}
                       onBlur={() => handleBlur('name')} className={fieldClass('name')}/>
-                    {touched.name && errors.name && <p className="mt-1 font-body text-[11px] text-[#FF4D6D]">{errors.name}</p>}
+                    {touched.name && errors.name && <p id="gs-name-err" className="mt-1.5 text-xs text-danger">{errors.name}</p>}
                   </div>
 
                   <div>
-                    <input required type="email" placeholder={t('modal.email')}
+                    <input required type="email" placeholder={t('modal.email')} aria-label={t('modal.email')} aria-invalid={bad('email') || undefined} aria-describedby={bad('email') ? 'gs-email-err' : undefined}
                       value={form.email} onChange={e => setField('email', e.target.value)}
                       onBlur={() => handleBlur('email')} className={fieldClass('email')}/>
-                    {touched.email && errors.email && <p className="mt-1 font-body text-[11px] text-[#FF4D6D]">{errors.email}</p>}
+                    {touched.email && errors.email && <p id="gs-email-err" className="mt-1.5 text-xs text-danger">{errors.email}</p>}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <input type="tel" placeholder={t('modal.phone')}
+                      <input type="tel" placeholder={t('modal.phone')} aria-label={t('modal.phone')} aria-invalid={bad('phone') || undefined} aria-describedby={bad('phone') ? 'gs-phone-err' : undefined}
                         value={form.phone} onChange={e => setField('phone', e.target.value)}
                         onBlur={() => handleBlur('phone')} className={fieldClass('phone')}/>
-                      {touched.phone && errors.phone && <p className="mt-1 font-body text-[11px] text-[#FF4D6D]">{errors.phone}</p>}
+                      {touched.phone && errors.phone && <p id="gs-phone-err" className="mt-1.5 text-xs text-danger">{errors.phone}</p>}
                     </div>
                     <div>
-                      <input required type="text" placeholder={t('modal.country')}
+                      <input required type="text" placeholder={t('modal.country')} aria-label={t('modal.country')} aria-invalid={bad('country') || undefined} aria-describedby={bad('country') ? 'gs-country-err' : undefined}
                         value={form.country} onChange={e => setField('country', e.target.value)}
                         onBlur={() => handleBlur('country')} className={fieldClass('country')}/>
-                      {touched.country && errors.country && <p className="mt-1 font-body text-[11px] text-[#FF4D6D]">{errors.country}</p>}
+                      {touched.country && errors.country && <p id="gs-country-err" className="mt-1.5 text-xs text-danger">{errors.country}</p>}
                     </div>
                   </div>
 
                   <select value={form.experience} onChange={e => setForm(f => ({...f, experience: e.target.value}))}
-                    className={`${base} ${ok} appearance-none cursor-pointer`}>
+                    aria-label={t('modal.experience')} className="pg-field">
                     <option value="">{t('modal.experience')}</option>
                     {['beginner','intermediate','advanced','professional'].map(k => (
                       <option key={k} value={k}>{t(`modal.exp_${k}`)}</option>
@@ -184,23 +181,20 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
                   </select>
 
                   <div>
-                    <p className="font-body text-[10px] text-[#F5F3FA]/40 uppercase tracking-wider mb-3">{t('modal.interest')}</p>
+                    <p className="pg-label !mb-3">{t('modal.interest')}</p>
                     <div className="flex flex-wrap gap-2">
                       {interests.map(key => (
                         <button type="button" key={key} aria-pressed={form.interests.includes(key)}
                           onClick={() => toggleInterest(key)}
-                          className={`font-body text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border transition-all duration-200 cursor-pointer ${
-                            form.interests.includes(key)
-                              ? 'bg-[#7D24F1]/15 border-[#7D24F1]/50 text-[#7D24F1]'
-                              : 'border-[#26232E] text-[#F5F3FA]/40 hover:border-[#7D24F1]/30'
-                          }`}>
+                          className={`pg-chip cursor-pointer transition-colors duration-300 hover:border-lavender/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60 ${
+                            form.interests.includes(key) ? 'pg-chip--active' : ''}`}>
                           {t(`modal.${key}`)}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {submitError && <p role="alert" className="font-body text-sm text-[#FF4D6D]">{submitError}</p>}
+                  {submitError && <p role="alert" className="text-sm text-danger">{submitError}</p>}
                   <button type="submit" disabled={submitting}
                     className="pg-btn pg-btn--light pg-btn--lg mt-2">
                     {t(submitting ? 'modal.submitting' : 'modal.submit')}
@@ -210,15 +204,15 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
               </>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="w-16 h-16 rounded-full bg-[#7D24F1]/15 border border-[#7D24F1]/30 flex items-center justify-center mb-6">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#7D24F1" strokeWidth="2.5" strokeLinecap="round">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-lavender to-primary shadow-[0_10px_40px_-10px_rgba(125,36,241,0.9)] flex items-center justify-center mb-6">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                     <path d="M20 6L9 17l-5-5"/>
                   </svg>
                 </div>
-                <h3 className="font-display font-bold text-2xl text-[#F5F3FA] mb-3">{t('modal.success_title')}</h3>
-                <p className="font-body text-[#F5F3FA]/50 text-sm leading-relaxed max-w-xs">{t('modal.success_sub')}</p>
+                <h3 className="pg-display text-2xl text-ink mb-3">{t('modal.success_title')}</h3>
+                <p className="text-muted text-sm leading-relaxed max-w-xs">{t('modal.success_sub')}</p>
                 <button onClick={() => { if (!submittingRef.current) onClose(); }}
-                  className="mt-8 border border-[#26232E] text-[#F5F3FA]/50 font-body text-sm px-6 py-2.5 rounded-full hover:border-[#7D24F1]/40 transition-colors cursor-pointer">
+                  className="pg-btn pg-btn--ghost pg-btn--md mt-8">
                   {t('modal.close')}
                 </button>
               </div>

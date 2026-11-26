@@ -1,105 +1,86 @@
 import { useTranslation } from 'react-i18next';
-import { motion } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
-import BotVisual from '../components/BotVisual';
+import { Link } from 'react-router-dom';
+import BotImage from '../components/BotImage';
+import { Arrow, Beams, Chip, Container, Frame, GlowCard, PillButton, SectionHeading } from '../components/ui';
 import { PRODUCTS } from '../data/products';
 import { useCatalog } from '../lib/catalog';
 
 interface Props { onOpenModal: () => void; }
 
+/** /bots — the three bots as numbered glow cards, live prices once the API catalog is in. */
 export default function ProductsPage({ onOpenModal }: Props) {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
-  const navigate = useNavigate();
   const catalog = useCatalog();
 
   return (
-    <div className="bg-[#050309] min-h-screen">
-      {/* Hero */}
-      <div className="pt-28 sm:pt-32 pb-12 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
-        <div className="pg-hero pg-enter-stagger">
-          <span className="inline-flex items-center gap-2 bg-[#7D24F1]/10 border border-[#7D24F1]/25 rounded-full px-4 py-1.5 mb-6 font-body text-[11px] text-[#7D24F1] tracking-[0.15em] uppercase">
-            <span className="blink-dot w-1.5 h-1.5 rounded-full bg-[#7D24F1]"/>
-            {t('products.label')}
-          </span>
-          <h1 className="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl text-[#F5F3FA] tracking-[-0.03em] rtl:tracking-normal leading-tight mb-4">
-            {t('products.heading')}
-          </h1>
-          <p className="font-body text-[#F5F3FA]/50 text-sm sm:text-base max-w-xl leading-relaxed">
-            {t('products.sub')}
-          </p>
+    <>
+      <Frame as="section" className="pt-32 sm:pt-40 pb-12 sm:pb-16">
+        <Beams />
+        <Container className="relative z-10">
+          <SectionHeading level="h1" eyebrow={t('products.label')} title={t('products.heading')} aside={t('products.sub')} />
+        </Container>
+      </Frame>
 
-        </div>
-      </div>
+      <Container className="pb-20 sm:pb-28">
+        <ul className="pg-enter-stagger grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {PRODUCTS.map((product, i) => {
+            // Live prices once the API catalog is in; the static ones until then.
+            const live = catalog.status === 'ready' ? catalog.bots.get(product.slug) : undefined;
+            const lowest = Math.min(...(live ? live.plans.map(p => p.price) : product.plans.map(p => p.price)));
+            const name = isAr ? product.nameAr : product.nameEn;
+            return (
+              <li key={product.id} className="flex">
+                <GlowCard as="article" className="group flex flex-col w-full p-2.5 sm:p-3">
+                  <BotImage product={product} className="rounded-[14px]" />
 
-      {/* Grid */}
-      <div className="px-4 sm:px-6 md:px-12 pb-20 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                      {PRODUCTS.map((product, i) => {
-              // Live prices once the API catalog is in; the static ones until then.
-              const live = catalog.status === 'ready' ? catalog.bots.get(product.slug) : undefined;
-              const lowest = Math.min(...(live ? live.plans.map(p => p.price) : product.plans.map(p => p.price)));
-              return (
-                <motion.div key={product.id}
-                  initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: i * 0.06 }}
-                  onClick={() => navigate(`/bots/${product.slug}`)}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/bots/${product.slug}`); } }}
-                  role="link" tabIndex={0} aria-label={isAr ? product.nameAr : product.nameEn}
-                  className="group bg-[#0E0C12] border rounded-2xl sm:rounded-3xl overflow-hidden cursor-pointer transition-all duration-500 hover:-translate-y-1"
-                  style={{ borderColor: product.accentColor + '25', background: `linear-gradient(160deg, ${product.accentColor}0D 0%, #0E0C12 45%)` }}
-                  onMouseEnter={e => (e.currentTarget.style.borderColor = product.accentColor + '50')}
-                  onMouseLeave={e => (e.currentTarget.style.borderColor = product.accentColor + '25')}>
+                  <div className="flex flex-col flex-1 px-2.5 sm:px-3 pt-5 pb-3">
+                    <div className="flex items-start justify-between gap-4">
+                      <h2 className="text-xl font-medium text-ink leading-tight">
+                        {/* Stretched link: the whole card is the click target, one tab stop. */}
+                        <Link to={`/bots/${product.slug}`}
+                          className="after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-lavender">
+                          {name}
+                        </Link>
+                      </h2>
+                      <span aria-hidden="true" className="text-[2rem] leading-none font-medium tabular-nums text-lavender">0{i + 1}</span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-lavender/90">{isAr ? product.taglineAr : product.taglineEn}</p>
+                    <p className="mt-3 text-sm text-muted leading-relaxed line-clamp-2">{isAr ? product.descAr : product.descEn}</p>
 
-                  {/* Chart area */}
-                  <div className="relative h-44 sm:h-48 bg-[#050309] p-3 overflow-hidden" dir="ltr">
-                    <div className="absolute inset-0 opacity-30 pointer-events-none"
-                      style={{background:`radial-gradient(circle at 60% 50%, ${product.accentColor}25 0%, transparent 70%)`}}/>
-                    <BotVisual product={product} height={160} />
-                    <span className="absolute top-3 start-3 font-mono text-[9px] px-2 py-1 rounded-md border"
-                      style={{color:product.accentColor, borderColor:product.accentColor+'40', background:product.accentColor+'12'}}>
-                      {product.platform}
-                    </span>
-                    <span className="absolute top-3 end-3 font-mono text-[9px] text-[#F5F3FA]/40 px-2 py-1 rounded-md border border-[#26232E]">
-                      {product.pair.split('+')[0].trim()}
-                    </span>
-                  </div>
+                    <div className="mt-5 mb-6 flex flex-wrap gap-2">
+                      <Chip active>{isAr ? product.strategyAr : product.strategyEn}</Chip>
+                      <Chip>{product.pair.split('·')[0].trim()}</Chip>
+                      <Chip>{product.platform}</Chip>
+                      <Chip>{product.timeframe}</Chip>
+                    </div>
 
-                  {/* Content */}
-                  <div className="p-5 sm:p-6 flex flex-col gap-2.5">
-                    <h3 className="font-display font-extrabold text-lg sm:text-xl text-[#F5F3FA] leading-tight">
-                      {isAr ? product.nameAr : product.nameEn}
-                    </h3>
-                    <p className="font-body text-xs font-medium" style={{ color: product.accentColor }}>
-                      {isAr ? product.taglineAr : product.taglineEn}
-                    </p>
-                    <p className="font-body text-[#F5F3FA]/40 text-xs leading-relaxed line-clamp-2">
-                      {isAr ? product.descAr : product.descEn}
-                    </p>
-                    <div className="flex items-center justify-between pt-1">
-                      <div>
-                        <p className="font-body text-[9px] text-[#F5F3FA]/30 uppercase tracking-wider">{t('products.from')}</p>
-                        <p className="font-display font-bold text-lg" style={{color:product.accentColor}}>
-                          ${lowest}<span className="text-xs font-normal text-[#F5F3FA]/30">{t('products.month')}</span>
-                        </p>
-                      </div>
-                      <span className="font-body text-xs text-[#F5F3FA]/40 group-hover:text-[#7D24F1] transition-colors rtl:-scale-x-100">→</span>
+                    <div className="mt-auto pt-5 flex items-end justify-between gap-3 border-t border-line">
+                      <p>
+                        <span className="block text-[11px] text-muted">{t('products.from')}</span>
+                        <span className="text-2xl font-medium text-ink"><span dir="ltr">${lowest.toLocaleString('en-US')}</span>
+                          <span className="text-xs font-normal text-muted">{t('products.month')}</span>
+                        </span>
+                      </p>
+                      <span aria-hidden="true"
+                        className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-ink transition-colors duration-300 group-hover:bg-light group-hover:text-[#17131F] group-hover:border-light">
+                        <Arrow />
+                      </span>
                     </div>
                   </div>
-                </motion.div>
-              );
-            })}
-        </div>
+                </GlowCard>
+              </li>
+            );
+          })}
+        </ul>
 
-        {/* Bottom CTA */}
-        <div className="mt-16 text-center">
-          <p className="font-body text-[#F5F3FA]/40 text-sm mb-4">{t('products.cant_decide')}</p>
-          <button onClick={onOpenModal}
-            className="bg-[#7D24F1] text-[#050309] font-body font-bold text-sm px-8 py-3.5 rounded-full hover:bg-[#F5F3FA] transition-all duration-300 cursor-pointer">
-            {t('nav.cta')}
-          </button>
+        <div className="relative mt-16 sm:mt-24 rounded-frame border border-line overflow-hidden px-6 py-12 sm:py-14 text-center pg-violet-wash">
+          <p className="pg-display text-2xl sm:text-3xl text-ink max-w-xl mx-auto">{t('products.cant_decide')}</p>
+          <div className="mt-7 flex justify-center">
+            <PillButton variant="light" size="lg" onClick={onOpenModal}>{t('nav.cta')}</PillButton>
+          </div>
         </div>
-      </div>
-    </div>
+      </Container>
+    </>
   );
 }

@@ -1,14 +1,16 @@
-/* Promotion popup — port of the Pro Traders coupon popup, recoloured for ProGlobal:
-   dark glass card, purple ticket, cyan wavy badge.
+/* Promotion popup — port of the Pro Traders coupon popup, in the Pro Global design system:
+   #18171A card with the violet gradient border, purple ticket, light-lavender wavy badge,
+   light pill CTA (DESIGN.md tokens via --pg-* variables).
    Timeline (s): backdrop 0 → card .05 → headline .35 (+count-up) → envelope 1.2 →
    ticket rises 1.75 → badge pops 2.45 → CTA 2.75 → CTA sheen loops from 3.4. */
 
 .pgo-backdrop {
-  --pgo-purple: #7D24F1;
+  --pgo-purple: rgb(var(--pg-primary));
   --pgo-purple-hi: #8F46F5;
-  --pgo-purple-deep: #6d28d9;
-  --pgo-cyan: #A57CFB;
-  --pgo-ink: #F5F3FA;
+  --pgo-purple-deep: #5E14C9;
+  --pgo-cyan: rgb(var(--pg-lavender));
+  --pgo-light: rgb(var(--pg-light));
+  --pgo-ink: rgb(var(--pg-ink));
   position: fixed;
   inset: 0;
   z-index: 2147483000;
@@ -16,7 +18,7 @@
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 16px;
-  background: rgba(3, 3, 3, 0.62);
+  background: rgb(var(--pg-bg) / 0.72);
   -webkit-backdrop-filter: blur(9px) saturate(1.1);
   backdrop-filter: blur(9px) saturate(1.1);
   animation: pgo-fade 0.35s ease-out both;
@@ -41,9 +43,9 @@
   color: var(--pgo-ink);
   text-align: center;
   background:
-    radial-gradient(120% 70% at 20% 0%, rgba(168, 85, 247, 0.22), rgba(168, 85, 247, 0) 60%),
-    linear-gradient(165deg, rgba(22, 14, 38, 0.96) 0%, rgba(10, 10, 18, 0.97) 52%, rgba(8, 16, 24, 0.97) 100%);
-  border: 1px solid rgba(125, 36, 241, 0.35);
+    radial-gradient(120% 60% at 50% 0%, rgb(var(--pg-primary) / 0.28), transparent 60%),
+    rgb(var(--pg-card));
+  border: 1px solid rgb(var(--pg-lavender) / 0.35);
   box-shadow:
     0 30px 80px -20px rgba(0, 0, 0, 0.8),
     0 0 60px -20px rgba(125, 36, 241, 0.55),
@@ -76,19 +78,20 @@
   transition: transform 0.2s ease, background 0.2s ease;
   z-index: 3;
 }
-.pgo-close:hover { transform: rotate(90deg); background: rgba(125, 36, 241, 0.25); }
+.pgo-close:hover { transform: rotate(90deg); background: rgb(var(--pg-primary) / 0.25); border-color: rgb(var(--pg-lavender) / 0.5); }
 .pgo-close:focus-visible, .pgo-cta:focus-visible, .pgo-ticket:focus-visible { outline: 3px solid rgba(165, 124, 251, 0.55); outline-offset: 3px; }
 
-.pgo-eyebrow { margin: 2px 0; font-size: 19px; font-weight: 600; color: rgba(240, 240, 255, 0.75); }
+.pgo-eyebrow { margin: 2px 0; padding-inline: 40px; font-size: 13px; font-weight: 500; color: var(--pgo-cyan); letter-spacing: 0.18em; text-transform: uppercase; }
+.pgo-card[dir='rtl'] .pgo-eyebrow { letter-spacing: 0; font-size: 15px; }
 .pgo-title {
   margin: 0;
   font-family: 'Fira Sans', 'IBM Plex Sans Arabic', sans-serif;
   font-size: clamp(36px, 10vw, 50px);
   line-height: 1.12;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: #A57CFB;
-  text-shadow: 0 0 30px rgba(125, 36, 241, 0.55);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--pgo-ink);
+  text-shadow: 0 0 30px rgb(var(--pg-primary) / 0.55);
   font-variant-numeric: tabular-nums;
 }
 .pgo-card[dir='rtl'] .pgo-title { font-family: 'Fira Sans', 'IBM Plex Sans Arabic', sans-serif; letter-spacing: 0; }
@@ -228,8 +231,8 @@
   filter: drop-shadow(0 8px 18px rgba(165, 124, 251, 0.45));
   animation: pgo-badge-pop 0.6s cubic-bezier(0.2, 1.4, 0.35, 1) 2.45s both, pgo-badge-wobble 4s ease-in-out 3.2s infinite;
 }
-.pgo-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--pgo-cyan); }
-.pgo-badge-text { position: relative; display: flex; flex-direction: column; align-items: center; color: #050309; line-height: 1; transform: rotate(-10deg); }
+.pgo-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--pgo-light); }
+.pgo-badge-text { position: relative; display: flex; flex-direction: column; align-items: center; color: #17131F; line-height: 1; transform: rotate(-10deg); }
 .pgo-badge-text b { font-size: 29px; font-weight: 900; letter-spacing: -0.02em; }
 .pgo-badge-text small { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; margin-top: 2px; }
 
@@ -242,16 +245,16 @@
   height: 58px;
   border: 0;
   border-radius: 999px;
-  color: #fff;
+  color: #17131F;
   font: inherit;
-  font-size: 19px;
-  font-weight: 800;
+  font-size: 17px;
+  font-weight: 500;
   cursor: pointer;
-  background: linear-gradient(135deg, var(--pgo-purple-hi) 0%, var(--pgo-purple) 50%, var(--pgo-purple-deep) 100%);
-  box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 12px 28px -10px rgba(125, 36, 241, 0.85);
+  background: var(--pgo-light);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6) inset, 0 12px 32px -10px rgb(var(--pg-lavender) / 0.85);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
-.pgo-cta:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.8), 0 16px 32px -10px rgba(125, 36, 241, 0.95); }
+.pgo-cta:hover { transform: translateY(-1px); background: #fff; box-shadow: 0 0 0 1px #fff inset, 0 16px 40px -8px rgb(var(--pg-lavender) / 0.95); }
 .pgo-cta:active { transform: translateY(1px) scale(0.99); }
 .pgo-cta::after {
   content: '';
@@ -259,12 +262,12 @@
   top: 0; bottom: 0;
   left: -40%;
   width: 34%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  background: linear-gradient(100deg, transparent, rgb(var(--pg-lavender) / 0.35), transparent);
   transform: skewX(-18deg);
   animation: pgo-sheen 2.8s ease-in-out 3.4s infinite;
 }
 .pgo-cta span { position: relative; z-index: 1; }
-.pgo-note { margin: 11px 0 0; font-size: 12.5px; color: rgba(240, 240, 255, 0.5); }
+.pgo-note { margin: 11px 0 0; font-size: 12.5px; color: rgb(var(--pg-muted)); }
 
 /* ---- Entrance steps ---- */
 .pgo-step-1 { animation: pgo-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both; }
@@ -295,7 +298,7 @@
   .pgo-badge { width: 86px; height: 86px; inset-inline-end: 0; }
   .pgo-badge-text b { font-size: 24px; }
   .pgo-eyebrow { font-size: 17px; }
-  .pgo-cta { height: 54px; font-size: 18px; }
+  .pgo-cta { height: 54px; font-size: 16px; }
 }
 @media (max-height: 700px) {
   .pgo-card { overflow-y: auto; overflow-x: hidden; }

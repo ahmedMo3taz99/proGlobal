@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion, useReducedMotion } from 'motion/react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { defaultCountry, toE164 } from '../../data/countries';
@@ -18,7 +17,6 @@ export default function LoginPage() {
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const { signIn, isSignedIn } = useAuth();
-  const reduced = useReducedMotion();
 
   const [mode, setMode] = useState<Mode>('phone');
   const [country, setCountry] = useState(defaultCountry);
@@ -76,21 +74,18 @@ export default function LoginPage() {
   return (
     <AuthFrame title={t('auth.login_title')} sub={t('auth.login_sub')} success={success}
       footer={SIGNUP_ENABLED
-        ? <>{t('auth.no_account')} <Link to={`/register${nextQs}`} className="text-[#A57CFB] hover:text-[#F5F3FA] font-semibold transition-colors">{t('auth.create_account')}</Link></>
+        ? <>{t('auth.no_account')} <Link to={`/register${nextQs}`} className="text-lavender hover:text-ink font-medium transition-colors">{t('auth.create_account')}</Link></>
         // No WhatsApp sender yet: accounts are created by the first purchase.
         : <span className="block max-w-sm mx-auto leading-relaxed">{t('auth.auto_account')}</span>}>
       <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-        {/* Phone / email switch with a sliding highlight. */}
-        <div role="tablist" aria-label={t('auth.sign_in_with')} className="relative grid grid-cols-2 p-1 rounded-2xl bg-[#050309] border border-[#26232E]">
+        {/* Phone / email switch with a sliding highlight (CSS transform, mirrors in RTL). */}
+        <div role="tablist" aria-label={t('auth.sign_in_with')} className="relative grid grid-cols-2 p-1 rounded-full bg-surface border border-white/10">
+          <span aria-hidden="true"
+            className={`absolute top-1 bottom-1 start-1 w-[calc(50%-4px)] rounded-full bg-primary shadow-[0_8px_24px_-10px_rgba(125,36,241,0.9),inset_0_0_0_1px_rgba(255,255,255,0.14)] transition-transform duration-300 ease-out ${mode === 'email' ? 'translate-x-full rtl:-translate-x-full' : ''}`} />
           {tabs.map(([m, label]) => (
             <button key={m} type="button" role="tab" aria-selected={mode === m}
               onClick={() => { setMode(m); setErrors({}); setFormError(''); }}
-              className={`relative z-10 rounded-xl py-2.5 font-body text-sm font-semibold transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A57CFB]/50 ${mode === m ? 'text-[#F5F3FA]' : 'text-[#F5F3FA]/45 hover:text-[#F5F3FA]/75'}`}>
-              {mode === m && (
-                <motion.span layoutId="pg-login-tab" aria-hidden="true"
-                  className="absolute inset-0 -z-10 rounded-xl bg-gradient-to-br from-[#7D24F1]/30 to-[#7D24F1]/10 shadow-[inset_0_0_0_1px_rgba(168,85,247,0.5)]"
-                  transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }} />
-              )}
+              className={`relative z-10 rounded-full py-2.5 text-sm font-medium transition-colors duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60 ${mode === m ? 'text-white' : 'text-muted hover:text-ink'}`}>
               {label}
             </button>
           ))}
@@ -112,7 +107,7 @@ export default function LoginPage() {
               error={errors.password || undefined} />
             {SIGNUP_ENABLED && (
               <div className="mt-2.5 text-end">
-                <Link to="/forgot-password" className="font-body text-xs text-[#F5F3FA]/50 hover:text-[#A57CFB] transition-colors">{t('auth.forgot')}</Link>
+                <Link to="/forgot-password" className="text-xs text-muted hover:text-lavender transition-colors">{t('auth.forgot')}</Link>
               </div>
             )}
           </div>
@@ -120,7 +115,7 @@ export default function LoginPage() {
 
         <AuthError message={formError} />
 
-        <Button type="submit" loading={busy} className="pg-pill w-full !rounded-2xl !py-4 !text-white text-[15px] mt-1">
+        <Button type="submit" loading={busy} variant="light" size="lg" className="w-full mt-1">
           {busy ? t('auth.signing_in') : t('auth.sign_in')}
         </Button>
       </form>

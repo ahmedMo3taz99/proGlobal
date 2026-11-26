@@ -1,13 +1,23 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'motion/react';
 import { PRODUCTS } from '../data/products';
-import BotVisual from '../components/BotVisual';
+import BotImage from '../components/BotImage';
 import { useCatalog } from '../lib/catalog';
-import { Spinner } from '../components/store/ui';
+import { claimedCode } from '../lib/offer';
+import { Alert, Button } from '../components/store/ui';
+import { Arrow, Beams, Chip, Container, Frame, GlowCard, PillButton, Reveal, SectionHeading } from '../components/ui';
 
 interface Props { onOpenModal: () => void; }
+
+function Check({ className = '' }: { className?: string }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <path d="M20 6L9 17l-5-5" />
+    </svg>
+  );
+}
 
 export default function ProductDetailPage({ onOpenModal }: Props) {
   const { slug } = useParams<{ slug: string }>();
@@ -17,6 +27,8 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
 
   const product = PRODUCTS.find(p => p.slug === slug);
   const catalog = useCatalog();
+  // A code claimed from the promotion popup is applied by the checkout; say so here.
+  const [promo] = useState(() => claimedCode());
 
   useEffect(() => {
     if (!product) navigate('/bots', { replace: true });
@@ -36,196 +48,192 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
       }))
     : product.plans.map(pl => ({ label: t(`pricing.${pl.labelKey}`), price: pl.price, badge: pl.badge, packageId: null }));
   const whatsapp = import.meta.env.VITE_WHATSAPP ?? '';
+  const waLink = `https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`;
+  const name = isAr ? product.nameAr : product.nameEn;
+
+  const specs = [
+    { label: t('products.stat_market'), value: product.pair.split('·')[0].trim() },
+    { label: t('products.stat_strategy'), value: isAr ? product.strategyAr : product.strategyEn },
+    { label: t('products.stat_platform'), value: product.platform },
+    { label: t('products.stat_timeframe'), value: product.timeframe },
+  ];
 
   return (
-    <div className="bg-[#050309] min-h-screen">
-      {/* Hero */}
-      <div className="pt-24 sm:pt-28 pb-16 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
-        {/* Back */}
-        <button onClick={() => navigate('/bots')}
-          className="font-body text-xs text-[#F5F3FA]/40 hover:text-[#7D24F1] transition-colors mb-8 cursor-pointer flex items-center gap-1">
-          {t('products.back')}
-        </button>
+    <>
+      {/* ---------------- Hero */}
+      <Frame as="section" className="pt-28 sm:pt-36 pb-16 sm:pb-24">
+        <Beams />
+        <Container className="relative z-10">
+          <Link to="/bots"
+            className="pg-rise inline-flex items-center gap-2 text-xs text-muted hover:text-ink transition-colors mb-8 sm:mb-10 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
+            <Arrow className="rotate-180" /> {t('products.back_to_bots')}
+          </Link>
 
-        <div key={slug} className="pd-hero pg-enter-stagger grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-          {/* Left */}
-          <div>
-            <div className="flex items-center gap-2 flex-wrap mb-4">
-              <span className="font-mono text-[10px] px-2.5 py-1 rounded-md border"
-                style={{color:product.accentColor, borderColor:product.accentColor+'40', background:product.accentColor+'10'}}>
-                {product.platform}
-              </span>
-              <span className="font-mono text-[10px] text-[#F5F3FA]/40 px-2.5 py-1 rounded-md border border-[#26232E]">
-                {product.pair}
-              </span>
-              <span className="font-mono text-[10px] text-[#F5F3FA]/40 px-2.5 py-1 rounded-md border border-[#26232E]">
-                {product.timeframe}
-              </span>
+          <div key={slug} className="pg-enter-stagger grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-10 lg:gap-16 items-center">
+            <div className="order-last lg:order-none">
+              <div className="flex flex-wrap gap-2 mb-6">
+                <Chip active>{isAr ? product.strategyAr : product.strategyEn}</Chip>
+                <Chip>{product.platform}</Chip>
+                <Chip>{product.pair}</Chip>
+                <Chip>{product.timeframe}</Chip>
+              </div>
+
+              <h1 className="pg-display text-4xl sm:text-5xl lg:text-6xl text-ink">
+                <bdi>{name}</bdi>
+              </h1>
+              <p className="mt-3 text-base sm:text-lg text-lavender">{isAr ? product.taglineAr : product.taglineEn}</p>
+              <p className="mt-5 text-sm sm:text-base text-muted leading-relaxed max-w-xl">{isAr ? product.descAr : product.descEn}</p>
+
+              <dl className="mt-8 grid grid-cols-2 sm:grid-cols-4 rounded-card border border-line bg-card/60 overflow-hidden">
+                {specs.map((s, i) => (
+                  <div key={s.label}
+                    className={`px-4 py-4 ${i % 2 ? 'border-s border-line' : ''} ${i > 1 ? 'border-t sm:border-t-0 border-line' : ''} ${i === 2 ? 'sm:border-s' : ''}`}>
+                    <dt className="text-[11px] text-muted">{s.label}</dt>
+                    <dd className="mt-1 text-sm font-medium text-ink"><bdi>{s.value}</bdi></dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                {/* Store live: jump to the plans. Store off / API unavailable: capture the lead instead. */}
+                <PillButton variant="light" size="lg" arrow
+                  onClick={() => (offline ? onOpenModal() : document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}>
+                  {offline ? t('nav.cta') : t('products.subscribe')}
+                </PillButton>
+                {whatsapp && (
+                  <PillButton variant="outline" size="lg" href={waLink} target="_blank">{t('products.free_demo')}</PillButton>
+                )}
+              </div>
             </div>
 
-            <h1 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-[#F5F3FA] tracking-[-0.03em] rtl:tracking-normal leading-tight mb-2">
-              {isAr ? product.nameAr : product.nameEn}
-            </h1>
-            <p className="font-body text-sm sm:text-base font-medium mb-4" style={{ color: product.accentColor }}>
-              {isAr ? product.taglineAr : product.taglineEn}
-            </p>
-
-            <p className="font-body text-[#F5F3FA]/55 text-sm sm:text-base leading-relaxed mb-8">
-              {isAr ? product.descAr : product.descEn}
-            </p>
-
-            {/* Quick stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-              {[
-                { label: t('products.stat_market'), value: product.pair.split('·')[0].trim() },
-                { label: t('products.stat_strategy'), value: isAr ? product.strategyAr : product.strategyEn },
-                { label: t('products.stat_platform'), value: product.platform },
-                { label: t('products.stat_timeframe'), value: product.timeframe },
-              ].map(s => (
-                <div key={s.label} className="bg-[#0E0C12] border border-[#26232E] rounded-xl px-3 py-3 text-center">
-                  <p className="font-body text-[9px] text-[#F5F3FA]/30 uppercase tracking-wider mb-1">{s.label}</p>
-                  <p className="font-display font-bold text-sm" style={{color:product.accentColor}}>{s.value}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Features */}
-            <div className="flex flex-col gap-3 mb-8">
-              {product.features.map((f, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className="mt-0.5 shrink-0"
-                    stroke={product.accentColor} strokeWidth="2.5" strokeLinecap="round">
-                    <path d="M20 6L9 17l-5-5"/>
-                  </svg>
-                  <span className="font-body text-sm text-[#F5F3FA]/65">{isAr ? f.ar : f.en}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              {/* Store live: jump to the plans. Store off / API unavailable: capture the lead instead. */}
-              <button onClick={() => (offline ? onOpenModal() : document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-                className="font-body font-bold text-sm px-7 py-3.5 rounded-full w-full sm:w-auto text-center transition-all duration-300 cursor-pointer"
-                style={{background:product.accentColor, color:'#050309'}}>
-                {offline ? t('nav.cta') : t('products.subscribe')}
-              </button>
-              <a href={`https://wa.me/${whatsapp.replace(/[^0-9]/g,'')}`}
-                target="_blank" rel="noopener noreferrer"
-                className="border border-[#26232E] text-[#F5F3FA]/60 font-body text-sm px-7 py-3.5 rounded-full w-full sm:w-auto text-center hover:border-[#7D24F1]/50 hover:text-[#F5F3FA] transition-all duration-300">
-                {t('products.free_demo')}
-              </a>
+            <div className="relative">
+              <div aria-hidden="true" className="absolute -inset-10 rounded-full bg-primary/20 blur-[80px] pointer-events-none" />
+              <GlowCard lift={false} className="relative p-2.5 sm:p-3">
+                <BotImage key={product.slug} product={product} priority alt={name} sizes="(min-width: 1024px) 600px, 92vw" className="rounded-[14px]" />
+              </GlowCard>
             </div>
           </div>
+        </Container>
+      </Frame>
 
-          {/* Right — FVG Chart */}
-          <div className="relative" dir="ltr">
-            <div className="bg-[#0E0C12] border rounded-2xl sm:rounded-3xl p-6 sm:p-8 relative overflow-hidden" style={{ borderColor: product.accentColor + '30' }}>
-              <div className="absolute inset-0 opacity-20 pointer-events-none"
-                style={{background:`radial-gradient(circle at 60% 40%, ${product.accentColor}30 0%, transparent 65%)`}}/>
-              <BotVisual key={product.slug} product={product} height={300} />
-              <p className="font-mono text-[9px] text-[#F5F3FA]/25 text-center mt-4">
-                {product.nameEn} — {product.pair}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* ---------------- Features */}
+      <section className="py-16 sm:py-24">
+        <Container>
+          <SectionHeading eyebrow={name} title={t('products.features_title')} aside={t('products.features_sub')} />
+          <ul className="mt-10 sm:mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {product.features.map((f, i) => (
+              <Reveal as="li" key={i} delay={i * 70}
+                className="rounded-card border border-line bg-card/60 p-5 sm:p-6 flex flex-col gap-6">
+                <span className="text-[1.75rem] leading-none font-medium tabular-nums text-lavender" aria-hidden="true">0{i + 1}</span>
+                <span className="text-sm sm:text-[15px] text-ink/90 leading-relaxed">{isAr ? f.ar : f.en}</span>
+              </Reveal>
+            ))}
+          </ul>
+        </Container>
+      </section>
 
-      {/* Pricing — live prices & package ids from the API; static prices (no buying) if it is unreachable */}
-      <section id="plans" className="bg-[#0E0C12] border-y border-[#26232E] py-16 px-4 sm:px-6 md:px-12 scroll-mt-20">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#F5F3FA] text-center mb-10">{t('products.choose_plan')}</h2>
+      {/* ---------------- Plans: live prices & package ids from the API; static prices (no buying) if it is unreachable */}
+      <Frame as="section" id="plans" className="scroll-mt-20 py-16 sm:py-24">
+        <div aria-hidden="true" className="absolute inset-0 pg-violet-wash opacity-70 pointer-events-none" />
+        <Container className="relative z-10">
+          <SectionHeading align="center" eyebrow={t('products.plans_eyebrow')} title={t('products.choose_plan')} aside={t('products.plans_sub')} />
+
           {offline && (
-            <div role="status" className="max-w-xl mx-auto mb-10 flex items-start gap-3 rounded-2xl border border-[#F5C542]/30 bg-[#F5C542]/[0.06] px-5 py-4">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5C542" strokeWidth="2" strokeLinecap="round" className="mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-              <p className="font-body text-sm text-[#F5F3FA]/70 leading-relaxed">
+            <div className="max-w-xl mx-auto mt-10">
+              <Alert tone="info">
                 {t('store.offline_plans')}{' '}
-                {whatsapp && <a href={`https://wa.me/${whatsapp.replace(/[^0-9]/g,'')}`} target="_blank" rel="noopener noreferrer" className="text-[#F5C542] font-semibold hover:text-[#F5F3FA]">{t('store.contact_whatsapp')}</a>}
-              </p>
+                {whatsapp && <a href={waLink} target="_blank" rel="noopener noreferrer" className="text-lavender font-medium underline underline-offset-4 hover:text-ink">{t('store.contact_whatsapp')}</a>}
+              </Alert>
             </div>
           )}
-          <div className={`grid grid-cols-1 gap-4 ${plans.length === 2 ? 'sm:grid-cols-2 max-w-2xl mx-auto' : plans.length >= 3 ? 'sm:grid-cols-3' : 'max-w-sm mx-auto'}`}>
+          {!offline && promo && (
+            <p className="mt-8 flex justify-center">
+              <span className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-lavender/30 bg-lavender/[0.08] px-4 py-2 text-xs sm:text-sm text-ink/90 text-center">
+                <Chip active className="!py-0.5"><span dir="ltr">{promo}</span></Chip>
+                {t('products.coupon_ready')}
+              </span>
+            </p>
+          )}
+
+          <div className={`mt-10 sm:mt-14 grid grid-cols-1 gap-5 items-stretch ${plans.length === 2 ? 'md:grid-cols-2 max-w-3xl mx-auto' : plans.length >= 3 ? 'md:grid-cols-3' : 'max-w-sm mx-auto'}`}>
             {plans.map((plan, i) => {
-              const isHL = plan.badge === 'popular';
+              const solid = plan.badge === 'popular';
               const canBuy = plan.packageId !== null;
+              const cta = offline ? t('nav.cta') : t('products.subscribe');
               return (
-                <motion.div key={plan.packageId ?? plan.label}
-                  initial={{ y: 20, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }}
-                  viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-                  className="relative rounded-2xl p-5 sm:p-6 flex flex-col gap-4 border transition-all duration-300"
-                  style={isHL ? {borderColor:product.accentColor+'60', background:product.accentColor+'08'} : {borderColor:'#26232E'}}>
+                <Reveal key={plan.packageId ?? plan.label} delay={i * 100} className="flex">
+                  <GlowCard solid={solid} number={`0${i + 1}`} className="w-full p-6 sm:p-7 flex flex-col">
+                    <div className="flex flex-wrap items-center gap-2 pe-12 min-h-[28px]">
+                      <span className={`text-sm font-medium ${solid ? 'text-white' : 'text-ink'}`}>{plan.label}</span>
+                      {plan.badge && <Chip active={!solid} onSolid={solid}>{t(`pricing.${plan.badge}`)}</Chip>}
+                    </div>
 
-                  {plan.badge && (
-                    <span className="absolute -top-3 left-0 right-0 mx-auto w-fit font-body text-[10px] px-3 py-1 rounded-full"
-                      style={{background:product.accentColor, color:'#050309', fontWeight:700}}>
-                      {t(`pricing.${plan.badge}`)}
-                    </span>
-                  )}
-
-                  <div className="pt-2">
-                    <p className="font-body text-[10px] text-[#F5F3FA]/40 uppercase tracking-[0.2em] rtl:tracking-normal mb-1">{plan.label}</p>
-                    <p className="font-display font-extrabold text-3xl text-[#F5F3FA]" dir="ltr">
-                      {loading ? <span className="inline-block h-8 w-24 rounded-md bg-[#26232E] animate-pulse align-middle" aria-hidden="true"/> : `$${plan.price.toLocaleString('en-US')}`}
+                    <p className={`mt-8 text-5xl font-medium tracking-tight ${solid ? 'text-white' : 'text-ink'}`}>
+                      {loading
+                        ? <span className="inline-block h-11 w-32 rounded-xl bg-white/10 animate-pulse align-middle" aria-hidden="true" />
+                        : <bdi dir="ltr">{`$${plan.price.toLocaleString('en-US')}`}</bdi>}
                     </p>
-                  </div>
 
-                  <div className="flex flex-col gap-2 flex-1">
-                    {['pricing.f1','pricing.f2','pricing.f3','pricing.f4'].map(f => (
-                      <div key={f} className="flex items-start gap-2">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" className="mt-0.5 shrink-0"
-                          stroke={product.accentColor} strokeWidth="2.5" strokeLinecap="round">
-                          <path d="M20 6L9 17l-5-5"/>
-                        </svg>
-                        <span className="font-body text-[11px] text-[#F5F3FA]/45">{t(f)}</span>
-                      </div>
-                    ))}
-                  </div>
+                    <ul className={`mt-7 pt-6 border-t flex flex-col gap-3 flex-1 ${solid ? 'border-white/25' : 'border-line'}`}>
+                      {['pricing.f1', 'pricing.f2', 'pricing.f3', 'pricing.f4'].map(f => (
+                        <li key={f} className={`flex items-start gap-2.5 text-sm ${solid ? 'text-white/90' : 'text-muted'}`}>
+                          <Check className={`mt-1 ${solid ? 'text-white' : 'text-lavender'}`} />
+                          {t(f)}
+                        </li>
+                      ))}
+                    </ul>
 
-                  <button onClick={() => { if (canBuy) navigate(`/checkout/${plan.packageId}`); else if (offline) onOpenModal(); }}
-                    disabled={loading}
-                    aria-label={`${offline ? t('nav.cta') : t('products.subscribe')} — ${plan.label}`}
-                    className="w-full py-3 rounded-xl font-body font-bold text-sm tracking-wide transition-all duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 inline-flex items-center justify-center gap-2"
-                    style={isHL ? {background:product.accentColor, color:'#050309'} : {border:`1px solid ${product.accentColor}40`, color:product.accentColor}}>
-                    {loading && <Spinner size={14}/>}
-                    {offline ? t('nav.cta') : t('products.subscribe')}
-                  </button>
-                </motion.div>
+                    <Button variant={solid ? 'light' : 'primary'} size="lg" className="w-full mt-8"
+                      onClick={() => { if (canBuy) navigate(`/checkout/${plan.packageId}`); else if (offline) onOpenModal(); }}
+                      loading={loading}
+                      aria-label={`${cta} — ${plan.label}`}>
+                      {cta}
+                    </Button>
+                  </GlowCard>
+                </Reveal>
               );
             })}
           </div>
-          <p className="font-body text-[9px] text-[#F5F3FA]/20 text-center mt-6">{t('pricing.disclaimer')}</p>
-        </div>
-      </section>
+          <p className="text-[11px] text-muted/60 text-center mt-8">{t('pricing.disclaimer')}</p>
+        </Container>
+      </Frame>
 
-      {/* Other bots */}
-      <section className="py-14 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto">
-        <h3 className="font-display font-bold text-xl text-[#F5F3FA] mb-8">{t('products.also_like')}</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {others.map(p => {
-            const liveOther = catalog.status === 'ready' ? catalog.bots.get(p.slug) : undefined;
-            const lowest = Math.min(...(liveOther ? liveOther.plans.map(pl => pl.price) : p.plans.map(pl => pl.price)));
-            return (
-              <div key={p.id} onClick={() => navigate(`/bots/${p.slug}`)}
-                role="link" tabIndex={0} aria-label={isAr ? p.nameAr : p.nameEn}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/bots/${p.slug}`); } }}
-                className="bg-[#0E0C12] border border-[#26232E] rounded-2xl overflow-hidden cursor-pointer hover:border-[#7D24F1]/30 transition-all duration-300 group">
-                <div className="h-36 bg-[#050309] p-3 relative overflow-hidden" dir="ltr">
-                  <div className="absolute inset-0 opacity-20 pointer-events-none"
-                    style={{background:`radial-gradient(circle at 60% 50%, ${p.accentColor}25 0%, transparent 70%)`}}/>
-                  <BotVisual product={p} height={120} />
-                </div>
-                <div className="p-4">
-                  <h4 className="font-display font-bold text-sm text-[#F5F3FA] mb-1">{isAr ? p.nameAr : p.nameEn}</h4>
-                  <p className="font-display font-bold text-base" style={{color:p.accentColor}}>
-                    ${lowest}<span className="font-body text-xs text-[#F5F3FA]/30">{t('products.month')}</span>
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      {/* ---------------- Other bots */}
+      <section className="py-16 sm:py-24">
+        <Container>
+          <h2 className="pg-display text-2xl sm:text-3xl text-ink mb-8">{t('products.also_like')}</h2>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {others.map(p => {
+              const liveOther = catalog.status === 'ready' ? catalog.bots.get(p.slug) : undefined;
+              const lowest = Math.min(...(liveOther ? liveOther.plans.map(pl => pl.price) : p.plans.map(pl => pl.price)));
+              return (
+                <li key={p.id} className="flex">
+                  <GlowCard as="article" className="group w-full p-2.5 flex items-center gap-4 sm:gap-5">
+                    <BotImage product={p} sizes="176px" className="w-32 sm:w-44 shrink-0 rounded-[14px]" />
+                    <div className="min-w-0 flex-1 pe-2">
+                      <h3 className="text-base sm:text-lg font-medium text-ink leading-tight">
+                        <Link to={`/bots/${p.slug}`}
+                          className="after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-lavender">
+                          {isAr ? p.nameAr : p.nameEn}
+                        </Link>
+                      </h3>
+                      <p className="mt-1 text-xs text-muted line-clamp-1">{isAr ? p.taglineAr : p.taglineEn}</p>
+                      <p className="mt-3 text-lg font-medium text-lavender">
+                        <span dir="ltr">${lowest.toLocaleString('en-US')}</span>
+                        <span className="text-xs font-normal text-muted">{t('products.month')}</span>
+                      </p>
+                    </div>
+                    <span aria-hidden="true"
+                      className="hidden sm:flex me-3 w-10 h-10 shrink-0 rounded-full border border-white/15 items-center justify-center text-ink transition-colors duration-300 group-hover:bg-light group-hover:text-[#17131F] group-hover:border-light">
+                      <Arrow />
+                    </span>
+                  </GlowCard>
+                </li>
+              );
+            })}
+          </ul>
+        </Container>
       </section>
-    </div>
+    </>
   );
 }

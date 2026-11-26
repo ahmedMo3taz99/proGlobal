@@ -119,7 +119,13 @@
     "stat_timeframe": "Timeframe",
     "free_demo": "Free Demo",
     "choose_plan": "Choose Your Plan",
-    "also_like": "Our other bots"
+    "also_like": "Our other bots",
+    "back_to_bots": "All bots",
+    "features_title": "What it does for you",
+    "features_sub": "Everything that runs on your account once the bot is attached to your MetaTrader chart.",
+    "plans_eyebrow": "Plans",
+    "plans_sub": "Pick a period. Longer plans cost less per month.",
+    "coupon_ready": "Your code is applied automatically at checkout."
   },
   "pricing": {
     "monthly": "Monthly",

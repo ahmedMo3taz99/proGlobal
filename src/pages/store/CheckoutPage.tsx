@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'motion/react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
@@ -10,18 +9,20 @@ import { ltr, money } from '../../lib/format';
 import { claimedCode } from '../../lib/offer';
 import type { CouponCheck, PaymentMethodCode } from '../../lib/types';
 import { defaultCountry, localDigits } from '../../data/countries';
-import BotVisual from '../../components/BotVisual';
-import { Alert, Button, Card, Eyebrow, FadeIn, Field, PageShell, PhoneField, Spinner } from '../../components/store/ui';
+import BotImage from '../../components/BotImage';
+import { Alert, Button, Card, Eyebrow, FadeIn, Field, PageShell, PageTitle, PhoneField, Row, Spinner } from '../../components/store/ui';
+import { Arrow, PillButton } from '../../components/ui';
 import { EMAIL_RE, phoneDigitsOk } from '../auth/AuthFrame';
 
 type MethodsState = { status: 'loading' } | { status: 'ready'; codes: PaymentMethodCode[] } | { status: 'error' };
 
+/** Numbered form step: big lavender number, title, optional link at the end. */
 function Section({ n, title, children, aside }: { n: number; title: string; children: ReactNode; aside?: ReactNode }) {
   return (
     <section className="relative">
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="flex items-center gap-3 font-display font-bold text-base sm:text-lg text-[#F5F3FA]">
-          <span className="w-7 h-7 rounded-lg border border-[#7D24F1]/35 bg-[#7D24F1]/10 text-[#A57CFB] font-mono text-[11px] flex items-center justify-center">{n}</span>
+      <div className="flex items-end justify-between gap-3 mb-5 pb-4 border-b border-line">
+        <h2 className="flex items-baseline gap-3 text-lg sm:text-xl font-medium text-ink">
+          <span className="text-2xl leading-none tabular-nums text-lavender" aria-hidden="true">0{n}</span>
           {title}
         </h2>
         {aside}
@@ -178,13 +179,14 @@ export default function CheckoutPage() {
     }
   };
 
+
   // ------------------------------------------------------------ states
 
   if (catalog.status === 'loading') {
     return (
       <PageShell width="max-w-6xl">
-        <div className="flex items-center justify-center gap-3 py-40 font-body text-sm text-[#F5F3FA]/50" role="status">
-          <Spinner className="text-[#7D24F1]" size={20} /> {t('checkout.loading')}
+        <div className="flex items-center justify-center gap-3 py-40 text-sm text-muted" role="status">
+          <Spinner className="text-lavender" size={20} /> {t('checkout.loading')}
         </div>
       </PageShell>
     );
@@ -193,16 +195,14 @@ export default function CheckoutPage() {
   if (catalog.status === 'error' || !hit) {
     return (
       <PageShell width="max-w-xl">
-        <Card className="p-8 sm:p-10 text-center">
-          <h1 className="font-display font-bold text-2xl text-[#F5F3FA] mb-3">
+        <Card className="pg-rise p-8 sm:p-10 text-center">
+          <h1 className="pg-display text-2xl sm:text-3xl text-ink mb-3">
             {catalog.status === 'error' ? t('store.offline_title') : t('checkout.not_found_title')}
           </h1>
-          <p className="font-body text-sm text-[#F5F3FA]/50 mb-8 leading-relaxed">
+          <p className="text-sm text-muted mb-8 leading-relaxed">
             {catalog.status === 'error' ? t('store.offline_body') : t('checkout.not_found_body')}
           </p>
-          <Link to="/bots" className="inline-flex bg-[#7D24F1] text-[#050309] font-body font-bold text-sm px-7 py-3 rounded-full hover:bg-[#F5F3FA] transition-colors">
-            {t('checkout.browse_bots')}
-          </Link>
+          <PillButton to="/bots" variant="light" arrow>{t('checkout.browse_bots')}</PillButton>
         </Card>
       </PageShell>
     );
@@ -210,7 +210,7 @@ export default function CheckoutPage() {
 
   const { bot, plan } = hit;
   const p = bot.product;
-  const accent = p.accentColor;
+  const botName = isAr ? p.nameAr : p.nameEn;
   const planLabel = plan.key ? t(`pricing.${plan.key}`) : t('pricing.months', { count: plan.months ?? 1 });
   const noMethods = methods.status === 'error' || (methods.status === 'ready' && methods.codes.length === 0);
 
@@ -218,24 +218,23 @@ export default function CheckoutPage() {
     const selected = method === code;
     const card = code === 'ngenius';
     return (
-      <label key={code}
-        className={`relative flex items-start gap-3 rounded-2xl border p-4 cursor-pointer transition-all duration-300 ${selected ? 'bg-[#7D24F1]/[0.07]' : 'hover:border-[#7D24F1]/30'}`}
-        style={{ borderColor: selected ? '#7D24F199' : '#26232E' }}>
-        <input type="radio" name="method" value={code} checked={selected} onChange={() => setMethod(code)} className="sr-only peer"
+      <label key={code} className={`pg-option relative flex items-start gap-3 p-4 ${selected ? 'is-on' : ''}`}>
+        <input type="radio" name="method" value={code} checked={selected} onChange={() => setMethod(code)} className="sr-only"
           aria-label={card ? t('checkout.card') : t('checkout.crypto')} />
-        <span className={`mt-0.5 w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[#A57CFB]/60 ${selected ? 'border-[#7D24F1]' : 'border-[#F5F3FA]/25'}`}>
-          {selected && <span className="w-1.5 h-1.5 rounded-full bg-[#7D24F1]" />}
+        <span aria-hidden="true"
+          className={`mt-0.5 w-[18px] h-[18px] rounded-full border shrink-0 flex items-center justify-center transition-colors ${selected ? 'border-lavender bg-primary' : 'border-white/25'}`}>
+          {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
         </span>
         <span className="flex-1 min-w-0">
-          <span className="flex items-center justify-between gap-2">
-            <span className="font-body font-semibold text-sm text-[#F5F3FA]">{card ? t('checkout.card') : t('checkout.crypto')}</span>
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-medium text-ink">{card ? t('checkout.card') : t('checkout.crypto')}</span>
             <span className="flex items-center gap-1" aria-hidden="true" dir="ltr">
-              {card
-                ? ['VISA', 'MC', 'AMEX'].map(b => <span key={b} className="font-mono text-[8px] font-bold px-1.5 py-0.5 rounded border border-[#26232E] text-[#F5F3FA]/50">{b}</span>)
-                : ['USDT', 'BTC', 'ETH'].map(b => <span key={b} className="font-mono text-[8px] font-bold px-1.5 py-0.5 rounded border border-[#A57CFB]/20 text-[#A57CFB]/70">{b}</span>)}
+              {(card ? ['VISA', 'MC', 'AMEX'] : ['USDT', 'BTC', 'ETH']).map(b => (
+                <span key={b} className="rounded-full border border-white/15 px-1.5 py-px text-[9px] font-medium tracking-wide text-muted">{b}</span>
+              ))}
             </span>
           </span>
-          <span className="block font-body text-xs text-[#F5F3FA]/45 mt-1 leading-relaxed">{card ? t('checkout.card_desc') : t('checkout.crypto_desc')}</span>
+          <span className="block text-xs text-muted mt-1.5 leading-relaxed">{card ? t('checkout.card_desc') : t('checkout.crypto_desc')}</span>
         </span>
       </label>
     );
@@ -246,41 +245,40 @@ export default function CheckoutPage() {
   return (
     <PageShell width="max-w-6xl">
       <FadeIn>
-        <Link to={`/bots/${p.slug}`} className="flex w-fit items-center gap-1 font-body text-xs text-[#F5F3FA]/40 hover:text-[#7D24F1] transition-colors mb-8">
-          <span className="rtl:-scale-x-100 inline-block">←</span> {t('checkout.back_to', { name: isAr ? p.nameAr : p.nameEn })}
+        <Link to={`/bots/${p.slug}`}
+          className="inline-flex items-center gap-2 text-xs text-muted hover:text-ink transition-colors mb-8 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
+          <Arrow className="rotate-180" /> {t('checkout.back_to', { name: botName })}
         </Link>
-        <Eyebrow color={accent}>{t('checkout.eyebrow')}</Eyebrow>
-        <h1 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-[#F5F3FA] tracking-[-0.03em] rtl:tracking-normal leading-tight mb-10">
-          {t('checkout.title')}
-        </h1>
+        <div><Eyebrow>{t('checkout.eyebrow')}</Eyebrow></div>
+        <PageTitle className="mb-10">{t('checkout.title')}</PageTitle>
         {/* Mobile: what you're buying, before the form (the full ticket sits below it). */}
-        <div className="lg:hidden -mt-4 mb-8 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3" style={{ borderColor: accent + '35', background: accent + '0A' }}>
+        <div className="lg:hidden -mt-4 mb-10 flex items-center justify-between gap-3 rounded-card border border-primary/40 bg-primary/[0.08] px-4 py-3.5">
           <div className="min-w-0">
-            <p className="font-display font-bold text-sm text-[#F5F3FA] truncate">{isAr ? p.nameAr : p.nameEn}</p>
-            <p className="font-body text-[11px]" style={{ color: accent }}>{planLabel}</p>
+            <p className="text-sm font-medium text-ink truncate">{botName}</p>
+            <p className="text-xs text-lavender">{planLabel}</p>
           </div>
-          <p className="font-display font-extrabold text-xl text-[#F5F3FA]" dir="ltr">{money(total)}</p>
+          <p className="text-xl font-medium text-ink" dir="ltr">{money(total)}</p>
         </div>
       </FadeIn>
 
-      <form onSubmit={pay} noValidate className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-8 lg:gap-12 items-start">
-        {/* ---------------- Left: details */}
-        <FadeIn delay={0.05} className="flex flex-col gap-10">
+      <form onSubmit={pay} noValidate className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-10 lg:gap-14 items-start">
+        {/* ---------------- Start: details */}
+        <FadeIn delay={0.06} className="flex flex-col gap-12">
           <Section n={1} title={t('checkout.your_details')}
             aside={!isSignedIn && (
-              <Link to={`/login?next=${encodeURIComponent(`/checkout/${packageId}`)}`} className="font-body text-xs text-[#A57CFB] hover:text-[#F5F3FA] transition-colors whitespace-nowrap">
+              <Link to={`/login?next=${encodeURIComponent(`/checkout/${packageId}`)}`} className="text-xs text-lavender hover:text-ink transition-colors whitespace-nowrap">
                 {t('checkout.have_account')}
               </Link>
             )}>
             {isSignedIn ? (
-              <Card className="p-5 flex items-center gap-4">
-                <span className="w-11 h-11 rounded-full bg-[#7D24F1]/15 border border-[#7D24F1]/30 text-[#A57CFB] font-display font-bold flex items-center justify-center shrink-0" aria-hidden="true">
+              <Card plain className="p-5 flex items-center gap-4">
+                <span className="w-11 h-11 rounded-full bg-gradient-to-br from-lavender to-primary text-white font-medium flex items-center justify-center shrink-0" aria-hidden="true">
                   {(user?.name?.[0] ?? '•').toUpperCase()}
                 </span>
                 <div className="min-w-0">
-                  <p className="font-body text-[11px] text-[#F5F3FA]/40 uppercase tracking-wider rtl:tracking-normal">{t('checkout.signed_in_as')}</p>
-                  <p className="font-body font-semibold text-sm text-[#F5F3FA] truncate">{user?.name ?? t('nav.account')}</p>
-                  {(user?.email || user?.phone) && <p className="font-body text-xs text-[#F5F3FA]/45 truncate" dir="ltr">{user?.email || user?.phone}</p>}
+                  <p className="text-xs text-muted">{t('checkout.signed_in_as')}</p>
+                  <p className="text-sm font-medium text-ink truncate">{user?.name ?? t('nav.account')}</p>
+                  {(user?.email || user?.phone) && <p className="text-xs text-muted truncate" dir="ltr">{user?.email || user?.phone}</p>}
                 </div>
               </Card>
             ) : (
@@ -289,14 +287,14 @@ export default function CheckoutPage() {
                 <Field label={t('auth.name')} autoComplete="name" value={name} onChange={e => setName(e.target.value.slice(0, 120))} error={errors.name || undefined} required className="sm:col-span-2" />
                 <Field label={t('auth.email')} type="email" autoComplete="email" dir="ltr" value={email} onChange={e => setEmail(e.target.value)} error={errors.email || undefined} required hint={t('checkout.email_hint')} />
                 <PhoneField label={t('checkout.phone_optional')} country={country} onCountry={setCountry} value={phone} onChange={setPhone} error={errors.phone || undefined} />
-                <p className="sm:col-span-2 font-body text-xs text-[#F5F3FA]/40 leading-relaxed">{t('checkout.guest_note')}</p>
+                <p className="sm:col-span-2 text-xs text-muted/80 leading-relaxed">{t('checkout.guest_note')}</p>
               </fieldset>
             )}
           </Section>
 
           <Section n={2} title={t('checkout.payment_method')}>
             {methods.status === 'loading' && (
-              <div className="flex items-center gap-2 font-body text-sm text-[#F5F3FA]/45" role="status"><Spinner /> {t('checkout.loading_methods')}</div>
+              <div className="flex items-center gap-2 text-sm text-muted" role="status"><Spinner /> {t('checkout.loading_methods')}</div>
             )}
             {noMethods && <Alert>{t('checkout.no_methods')}</Alert>}
             {methods.status === 'ready' && methods.codes.length > 0 && (
@@ -304,48 +302,47 @@ export default function CheckoutPage() {
                 {methods.codes.map(methodCard)}
               </div>
             )}
-            {errors.method && <p className="mt-2 font-body text-[11px] text-[#FF4D6D]">{errors.method}</p>}
-            {method === 'ngenius' && <p className="mt-3 font-body text-[11px] text-[#F5F3FA]/40 leading-relaxed">{t('checkout.card_aed')}</p>}
+            {errors.method && <p className="mt-2 text-xs text-danger">{errors.method}</p>}
+            {method === 'ngenius' && <p className="mt-3 text-xs text-muted/80 leading-relaxed">{t('checkout.card_aed')}</p>}
 
             {method === 'arrows' && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="overflow-hidden">
-                <p className="font-body text-[11px] text-[#F5F3FA]/45 uppercase tracking-wider rtl:tracking-normal mt-6 mb-3">{t('checkout.pick_currency')}</p>
-                <div role="radiogroup" aria-label={t('checkout.pick_currency')} className="grid grid-cols-4 gap-2" dir="ltr">
+              <div className="pg-rise">
+                <p className="pg-label mt-6 !mb-3">{t('checkout.pick_currency')}</p>
+                <div role="radiogroup" aria-label={t('checkout.pick_currency')} className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2" dir="ltr">
                   {CRYPTO_CURRENCIES.map(c => {
                     const on = currency === c.code;
                     return (
                       <button type="button" role="radio" aria-checked={on} key={c.code} onClick={() => setCurrency(c.code)} aria-label={`${c.label} ${c.net}`}
-                        className={`rounded-xl border px-2 py-2.5 text-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A57CFB]/60 ${
-                          on ? 'border-[#A57CFB]/60 bg-[#A57CFB]/[0.07]' : 'border-[#26232E] hover:border-[#A57CFB]/30'}`}>
-                        <span className={`block font-display font-bold text-sm ${on ? 'text-[#A57CFB]' : 'text-[#F5F3FA]/80'}`}>{c.label}</span>
-                        <span className="block font-mono text-[9px] text-[#F5F3FA]/40 mt-0.5">{c.net}</span>
+                        className={`pg-option px-2 py-3 text-center focus-visible:outline-none ${on ? 'is-on' : ''}`}>
+                        <span className={`block text-sm font-medium ${on ? 'text-ink' : 'text-ink/80'}`}>{c.label}</span>
+                        <span className={`block text-[10px] mt-0.5 ${on ? 'text-lavender' : 'text-muted'}`}>{c.net}</span>
                       </button>
                     );
                   })}
                 </div>
-              </motion.div>
+              </div>
             )}
           </Section>
 
           <Section n={3} title={t('checkout.coupon')}>
             {coupon ? (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#22C55E]/35 bg-[#22C55E]/[0.06] px-4 py-3">
-                <span className="flex flex-wrap items-center gap-x-2 font-body text-sm text-[#F5F3FA]/80">
-                  <span className="font-mono font-bold text-[#22C55E]" dir="ltr">{coupon.code}</span>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-success/35 bg-success/[0.07] px-4 py-3">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink/85">
+                  <span className="rounded-full bg-success/15 px-2.5 py-0.5 font-medium text-success" dir="ltr">{coupon.code}</span>
                   {t('checkout.coupon_applied', { amount: ltr(money(discount)) })}
                 </span>
                 <button type="button" onClick={() => { setCoupon(null); setCouponInput(''); }}
-                  className="font-body text-xs text-[#F5F3FA]/50 hover:text-[#FF4D6D] transition-colors cursor-pointer">{t('checkout.remove')}</button>
+                  className="shrink-0 rounded-full px-2 py-1 text-xs text-muted hover:text-danger transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">{t('checkout.remove')}</button>
               </div>
             ) : (
               <div className="flex gap-2 items-start">
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <Field label={t('checkout.coupon_code')} value={couponInput} dir="ltr" autoComplete="off" autoCapitalize="characters"
                     onChange={e => { setCouponInput(e.target.value.toUpperCase().slice(0, 50)); setCouponError(''); }}
                     onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void applyCoupon(); } }}
                     error={couponError || undefined} placeholder="PROMO2026" />
                 </div>
-                <Button type="button" variant="ghost" onClick={() => void applyCoupon()} loading={couponBusy} disabled={!couponInput.trim()} className="mt-[26px] !py-3">
+                <Button type="button" variant="outline" onClick={() => void applyCoupon()} loading={couponBusy} disabled={!couponInput.trim()} className="mt-[1.625rem] min-h-[50px]">
                   {t('checkout.apply')}
                 </Button>
               </div>
@@ -353,47 +350,45 @@ export default function CheckoutPage() {
           </Section>
         </FadeIn>
 
-        {/* ---------------- Right: order ticket */}
-        <FadeIn delay={0.1} className="lg:sticky lg:top-28">
-          <Card className="overflow-hidden" style={{ borderColor: accent + '35' }}>
-            <div className="relative h-36 bg-[#050309] p-3 overflow-hidden" dir="ltr">
-              <div className="absolute inset-0 opacity-40 pointer-events-none" style={{ background: `radial-gradient(circle at 70% 40%, ${accent}30 0%, transparent 65%)` }} />
-              <BotVisual product={p} height={120} />
-              <span className="absolute top-3 start-3 font-mono text-[9px] px-2 py-1 rounded-md border" style={{ color: accent, borderColor: accent + '40', background: accent + '12' }}>{p.platform}</span>
-            </div>
-            <div className="p-6 sm:p-7">
-              <p className="font-body text-[10px] text-[#F5F3FA]/40 uppercase tracking-[0.2em] rtl:tracking-normal mb-1">{t('checkout.summary')}</p>
-              <h2 className="font-display font-extrabold text-xl text-[#F5F3FA] leading-tight">{isAr ? p.nameAr : p.nameEn}</h2>
-              <p className="font-body text-xs font-medium mt-1" style={{ color: accent }}>{planLabel} · {p.pair.split('·')[0].trim()}</p>
+        {/* ---------------- End: order ticket */}
+        <FadeIn delay={0.12} className="lg:sticky lg:top-28">
+          <Card className="p-2.5">
+            <BotImage product={p} sizes="(min-width: 1024px) 380px, 92vw" className="rounded-[14px] ring-1 ring-white/10" />
+            <div className="px-4 sm:px-5 pt-5 pb-4">
+              <p className="text-[11px] text-lavender uppercase tracking-[0.18em] rtl:tracking-normal">{t('checkout.summary')}</p>
+              <h2 className="mt-2 text-xl font-medium text-ink leading-tight">{botName}</h2>
+              <p className="text-xs text-muted mt-1">{planLabel} · {p.platform} · <bdi>{p.pair.split('·')[0].trim()}</bdi></p>
 
               {/* Perforation */}
-              <div className="relative my-6 -mx-6 sm:-mx-7" aria-hidden="true">
-                <div className="border-t border-dashed border-[#26232E]" />
-                <span className="absolute -start-2 -top-2 w-4 h-4 rounded-full bg-[#050309] border border-[#26232E]" />
-                <span className="absolute -end-2 -top-2 w-4 h-4 rounded-full bg-[#050309] border border-[#26232E]" />
+              <div className="relative my-6 -mx-[1.625rem] sm:-mx-[1.875rem]" aria-hidden="true">
+                <div className="border-t border-dashed border-white/15" />
+                <span className="absolute -start-2 -top-2 w-4 h-4 rounded-full bg-bg" />
+                <span className="absolute -end-2 -top-2 w-4 h-4 rounded-full bg-bg" />
               </div>
 
-              <dl className="flex flex-col gap-2.5 font-body text-sm">
-                <div className="flex justify-between gap-3"><dt className="text-[#F5F3FA]/50">{t('checkout.subtotal')}</dt><dd className="text-[#F5F3FA]/85" dir="ltr">{money(price)}</dd></div>
-                {coupon && <div className="flex justify-between gap-3"><dt className="text-[#22C55E]/80">{t('checkout.discount')}</dt><dd className="text-[#22C55E]" dir="ltr">−{money(discount)}</dd></div>}
-                <div className="flex justify-between items-baseline gap-3 pt-3 mt-1 border-t border-[#26232E]">
-                  <dt className="text-[#F5F3FA]/70 font-semibold">{t('checkout.total')}</dt>
-                  <dd className="font-display font-extrabold text-3xl text-[#F5F3FA]" dir="ltr">{money(total)}</dd>
+              <dl className="flex flex-col gap-3 text-sm">
+                <Row label={t('checkout.subtotal')}><span dir="ltr">{money(price)}</span></Row>
+                {coupon && (
+                  <div className="flex justify-between gap-3"><dt className="text-success/90">{t('checkout.discount')}</dt><dd className="text-success" dir="ltr">−{money(discount)}</dd></div>
+                )}
+                <div className="flex justify-between items-baseline gap-3 pt-4 mt-1 border-t border-line">
+                  <dt className="text-ink font-medium">{t('checkout.total')}</dt>
+                  <dd className="text-4xl font-medium tracking-tight text-lavender" dir="ltr">{money(total)}</dd>
                 </div>
               </dl>
 
               {formError && <div className="mt-5"><Alert>{formError}</Alert></div>}
 
-              <Button type="submit" loading={paying} disabled={!method || noMethods || methods.status === 'loading'} accent={accent} className="w-full mt-6 !rounded-full !py-4">
+              <Button type="submit" variant="light" size="lg" loading={paying} disabled={!method || noMethods || methods.status === 'loading'} className="w-full mt-6">
                 {payLabel}
               </Button>
-              <p className="flex items-center justify-center gap-1.5 font-body text-[10px] text-[#F5F3FA]/35 mt-4 text-center">
+              <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted mt-4 text-center">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                 {method === 'arrows' ? t('checkout.secure_crypto') : t('checkout.secure_card')}
               </p>
             </div>
           </Card>
-          <p className="font-body text-[9px] text-[#F5F3FA]/25 text-center mt-4 leading-relaxed px-4">{t('pricing.disclaimer')}</p>
+          <p className="text-[10px] text-muted/60 text-center mt-4 leading-relaxed px-4">{t('pricing.disclaimer')}</p>
         </FadeIn>
       </form>
     </PageShell>

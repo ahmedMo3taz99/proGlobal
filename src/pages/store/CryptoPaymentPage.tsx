@@ -7,7 +7,8 @@ import { CRYPTO_CURRENCIES, cryptoUri, loadCryptoPayment } from '../../lib/check
 import { ltr, money } from '../../lib/format';
 import { encodeQr } from '../../lib/qr';
 import { isPaid } from '../../lib/store';
-import { Button, Card, Eyebrow, FadeIn, PageShell } from '../../components/store/ui';
+import { Button, Card, Eyebrow, FadeIn, PageShell, PageTitle } from '../../components/store/ui';
+import { PillButton } from '../../components/ui';
 
 const POLL_MS = 5000;
 
@@ -19,12 +20,12 @@ function CopyRow({ label, value, large = false }: { label: string; value: string
     catch { /* clipboard blocked: the value is selectable */ }
   };
   return (
-    <div className="rounded-2xl border border-[#26232E] bg-[#050309]/70 p-4">
-      <p className="font-body text-[10px] text-[#F5F3FA]/40 uppercase tracking-wider rtl:tracking-normal mb-2">{label}</p>
+    <div className="rounded-2xl border border-white/10 bg-surface p-4">
+      <p className="text-xs text-muted mb-2">{label}</p>
       <div className="flex items-center gap-3" dir="ltr">
-        <p className={`flex-1 min-w-0 break-all select-all text-[#F5F3FA] font-mono ${large ? 'font-bold text-xl' : 'text-xs sm:text-sm'}`}>{value}</p>
+        <p className={`flex-1 min-w-0 break-all select-all text-ink font-mono ${large ? 'font-medium text-2xl' : 'text-xs sm:text-sm'}`}>{value}</p>
         <button type="button" onClick={copy} aria-label={`${t('crypto.copy')} ${label}`}
-          className={`shrink-0 rounded-lg border px-3 py-1.5 font-body text-[11px] font-semibold transition-colors cursor-pointer ${copied ? 'border-[#22C55E]/50 text-[#22C55E]' : 'border-[#26232E] text-[#F5F3FA]/60 hover:border-[#A57CFB]/40 hover:text-[#A57CFB]'}`}>
+          className={`pg-btn pg-btn--sm shrink-0 ${copied ? 'border border-success/50 text-success' : 'pg-btn--outline'}`}>
           {copied ? t('crypto.copied') : t('crypto.copy')}
         </button>
       </div>
@@ -41,10 +42,13 @@ function QrCode({ value, label }: { value: string; label: string }) {
   let d = '';
   matrix.forEach((row, y) => row.forEach((dark, x) => { if (dark) d += `M${x + q} ${y + q}h1v1h-1z`; }));
   return (
-    <div className="mx-auto w-48 sm:w-52 rounded-2xl bg-white p-1.5 shadow-[0_0_40px_rgba(165, 124, 251,0.15)]">
-      <svg viewBox={`0 0 ${n + q * 2} ${n + q * 2}`} role="img" aria-label={label} shapeRendering="crispEdges" className="block w-full h-auto">
-        <path d={d} fill="#050309" />
-      </svg>
+    <div className="relative mx-auto w-48 sm:w-52">
+      <div aria-hidden="true" className="absolute -inset-8 rounded-full bg-primary/30 blur-3xl" />
+      <div className="relative rounded-2xl bg-white p-1.5 ring-1 ring-lavender/50 shadow-[0_20px_60px_-20px_rgba(165,124,251,0.6)]">
+        <svg viewBox={`0 0 ${n + q * 2} ${n + q * 2}`} role="img" aria-label={label} shapeRendering="crispEdges" className="block w-full h-auto">
+          <path d={d} fill="#050309" />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -87,53 +91,56 @@ export default function CryptoPaymentPage() {
   return (
     <PageShell width="max-w-2xl">
       <FadeIn>
-        <Eyebrow color="#A57CFB">{t('crypto.eyebrow')}</Eyebrow>
-        <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-[#F5F3FA] tracking-[-0.03em] rtl:tracking-normal leading-tight mb-3">{t('crypto.title')}</h1>
-        <p className="font-body text-sm text-[#F5F3FA]/50 leading-relaxed mb-8">
+        <Eyebrow>{t('crypto.eyebrow')}</Eyebrow>
+        <PageTitle className="mb-4">{t('crypto.title')}</PageTitle>
+        <p className="text-sm sm:text-base text-muted leading-relaxed mb-10">
           {t('crypto.sub', { currency: ltr(curLabel) })}
         </p>
+      </FadeIn>
 
-        <Card className="p-5 sm:p-7 flex flex-col gap-4 relative overflow-hidden">
-          <div className="absolute -top-20 -end-20 w-56 h-56 rounded-full bg-[radial-gradient(circle,rgba(165, 124, 251,0.10)_0%,transparent_70%)] pointer-events-none" aria-hidden="true" />
-          <div className="relative flex items-center justify-between gap-3">
+      <FadeIn delay={0.08}>
+        <Card className="p-5 sm:p-8 flex flex-col gap-5">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-body text-[10px] text-[#F5F3FA]/40 uppercase tracking-wider rtl:tracking-normal">{t('crypto.network')}</p>
-              <p className="font-display font-bold text-lg text-[#A57CFB]" dir="ltr">{meta ? `${meta.label} · ${meta.net}` : payment.currency}</p>
+              <p className="text-xs text-muted">{t('crypto.network')}</p>
+              <p className="mt-1 text-lg font-medium text-ink" dir="ltr">{meta ? `${meta.label} · ${meta.net}` : payment.currency}</p>
             </div>
             {payment.usd > 0 && (
               <div className="text-end">
-                <p className="font-body text-[10px] text-[#F5F3FA]/40 uppercase tracking-wider rtl:tracking-normal">{t('crypto.order_total')}</p>
-                <p className="font-display font-bold text-lg text-[#F5F3FA]" dir="ltr">{money(payment.usd)}</p>
+                <p className="text-xs text-muted">{t('crypto.order_total')}</p>
+                <p className="mt-1 text-2xl font-medium text-lavender" dir="ltr">{money(payment.usd)}</p>
               </div>
             )}
           </div>
 
-          <div className="relative py-2">
+          <div className="py-4">
             <QrCode value={uri} label={t('crypto.qr_label', { currency: curLabel })} />
-            <p className="font-body text-[11px] text-[#F5F3FA]/40 text-center mt-3">{t('crypto.scan')}</p>
+            <p className="text-xs text-muted text-center mt-5">{t('crypto.scan')}</p>
           </div>
 
           {payment.amount !== null && <CopyRow label={t('crypto.amount', { currency: meta?.label ?? payment.currency })} value={String(payment.amount)} large />}
           <CopyRow label={t('crypto.address')} value={payment.address} />
 
-          <ul className="relative flex flex-col gap-2 font-body text-xs text-[#F5F3FA]/55 leading-relaxed list-none">
-            <li className="flex gap-2"><span className="text-[#F5C542]">!</span>{t('crypto.warn_network', { net: meta?.net ?? payment.currency })}</li>
-            <li className="flex gap-2"><span className="text-[#F5C542]">!</span>{t('crypto.warn_amount')}</li>
+          <ul className="flex flex-col gap-2 text-xs text-muted leading-relaxed list-none">
+            {[t('crypto.warn_network', { net: meta?.net ?? payment.currency }), t('crypto.warn_amount')].map(w => (
+              <li key={w} className="flex gap-2.5">
+                <span aria-hidden="true" className="mt-px w-4 h-4 shrink-0 rounded-full border border-lavender/50 text-lavender text-[10px] leading-[14px] text-center font-medium">!</span>
+                {w}
+              </li>
+            ))}
           </ul>
 
-          <div className="flex items-center gap-3 rounded-xl border border-[#A57CFB]/20 bg-[#A57CFB]/[0.04] px-4 py-3" role="status">
-            <span className="relative flex w-2.5 h-2.5 shrink-0">
-              <span className="absolute inset-0 rounded-full bg-[#A57CFB] opacity-60 animate-ping" />
-              <span className="relative w-2.5 h-2.5 rounded-full bg-[#A57CFB]" />
+          <div className="flex items-center gap-3 rounded-2xl border border-lavender/25 bg-lavender/[0.06] px-4 py-3" role="status">
+            <span className="relative flex w-2.5 h-2.5 shrink-0" aria-hidden="true">
+              <span className="absolute inset-0 rounded-full bg-lavender opacity-60 animate-ping" />
+              <span className="relative w-2.5 h-2.5 rounded-full bg-lavender" />
             </span>
-            <span className="font-body text-xs text-[#F5F3FA]/65">{t('crypto.watching')}</span>
+            <span className="text-xs text-ink/80">{t('crypto.watching')}</span>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <a href={uri} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#A57CFB]/40 text-[#A57CFB] font-body font-bold text-sm px-6 py-3.5 hover:bg-[#A57CFB]/10 transition-colors sm:flex-1">
-              {t('crypto.open_wallet')}
-            </a>
-            <Button className="sm:flex-1" onClick={() => navigate(`/payment/callback?order_id=${payment.orderId}`)}>
+          <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            <PillButton href={uri} variant="outline" size="lg" className="sm:flex-1">{t('crypto.open_wallet')}</PillButton>
+            <Button variant="light" size="lg" className="sm:flex-1" onClick={() => navigate(`/payment/callback?order_id=${payment.orderId}`)}>
               {t('crypto.i_paid')}
             </Button>
           </div>

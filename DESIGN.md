@@ -32,8 +32,8 @@ Defined once as CSS variables in `src/index.css` (`:root`, RGB channels) and map
 Radii: `rounded-card` 20px, `rounded-frame` 32px; pills are `rounded-full`.
 Easing: `ease-out` = `cubic-bezier(.22,1,.36,1)` (`--pg-ease`).
 
-Never hard-code the old palette (`#9333EA`, `#00E5FF`, `#030303`, Syne/Inter/Cairo). Phase-A did a
-mechanical hex swap in the phase-B pages; they should move to the token classes above.
+Never hard-code the old palette (`#9333EA`, `#00E5FF`, `#030303`, `#26232E`, Syne/Inter/Cairo). All pages
+use the token classes above.
 
 ## Typography
 
@@ -64,7 +64,14 @@ mechanical hex swap in the phase-B pages; they should move to the token classes 
 | `Reveal` / `useReveal()` | `delay` (ms), `as`, `className` | Scroll-in: one shared IntersectionObserver adds `is-in`; CSS does opacity+translate (700ms). |
 
 Other shared pieces: `Logo` (wordmark + arc mark), `LangToggle`, `SocialLinks`, `IsoStack`
-(isometric cube visual, SVG), `BotVisual` (per-bot artwork).
+(isometric cube visual, SVG), `BotVisual` (per-bot SVG artwork), `BotImage` (per-bot product shot
+`public/bots/<slug>.webp` 1600×1195 + `<slug>-800.webp`, srcset/sizes, lazy by default, `priority` for the
+detail hero; falls back to `BotVisual` in the same box if the file is missing — no layout shift).
+
+Store/auth primitives live in `src/components/store/ui.tsx`: `PageShell` (full-bleed Frame + Beams),
+`Eyebrow`, `PageTitle`, `Card` (glow card; `plain` = hairline), `Button` (pill `<button>` with `loading`),
+`Field` / `PasswordField` / `PhoneField` (`.pg-label` + `.pg-field`), `Alert`, `StatusPill`, `FadeIn`
+(`.pg-rise`), `Row`. Selectable tiles (payment method, currency) use `.pg-option` + `is-on`.
 
 ## Motion
 
@@ -72,9 +79,8 @@ Other shared pieces: `Logo` (wordmark + arc mark), `LangToggle`, `SocialLinks`, 
 - Load: `.pg-rise` with `--d` delay (hero). Scroll: `Reveal`. Lists on sub-pages: `.pg-enter-stagger`
   on a parent staggers its children. Dialogs: `.pg-fade-in` (backdrop) + `.pg-pop-in` (panel).
 - `prefers-reduced-motion: reduce` disables all of it globally (index.css).
-- No GSAP, no three.js. `motion` (framer) is still used by phase-B pages (auth, checkout, store `ui.tsx`,
-  `StatusEmblem`); it is lazy-loaded with those routes and must not be imported by the home page,
-  header, footer or anything in `src/components/ui`.
+- No GSAP, no three.js, no `motion`/framer (removed in phase B). Multi-step forms use `.pg-step-in`
+  (slides in from the reading direction); payment status uses the CSS `StatusEmblem` (`.pg-emblem-*`).
 
 ## RTL
 
@@ -87,5 +93,6 @@ would flip). Directional icons get `rtl:-scale-x-100`.
 
 - Every route except `/` is lazy (`App.tsx`); the lead form (`GetStartedModal`) loads on first open and
   is prefetched when the browser is idle.
-- Visuals are CSS/SVG with fixed aspect ratios (no layout shift). No raster images on the home page.
-- Keep the home critical path free of `motion`; check `dist/index.html` has a single entry script.
+- Visuals are CSS/SVG with fixed aspect ratios (no layout shift). The only raster images are the bot
+  product shots (`BotImage`, lazy, 800w/1600w webp).
+- Keep the home critical path lean; check `dist/index.html` has a single entry script.

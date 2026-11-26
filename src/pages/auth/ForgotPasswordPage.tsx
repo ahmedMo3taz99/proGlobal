@@ -94,12 +94,12 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthFrame stepKey={step} success={success} title={titles[step][0]}
-      sub={<>{titles[step][1]}{step === 'code' && <> <span dir="ltr" className="text-[#F5F3FA] font-semibold whitespace-nowrap">{e164}</span></>}</>}
-      footer={<Link to="/login" className="text-[#A57CFB] hover:text-[#F5F3FA] font-semibold transition-colors">{t('auth.back_to_login')}</Link>}>
+      sub={<>{titles[step][1]}{step === 'code' && <> <span dir="ltr" className="text-ink font-medium whitespace-nowrap">{e164}</span></>}</>}
+      footer={<Link to="/login" className="text-lavender hover:text-ink font-medium transition-colors">{t('auth.back_to_login')}</Link>}>
       {/* Three-segment progress */}
       <div className="grid grid-cols-3 gap-1.5 mb-7" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={stepIndex + 1} aria-label={t('auth.steps')}>
         {[0, 1, 2].map(i => (
-          <span key={i} className={`h-1 rounded-full transition-colors duration-500 ${i <= stepIndex ? 'bg-gradient-to-r from-[#7D24F1] to-[#A57CFB]' : 'bg-[#26232E]'}`} />
+          <span key={i} className={`h-1 rounded-full transition-colors duration-500 ${i <= stepIndex ? 'bg-gradient-to-r from-primary to-lavender rtl:bg-gradient-to-l' : 'bg-white/10'}`} />
         ))}
       </div>
 
@@ -108,7 +108,7 @@ export default function ForgotPasswordPage() {
           <PhoneField label={t('auth.phone')} country={country} onCountry={setCountry} value={phone}
             onChange={v => { setPhone(v); setFieldError(''); }} error={fieldError || undefined} required disabled={busy} />
           <AuthError message={error} />
-          <Button type="submit" loading={busy} className="pg-pill w-full !rounded-2xl !py-4 !text-white text-[15px]">{t('auth.send_code')}</Button>
+          <Button type="submit" loading={busy} variant="light" size="lg" className="w-full">{t('auth.send_code')}</Button>
         </form>
       )}
       {step === 'code' && (
@@ -117,11 +117,11 @@ export default function ForgotPasswordPage() {
             onComplete={verify} error={fieldError || undefined} disabled={busy} />
           {debugOtp && <Alert tone="info">{t('auth.debug_otp')} <b dir="ltr" className="font-mono">{debugOtp}</b></Alert>}
           <AuthError message={error} />
-          <Button type="submit" loading={busy} disabled={!CODE_RE.test(code)} className="pg-pill w-full !rounded-2xl !py-4 !text-white text-[15px]">{t('auth.verify')}</Button>
-          <div className="flex items-center justify-between font-body text-xs">
-            <button type="button" onClick={() => { setStep('phone'); setError(''); }} className="text-[#F5F3FA]/50 hover:text-[#F5F3FA] transition-colors cursor-pointer">{t('auth.change_number')}</button>
+          <Button type="submit" loading={busy} disabled={!CODE_RE.test(code)} variant="light" size="lg" className="w-full">{t('auth.verify')}</Button>
+          <div className="flex items-center justify-between text-xs">
+            <button type="button" onClick={() => { setStep('phone'); setError(''); }} className="text-muted hover:text-ink transition-colors cursor-pointer">{t('auth.change_number')}</button>
             <button type="button" onClick={() => sendCode()} disabled={cooldown > 0 || busy}
-              className="tabular-nums text-[#A57CFB] hover:text-[#F5F3FA] disabled:text-[#F5F3FA]/35 disabled:cursor-not-allowed transition-colors cursor-pointer">
+              className="tabular-nums text-lavender hover:text-ink disabled:text-muted/60 disabled:cursor-not-allowed transition-colors cursor-pointer">
               {cooldown > 0 ? t('auth.resend_in', { s: cooldown }) : t('auth.resend')}
             </button>
           </div>
@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
             <PasswordStrength password={password} />
           </div>
           <AuthError message={error} />
-          <Button type="submit" loading={busy} className="pg-pill w-full !rounded-2xl !py-4 !text-white text-[15px]">{t('auth.save_password')}</Button>
+          <Button type="submit" loading={busy} variant="light" size="lg" className="w-full">{t('auth.save_password')}</Button>
         </form>
       )}
     </AuthFrame>

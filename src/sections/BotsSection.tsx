@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import BotVisual from '../components/BotVisual';
+import BotImage from '../components/BotImage';
 import { Arrow, Chip, Container, GlowCard, PillButton, Reveal, SectionHeading } from '../components/ui';
 import { PRODUCTS } from '../data/products';
 
@@ -41,9 +41,8 @@ export default function BotsSection({ onOpenModal }: Props) {
                     </p>
                   </div>
 
-                  <div className={`relative mt-5 h-32 rounded-2xl overflow-hidden ${solid ? 'bg-black/25' : 'bg-bg/70 border border-line'}`} dir="ltr">
-                    <BotVisual product={product} height={128} />
-                  </div>
+                  <BotImage product={product} sizes="(min-width: 768px) 33vw, 92vw"
+                    className={`mt-5 rounded-2xl ring-1 ${solid ? 'ring-white/25' : 'ring-white/10'}`} />
 
                   <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
                     <Chip active={!solid} onSolid={solid}>{isAr ? product.strategyAr : product.strategyEn}</Chip>
