@@ -33,7 +33,7 @@
     "robot_h2": "Built-in risk management",
     "robot_h3": "Works on MT4 & MT5",
     "robot_h4": "3 bots for gold & forex",
-    "panel_title": "Live Trades",
+    "panel_title": "Illustrative trades",
     "panel_uptime": "Uptime",
     "panel_bots": "Bots",
     "panel_platforms": "Platforms"
@@ -83,7 +83,10 @@
     "err_name": "Full name required (min 2 characters)",
     "err_email": "Enter a valid email address",
     "err_phone": "Invalid phone number",
-    "err_country": "Country is required"
+    "err_country": "Country is required",
+    "submitting": "Sending request…",
+    "err_submit": "Your request could not be saved. Please try again.",
+    "err_rate": "Too many requests. Please try again later."
   },
   "footer": {
     "tagline": "AI-powered trading tools and education for the modern trader.",

@@ -1,0 +1,18 @@
+# Apache SPA routing for Pro Global Solutions.
+Options -Indexes
+<IfModule mod_negotiation.c>
+    Options -MultiViews
+</IfModule>
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve existing files and directories directly.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Let React Router handle application routes, including page refreshes.
+    RewriteRule ^ index.html [L]
+</IfModule>

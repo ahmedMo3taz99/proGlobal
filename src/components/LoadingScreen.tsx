@@ -6,7 +6,7 @@ interface Props { onComplete: () => void; }
 type Phase = 'loading' | 'splitting' | 'done';
 
 const LINES = [
-  { text: '> Initializing Pro Traders Global...', ok: false },
+  { text: '> Initializing Pro Global Solutions...', ok: false },
   { text: '> Connecting to market feeds...',      ok: false },
   { text: '> Loading AI engine...',               ok: true },
   { text: '> Verifying license...',               ok: true },
@@ -106,7 +106,7 @@ export default function LoadingScreen({ onComplete }: Props) {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3 }}
           >
-            Pro<span style={{ color: '#9333EA' }}>Traders</span>
+            Pro <span style={{ color: '#9333EA' }}>Global</span> Solutions
           </motion.div>
 
           {/* Fixed height for all five lines so the logo doesn't shift while typing */}

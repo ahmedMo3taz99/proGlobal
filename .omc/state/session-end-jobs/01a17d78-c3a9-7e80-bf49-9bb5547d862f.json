@@ -1,0 +1,345 @@
+{
+  "version": 1,
+  "jobId": "32437081-20d0-4933-810c-8d5e5d2b2f3f",
+  "sessionId": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+  "scopeKey": "cdff286d7a7c2c55eeeb36cd4e8f7ddcd8aca8eeeb60829e1c743ba454240af3",
+  "revision": 65,
+  "createdAt": "2026-10-27T13:07:45.503Z",
+  "updatedAt": "2026-10-27T13:08:18.470Z",
+  "producerGraceExpiresAt": "2026-10-27T13:08:15.505Z",
+  "bestEffortDeadlineAt": "2026-10-27T13:09:08.505Z",
+  "producers": {
+    "core": {
+      "state": "sealed",
+      "intentKey": "86bff8542a03baf1493f5523cb7b625de081cebd533a983b348b09d18c4242dd",
+      "payloadDigest": "86bff8542a03baf1493f5523cb7b625de081cebd533a983b348b09d18c4242dd",
+      "sealedAt": "2026-10-27T13:08:16.166Z",
+      "sealedBy": "recovery"
+    },
+    "wiki": {
+      "state": "no-op",
+      "sealedAt": "2026-10-27T13:07:45.503Z",
+      "sealedBy": "wiki-producer"
+    }
+  },
+  "actions": {
+    "foreground-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "febf6dba2f2536433960a07f7cedce72e946b43ced0896570df80f017b8914d2",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "ended_at": "2026-10-27T13:08:15.840Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-27T13:08:15.612Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "b7b28ba1-1764-42e2-87c5-a17309830fd6",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:16.148Z"
+    },
+    "wiki-capture": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 0,
+      "idempotencyKey": "1719cd1ef5b51e0269b78c4cb8c9308c9c1f7b82fd1c067fc034c060f23863f5",
+      "payload": {},
+      "budgetMs": 9000,
+      "completedAt": "2026-10-27T13:07:45.503Z"
+    },
+    "team-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "cee6ac31df545408e1e822247ac249b3f8182a98a5fe8e448ae3b251e55bdee1",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "ended_at": "2026-10-27T13:08:15.840Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-27T13:08:16.208Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "0fc9d0d8-8043-479d-84bc-09a5ef51a698",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:16.471Z"
+    },
+    "python-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "1f1370c4ac056606059d517e2f106b602d8cbcb04587b3fcc5f3b9f89e649cd0",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "ended_at": "2026-10-27T13:08:15.840Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-27T13:08:16.512Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "027e2d26-d367-4953-8ca4-43ba9e4242b4",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:16.782Z"
+    },
+    "reply-cleanup": {
+      "class": "required",
+      "phase": "deferred-required",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "0b3a8b47c28b26d56aca004d4f572b96c118f16819c0d35162418816f9a5420a",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 9000,
+      "claimedAt": "2026-10-27T13:08:16.835Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "08961284-a8ff-4ee8-b7ff-d267b70313ad",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:17.226Z"
+    },
+    "callback": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "d068ede2655bf89e0c0950e087d0603d7dcf45538e94f20a654d08c6f4841895",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "ended_at": "2026-10-27T13:08:15.840Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-27T13:08:17.265Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "c0fc0953-e148-4cea-94f6-a9e00a666710",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:17.524Z"
+    },
+    "notification": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "89c0438ff63097ce04beb60efb87292ff68a7af350a0ee331f3de9dbf42d62fc",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "ended_at": "2026-10-27T13:08:15.840Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-27T13:08:17.565Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "d2098c49-ad3d-49c1-98e4-2c70377a0eee",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:17.832Z"
+    },
+    "openclaw": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "31fe8f6e1cf204e27006de511df257326fdd98655122ca437013e8779ffc735b",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {},
+        "metrics": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "ended_at": "2026-10-27T13:08:15.840Z",
+          "reason": "other",
+          "agents_spawned": 0,
+          "agents_completed": 0,
+          "modes_used": []
+        }
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-27T13:08:17.870Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "be610342-07c3-47f9-904b-7a5f109c416e",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:18.116Z"
+    },
+    "spawn-next": {
+      "class": "best-effort",
+      "phase": "deferred-best-effort",
+      "status": "completed",
+      "attempts": 1,
+      "idempotencyKey": "408951e1348d4a381fd7b22db242636c91151ee01597146cf28243ae3875d0be",
+      "payload": {
+        "transcriptPath": null,
+        "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+        "reason": "other",
+        "input": {
+          "session_id": "01a17d78-c3a9-7e80-bf49-9bb5547d862f",
+          "transcript_path": null,
+          "cwd": "/Volumes/External Data/Tarawud Company/01 Web Projects/01  Work Projects/proGlobal",
+          "hook_event_name": "SessionEnd",
+          "reason": "other"
+        },
+        "initialTeamNames": [],
+        "openClawRouting": {}
+      },
+      "budgetMs": 2000,
+      "claimedAt": "2026-10-27T13:08:18.156Z",
+      "runner": {
+        "attempt": 1,
+        "runnerNonce": "7380fcd4-1444-44fc-bfbb-b6166d6c658f",
+        "phase": "terminal",
+        "deadlineAt": "2026-10-27T13:08:25.505Z"
+      },
+      "lastOutcomeCode": "completed",
+      "completedAt": "2026-10-27T13:08:18.393Z"
+    }
+  },
+  "owner": null,
+  "phase": "complete",
+  "recoverableFailure": {
+    "reason": "actions-settled",
+    "releasedAt": "2026-10-27T13:08:18.433Z",
+    "ownerNonce": "2005edf1-1849-4f44-8881-806df5a9e0f8"
+  },
+  "completion": {
+    "completedAt": "2026-10-27T13:08:18.433Z",
+    "terminalDigest": "5b6bf016f9af26a3815be6181719ada306219304de09658542fe94ba1a240b3f",
+    "terminalRevision": 64
+  }
+}

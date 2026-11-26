@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../config/contact';
 import { Fragment, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
@@ -8,7 +9,7 @@ interface Props { onOpenModal: () => void; }
 
 export default function JoinSection({ onOpenModal }: Props) {
   const { t } = useTranslation();
-  const email = import.meta.env.VITE_EMAIL as string;
+  const email = CONTACT_EMAIL;
   const reg = import.meta.env.VITE_COMPANY_REG as string;
   const trustItems = ['UK Registered', reg, email];
   const joinRef = useRef<HTMLElement>(null);
@@ -55,8 +56,7 @@ export default function JoinSection({ onOpenModal }: Props) {
           </a>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 mt-10">
-          <span className="font-body text-[10px] text-[#F0F0FF]/30 uppercase tracking-wider me-1">{t('join.follow')}</span>
+        <div className="flex items-center justify-center mt-10">
           <SocialLinks />
         </div>
 

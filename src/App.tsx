@@ -4,7 +4,6 @@ import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import LoadingScreen from './components/LoadingScreen';
 import GetStartedModal from './components/GetStartedModal';
 import LangToggle from './components/LangToggle';
 import Logo from './components/Logo';
@@ -53,7 +52,6 @@ function Shell() {
   const { i18n } = useTranslation();
   const { pathname } = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
-  const [loaded, setLoaded] = useState(() => !!sessionStorage.getItem('ptg-loaded'));
   const openModal = () => setModalOpen(true);
 
   useEffect(() => {
@@ -76,12 +74,6 @@ function Shell() {
 
   return (
     <div className="bg-[#030303] relative">
-      {!loaded && (
-        <LoadingScreen onComplete={() => {
-          sessionStorage.setItem('ptg-loaded', '1');
-          setLoaded(true);
-        }} />
-      )}
       <GetStartedModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
       {pathname !== '/' && <SubpageHeader />}
       <main>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,8 +15,13 @@ function sanitize(s: string) { return s.replace(/[<>"'`]/g, '').slice(0, 300); }
 const emptyForm = { name: '', email: '', phone: '', country: '', experience: '', interests: [] as string[] };
 
 export default function GetStartedModal({ isOpen, onClose }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const submittingRef = useRef(false);
+  const attemptRef = useRef<{ payload: string; id: string } | null>(null);
+  const companyRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -26,10 +31,12 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
   useEffect(() => {
     if (!isOpen) return;
     setSubmitted(false);
+    setSubmitError('');
+    attemptRef.current = null;
     setForm(emptyForm);
     setErrors({});
     setTouched({});
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !submittingRef.current) onClose(); };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
@@ -55,13 +62,52 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
     setErrors(validate(form));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     setTouched({ name: true, email: true, phone: true, country: true });
     const errs = validate(form);
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
-    setSubmitted(true);
+    const data = {
+      ...form,
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      country: form.country.trim(),
+      language: i18n.language === 'ar' ? 'ar' : 'en',
+      source: window.location.pathname,
+      company: companyRef.current?.value || '',
+    };
+    const serialized = JSON.stringify(data);
+    if (attemptRef.current?.payload !== serialized) {
+      attemptRef.current = { payload: serialized, id: crypto.randomUUID() };
+    }
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError('');
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch('/api/register.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, requestId: attemptRef.current.id }),
+        signal: controller.signal,
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        setSubmitError(t(response.status === 429 ? 'modal.err_rate' : 'modal.err_submit'));
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setSubmitError(t('modal.err_submit'));
+    } finally {
+      window.clearTimeout(timeout);
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   };
 
   const toggleInterest = (key: string) => setForm(f => ({
@@ -79,14 +125,14 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
       {isOpen && (
         <motion.div className="fixed inset-0 z-[100] flex items-center justify-center px-3 sm:px-4"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose}
+          <motion.div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => { if (!submittingRef.current) onClose(); }}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}/>
           <motion.div role="dialog" aria-modal="true"
             className="relative z-10 bg-[#0D0D0D] border border-[#1A1A2E] rounded-2xl p-6 sm:rounded-3xl sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto"
             initial={{ opacity: 0, y: 40, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
 
-            <button onClick={onClose} aria-label={t('modal.close')}
+            <button onClick={() => { if (!submittingRef.current) onClose(); }} aria-label={t('modal.close')}
               className="absolute top-5 end-5 w-8 h-8 rounded-full bg-[#1A1A2E] flex items-center justify-center hover:bg-[#9333EA]/20 transition-colors cursor-pointer">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F0F0FF" strokeWidth="2.5" strokeLinecap="round">
                 <path d="M18 6L6 18M6 6l12 12"/>
@@ -99,7 +145,11 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
                   <h2 className="font-display font-bold text-xl sm:text-2xl text-[#F0F0FF] mb-2">{t('modal.title')}</h2>
                   <p className="font-body text-[#F0F0FF]/50 text-sm">{t('modal.sub')}</p>
                 </div>
-                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                <form onSubmit={handleSubmit} noValidate aria-busy={submitting} className="flex flex-col gap-4">
+                  <div className="hidden" aria-hidden="true">
+                    <input ref={companyRef} name="company" tabIndex={-1} autoComplete="off" />
+                  </div>
+                  <fieldset disabled={submitting} className="contents">
 
                   <div>
                     <input required type="text" placeholder={t('modal.name')}
@@ -155,10 +205,12 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
                     </div>
                   </div>
 
-                  <button type="submit"
+                  {submitError && <p role="alert" className="font-body text-sm text-[#FF4D6D]">{submitError}</p>}
+                  <button type="submit" disabled={submitting}
                     className="bg-[#9333EA] text-[#030303] font-body font-bold text-sm py-3.5 sm:py-4 rounded-xl hover:bg-[#F0F0FF] transition-all duration-300 tracking-wide mt-2 cursor-pointer">
-                    {t('modal.submit')}
+                    {t(submitting ? 'modal.submitting' : 'modal.submit')}
                   </button>
+                  </fieldset>
                 </form>
               </>
             ) : (
@@ -170,7 +222,7 @@ export default function GetStartedModal({ isOpen, onClose }: Props) {
                 </div>
                 <h3 className="font-display font-bold text-2xl text-[#F0F0FF] mb-3">{t('modal.success_title')}</h3>
                 <p className="font-body text-[#F0F0FF]/50 text-sm leading-relaxed max-w-xs">{t('modal.success_sub')}</p>
-                <button onClick={onClose}
+                <button onClick={() => { if (!submittingRef.current) onClose(); }}
                   className="mt-8 border border-[#1A1A2E] text-[#F0F0FF]/50 font-body text-sm px-6 py-2.5 rounded-full hover:border-[#9333EA]/40 transition-colors cursor-pointer">
                   {t('modal.close')}
                 </button>

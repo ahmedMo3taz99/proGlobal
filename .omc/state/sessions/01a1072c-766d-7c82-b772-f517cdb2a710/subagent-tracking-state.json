@@ -1,0 +1,30 @@
+{
+  "agents": [
+    {
+      "agent_id": "01a17d21-acc8-7093-9527-3c5e655040e4",
+      "agent_type": "default",
+      "started_at": "2026-10-27T11:32:09.017Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "model": "gpt-6.1-sol",
+      "completed_at": "2026-10-27T13:02:57.243Z",
+      "duration_ms": 5448226
+    },
+    {
+      "agent_id": "01a17d22-8e37-79a2-8139-0999d6a758ec",
+      "agent_type": "default",
+      "started_at": "2026-10-27T11:33:31.551Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-10-27T13:06:45.919Z",
+      "synthetic": true,
+      "telemetry_status": "unmatched_stop",
+      "telemetry_note": "SubagentStop arrived without a matching SubagentStart; native Agent/Task start telemetry was not observed.",
+      "duration_ms": 5594368
+    }
+  ],
+  "total_spawned": 1,
+  "total_completed": 15,
+  "total_failed": 0,
+  "last_updated": "2026-10-27T13:06:45.934Z"
+}

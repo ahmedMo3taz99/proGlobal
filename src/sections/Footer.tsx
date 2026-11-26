@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from '../config/contact';
 import { useTranslation } from 'react-i18next';
 import Logo from '../components/Logo';
 import SocialLinks from '../components/SocialLinks';
@@ -11,7 +12,7 @@ const itemClass = 'font-body text-xs sm:text-sm text-[#F0F0FF]/50';
 
 export default function Footer() {
   const { t } = useTranslation();
-  const email = import.meta.env.VITE_EMAIL as string;
+  const email = CONTACT_EMAIL;
   const phone = import.meta.env.VITE_WHATSAPP as string;
   const reg   = import.meta.env.VITE_COMPANY_REG as string;
 
@@ -22,7 +23,7 @@ export default function Footer() {
           <Logo />
           <p className="font-body text-[#F0F0FF]/40 text-sm leading-relaxed max-w-[200px] mt-5">{t('footer.tagline')}</p>
           <p className="font-body text-[9px] text-[#F0F0FF]/20 mt-4">Reg. No: {reg} (Companies House)</p>
-          <div className="flex items-center justify-center sm:justify-start gap-2 mt-5">
+          <div className="flex items-center justify-center sm:justify-start mt-5">
             <SocialLinks size="sm" />
           </div>
         </div>
