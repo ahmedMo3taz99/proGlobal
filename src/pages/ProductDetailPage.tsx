@@ -10,7 +10,7 @@ import { Spinner } from '../components/store/ui';
 
 interface Props { onOpenModal: () => void; }
 
-export default function ProductDetailPage(_props: Props) {
+export default function ProductDetailPage({ onOpenModal }: Props) {
   const { slug } = useParams<{ slug: string }>();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -111,10 +111,11 @@ export default function ProductDetailPage(_props: Props) {
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3">
-              <button onClick={() => document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              {/* Store live: jump to the plans. Store off / API unavailable: capture the lead instead. */}
+              <button onClick={() => (offline ? onOpenModal() : document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
                 className="font-body font-bold text-sm px-7 py-3.5 rounded-full w-full sm:w-auto text-center transition-all duration-300 cursor-pointer"
                 style={{background:product.accentColor, color:'#030303'}}>
-                {t('products.subscribe')}
+                {offline ? t('nav.cta') : t('products.subscribe')}
               </button>
               <a href={`https://wa.me/${whatsapp.replace(/[^0-9]/g,'')}`}
                 target="_blank" rel="noopener noreferrer"
@@ -188,13 +189,13 @@ export default function ProductDetailPage(_props: Props) {
                     ))}
                   </div>
 
-                  <button onClick={() => { if (canBuy) navigate(`/checkout/${plan.packageId}`); }}
-                    disabled={!canBuy}
-                    aria-label={`${t('products.subscribe')} — ${plan.label}`}
+                  <button onClick={() => { if (canBuy) navigate(`/checkout/${plan.packageId}`); else if (offline) onOpenModal(); }}
+                    disabled={loading}
+                    aria-label={`${offline ? t('nav.cta') : t('products.subscribe')} — ${plan.label}`}
                     className="w-full py-3 rounded-xl font-body font-bold text-sm tracking-wide transition-all duration-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 inline-flex items-center justify-center gap-2"
                     style={isHL ? {background:product.accentColor, color:'#030303'} : {border:`1px solid ${product.accentColor}40`, color:product.accentColor}}>
                     {loading && <Spinner size={14}/>}
-                    {offline ? t('store.unavailable') : t('products.subscribe')}
+                    {offline ? t('nav.cta') : t('products.subscribe')}
                   </button>
                 </motion.div>
               );

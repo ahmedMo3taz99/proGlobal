@@ -41,7 +41,7 @@ export function onTokenChange(l: Listener): () => void {
 
 // ---------------------------------------------------------------- errors
 
-export type ApiErrorKind = 'network' | 'validation' | 'unauthorized' | 'not_found' | 'rate_limited' | 'server' | 'other';
+export type ApiErrorKind = 'network' | 'validation' | 'unauthorized' | 'not_found' | 'not_open' | 'rate_limited' | 'server' | 'other';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -50,20 +50,20 @@ export class ApiError extends Error {
   readonly fieldErrors: Record<string, string>;
   readonly code?: string;
 
-  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}, code?: string) {
+  constructor(status: number, message: string, fieldErrors: Record<string, string> = {}, code?: string, kind?: ApiErrorKind) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.fieldErrors = fieldErrors;
     this.code = code;
-    this.kind =
-      status === 0 ? 'network'
+    this.kind = kind ??
+      (status === 0 ? 'network'
       : status === 422 ? 'validation'
       : status === 401 ? 'unauthorized'
       : status === 404 ? 'not_found'
       : status === 429 ? 'rate_limited'
       : status >= 500 ? 'server'
-      : 'other';
+      : 'other');
   }
 }
 
@@ -196,6 +196,10 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   const env = (res.json && typeof res.json === 'object' ? res.json : {}) as Envelope<T> & { error_code?: string };
   if (res.status >= 200 && res.status < 300 && env.success !== false) {
     return env.data as T;
+  }
+  // The ProGlobal workspace is not live yet: the API answers 404 "Unknown workspace.".
+  if (env.message === 'Unknown workspace.') {
+    throw new ApiError(res.status, i18n.t('common.err_not_open'), {}, undefined, 'not_open');
   }
   const fieldErrors = flattenErrors(env.errors);
   const firstField = Object.values(fieldErrors)[0];

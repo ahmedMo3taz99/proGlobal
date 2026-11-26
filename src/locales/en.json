@@ -137,7 +137,8 @@
     "err_rate": "Too many attempts. Please wait a minute and try again.",
     "err_session": "Your session has ended. Please sign in again.",
     "err_server": "Something went wrong on our side. Please try again shortly.",
-    "err_generic": "Something went wrong. Please try again."
+    "err_generic": "Something went wrong. Please try again.",
+    "err_not_open": "Accounts are opening soon. Please check back shortly."
   },
   "status": {
     "pending": "Pending",
@@ -217,7 +218,7 @@
   "store": {
     "offline_title": "The store is offline",
     "offline_body": "We can't load our plans right now. Please try again in a few minutes.",
-    "offline_plans": "Online checkout isn't available right now — prices shown are for reference.",
+    "offline_plans": "Online checkout opens soon. Tap “Get Started” and our team will contact you to subscribe.",
     "contact_whatsapp": "Message us on WhatsApp",
     "unavailable": "Unavailable"
   },
@@ -274,7 +275,9 @@
     "warn_amount": "Send the full amount in one transfer. Exchange withdrawal fees must be covered on your side.",
     "watching": "Watching for your transaction…",
     "open_wallet": "Open in wallet app",
-    "i_paid": "I've sent the payment"
+    "i_paid": "I've sent the payment",
+    "qr_label": "QR code to pay in {{currency}}",
+    "scan": "Scan with your wallet app"
   },
   "payment": {
     "pending_title": "Confirming your payment",
@@ -302,7 +305,11 @@
     "password_saved": "Password saved — you're signed in.",
     "guest_title": "Secure your account",
     "guest_body": "We created an account for you. Set a password to sign in and manage your subscription.",
-    "password_saved_login": "Password saved. You can now"
+    "password_saved_login": "Password saved. You can now",
+    "checking_title": "Checking your payment…",
+    "checking_body": "We're confirming the order with our payment system. This only takes a moment.",
+    "unconfirmed_title": "We couldn't confirm your payment yet",
+    "unconfirmed_body": "Please check your account in a few minutes, or contact us with your payment receipt."
   },
   "account": {
     "eyebrow": "My account",
@@ -329,6 +336,7 @@
     "print": "Print / Save PDF",
     "billed_to": "Billed to",
     "item": "Item",
-    "method": "Paid by"
+    "method": "Paid by",
+    "invoice_after_payment": "The invoice will be available once the payment is completed."
   }
 }

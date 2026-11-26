@@ -1,10 +1,10 @@
 import { motion } from 'motion/react';
 
-export type EmblemState = 'pending' | 'success' | 'failure';
+export type EmblemState = 'pending' | 'success' | 'failure' | 'unknown';
 
 /** Large animated status mark used on the payment screens. */
 export default function StatusEmblem({ state }: { state: EmblemState }) {
-  const c = state === 'success' ? '#22C55E' : state === 'failure' ? '#FF4D6D' : '#00E5FF';
+  const c = state === 'success' ? '#22C55E' : state === 'failure' ? '#FF4D6D' : state === 'unknown' ? '#F5C542' : '#00E5FF';
   return (
     <div className="relative w-28 h-28 mx-auto" aria-hidden="true">
       {state === 'pending' && [0, 1].map(i => (
@@ -31,6 +31,12 @@ export default function StatusEmblem({ state }: { state: EmblemState }) {
         {state === 'failure' && (
           <motion.path d="M42 42l28 28M70 42L42 70" fill="none" stroke={c} strokeWidth="5" strokeLinecap="round"
             initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.45 }} />
+        )}
+        {state === 'unknown' && (
+          <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}>
+            <path d="M56 38v22" stroke={c} strokeWidth="5" strokeLinecap="round" />
+            <circle cx="56" cy="72" r="3.5" fill={c} />
+          </motion.g>
         )}
         {state === 'pending' && (
           <g fill={c}>

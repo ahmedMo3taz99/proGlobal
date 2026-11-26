@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { date, money } from '../../lib/format';
+import { isPaid } from '../../lib/store';
 import type { Lang, PackageOrder } from '../../lib/types';
 import { CONTACT_EMAIL } from '../../config/contact';
 import { Alert, Button, PageShell, Spinner, StatusPill } from '../../components/store/ui';
@@ -34,7 +35,7 @@ export default function InvoicePage() {
     ? `${hit.bot.product.nameEn} — ${hit.plan.key ? t(`pricing.${hit.plan.key}`) : ''}`
     : order?.package?.name || order?.package?.description || '';
   const reg = import.meta.env.VITE_COMPANY_REG;
-  const address = import.meta.env.VITE_COMPANY_ADDRESS || 'London, United Kingdom';
+  const address = import.meta.env.VITE_COMPANY_ADDRESS?.trim() ?? '';
 
   return (
     <PageShell width="max-w-3xl">
@@ -42,7 +43,7 @@ export default function InvoicePage() {
         <Link to="/account" className="font-body text-xs text-[#F0F0FF]/45 hover:text-[#9333EA] transition-colors">
           <span className="rtl:-scale-x-100 inline-block">←</span> {t('account.back')}
         </Link>
-        {order && <Button variant="ghost" onClick={() => window.print()} className="!py-2.5">{t('account.print')}</Button>}
+        {order && isPaid(order.payment_status) && <Button variant="ghost" onClick={() => window.print()} className="!py-2.5">{t('account.print')}</Button>}
       </div>
 
       {error && <Alert>{error}</Alert>}
@@ -50,13 +51,17 @@ export default function InvoicePage() {
         <div className="flex justify-center py-24 text-[#9333EA]" role="status" aria-label={t('account.loading')}><Spinner size={22} /></div>
       )}
 
-      {order && (
+      {order && !isPaid(order.payment_status) && (
+        <Alert tone="info">{t('account.invoice_after_payment')}</Alert>
+      )}
+
+      {order && isPaid(order.payment_status) && (
         <article className="invoice-sheet bg-[#0D0D0D] border border-[#1A1A2E] rounded-3xl p-7 sm:p-12 print:bg-white print:text-black print:border-0 print:rounded-none print:p-0">
           <header className="flex flex-col sm:flex-row justify-between gap-6 pb-8 border-b border-[#1A1A2E] print:border-black/15">
             <div dir="ltr" className="text-start">
               <p className="font-display font-bold text-2xl text-[#F0F0FF] print:text-black">Pro <span className="text-[#9333EA]">Global</span> Solutions</p>
               <p className="font-body text-xs text-[#F0F0FF]/45 print:text-black/60 mt-2 leading-relaxed">
-                Pro Global Solutions LTD<br />{address}<br />{CONTACT_EMAIL}{reg ? <><br />Reg. No: {reg}</> : null}
+                Pro Global Solutions LTD{address ? <><br />{address}</> : null}<br />{CONTACT_EMAIL}{reg ? <><br />Reg. No: {reg}</> : null}
               </p>
             </div>
             <div className="sm:text-end">

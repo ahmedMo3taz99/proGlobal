@@ -52,13 +52,16 @@ export const COUNTRIES: Country[] = [
   { iso: 'US', dial: '1', en: 'United States', ar: 'الولايات المتحدة', flag: '🇺🇸' },
 ];
 
+// Browser regions we trust as the default; everyone else starts on the UAE.
+const REGION_DEFAULTS = new Set(['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'EG', 'JO', 'GB', 'US']);
+
 export function defaultCountry(): Country {
+  const uae = COUNTRIES.find(c => c.iso === 'AE') as Country;
   try {
     const region = navigator.language.split('-')[1]?.toUpperCase();
-    const hit = region && COUNTRIES.find(c => c.iso === region);
-    if (hit) return hit;
+    if (region && REGION_DEFAULTS.has(region)) return COUNTRIES.find(c => c.iso === region) ?? uae;
   } catch { /* ignore */ }
-  return COUNTRIES[0];
+  return uae;
 }
 
 /** Digits of a local number without trunk zeros: "050 123 4567" → "501234567". */

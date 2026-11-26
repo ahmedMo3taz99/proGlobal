@@ -18,6 +18,7 @@ import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import { AuthProvider } from './lib/auth';
 import AccountButton, { RequireAuth } from './components/store/AccountButton';
+import { STORE_ENABLED } from './lib/store';
 
 // Store pages load on demand so the marketing pages stay as light as before.
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'));
@@ -64,6 +65,11 @@ function SubpageHeader() {
   );
 }
 
+/** Store routes exist only in builds with VITE_STORE_ENABLED=1; otherwise they lead to /bots. */
+function store(element: JSX.Element): JSX.Element {
+  return STORE_ENABLED ? element : <Navigate to="/bots" replace />;
+}
+
 function LegacyBotRedirect() {
   const { slug } = useParams<{ slug: string }>();
   return <Navigate to={`/bots/${slug ?? ''}`} replace />;
@@ -106,14 +112,14 @@ function Shell() {
           {/* Old URLs keep working. */}
           <Route path="/products" element={<Navigate to="/bots" replace />} />
           <Route path="/products/:slug" element={<LegacyBotRedirect />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/checkout/:packageId" element={<CheckoutPage />} />
-          <Route path="/payment/crypto" element={<CryptoPaymentPage />} />
-          <Route path="/payment/callback" element={<PaymentCallbackPage />} />
-          <Route path="/account" element={<RequireAuth><AccountPage /></RequireAuth>} />
-          <Route path="/account/orders/:id/invoice" element={<RequireAuth><InvoicePage /></RequireAuth>} />
+          <Route path="/login" element={store(<LoginPage />)} />
+          <Route path="/register" element={store(<RegisterPage />)} />
+          <Route path="/forgot-password" element={store(<ForgotPasswordPage />)} />
+          <Route path="/checkout/:packageId" element={store(<CheckoutPage />)} />
+          <Route path="/payment/crypto" element={store(<CryptoPaymentPage />)} />
+          <Route path="/payment/callback" element={store(<PaymentCallbackPage />)} />
+          <Route path="/account" element={store(<RequireAuth><AccountPage /></RequireAuth>)} />
+          <Route path="/account/orders/:id/invoice" element={store(<RequireAuth><InvoicePage /></RequireAuth>)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>

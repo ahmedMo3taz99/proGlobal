@@ -2,12 +2,14 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { useAuth } from '../../lib/auth';
+import { STORE_ENABLED } from '../../lib/store';
 
 /** Header control: "Sign in" when signed out, "My account" when signed in. */
 export default function AccountButton({ onNavigate, large = false }: { onNavigate?: () => void; large?: boolean }) {
   const { t } = useTranslation();
   const { isSignedIn, user } = useAuth();
   const initial = (user?.name?.trim()?.[0] ?? '').toUpperCase();
+  if (!STORE_ENABLED) return null;
 
   if (large) {
     return (
@@ -44,8 +46,16 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Only same-site paths are honoured as a post-login destination. */
+/** Only same-origin relative paths are honoured as a post-login destination. */
 export function safeNext(raw: string | null, fallback = '/account'): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
-  return raw;
+  // Backslashes ("/\\evil.com") and control characters can be read as another host.
+  if (raw.includes('\\') || /[\u0000-\u001F\u007F]/.test(raw)) return fallback;
+  try {
+    const url = new URL(raw, window.location.origin);
+    if (url.origin !== window.location.origin) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
 }

@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog, type Catalog } from '../../lib/catalog';
 import { date, localized, money } from '../../lib/format';
+import { isPaid } from '../../lib/store';
 import type { Lang, PackageOrder, SubscriptionsResponse } from '../../lib/types';
 import { Alert, Button, Card, Eyebrow, FadeIn, PageShell, Spinner, StatusPill } from '../../components/store/ui';
 
@@ -145,7 +146,7 @@ export default function AccountPage() {
                 <ul className="divide-y divide-[#1A1A2E]">
                   {orders.map(o => {
                     const d = describe(bots, o.package?.id, t, lang);
-                    const paid = ['completed', 'success'].includes(String(o.payment_status).toLowerCase());
+                    const paid = isPaid(o.payment_status);
                     return (
                       <li key={o.id} className="grid grid-cols-[1fr_auto] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-2 px-5 py-4">
                         <div className="min-w-0">

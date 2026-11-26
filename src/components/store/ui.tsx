@@ -5,6 +5,7 @@ import { forwardRef, useId, useState, type ButtonHTMLAttributes, type InputHTMLA
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { COUNTRIES, type Country } from '../../data/countries';
+import { isFailed, isPaid } from '../../lib/store';
 
 export function PageShell({ children, width = 'max-w-6xl' }: { children: ReactNode; width?: string }) {
   // overflow-clip, not hidden: a hidden box can still be scrolled sideways by focus() in RTL.
@@ -207,8 +208,8 @@ export function OtpField({ value, onChange, label, error, disabled }: { value: s
 export function StatusPill({ status }: { status: string }) {
   const { t } = useTranslation();
   const s = status.toLowerCase();
-  const done = s === 'completed' || s === 'success' || s === 'active';
-  const bad = s === 'failed' || s === 'cancelled' || s === 'canceled' || s === 'error' || s === 'expired' || s === 'insufficient_amount';
+  const done = isPaid(s) || s === 'active';
+  const bad = isFailed(s);
   const c = done ? '#22C55E' : bad ? '#FF4D6D' : '#F5C542';
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-body text-[10px] font-semibold uppercase tracking-wider rtl:tracking-normal whitespace-nowrap"

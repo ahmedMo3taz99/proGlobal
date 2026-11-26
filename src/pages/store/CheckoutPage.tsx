@@ -5,7 +5,7 @@ import { motion } from 'motion/react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
-import { CRYPTO_CURRENCIES, nextStepFor, rememberOrder } from '../../lib/checkout';
+import { CRYPTO_CURRENCIES, nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
 import { ltr, money } from '../../lib/format';
 import type { CouponCheck, PaymentMethodCode } from '../../lib/types';
 import { defaultCountry, localDigits } from '../../data/countries';
@@ -141,9 +141,13 @@ export default function CheckoutPage() {
             }),
       });
       rememberOrder(order.order_id);
-      const step = nextStepFor(order, total, method === 'arrows' ? currency : '');
+      const step = nextStepFor(order, method === 'arrows' ? currency : '');
       if (step.kind === 'activated') navigate(`/payment/callback?status=success&order_id=${step.orderId}`);
-      else if (step.kind === 'crypto') navigate(`/payment/crypto?${step.params.toString()}`);
+      else if (step.kind === 'crypto') {
+        // Payment details travel in router state + sessionStorage, never in the URL.
+        storeCryptoPayment(step.payment);
+        navigate(`/payment/crypto?order_id=${step.payment.orderId}`, { state: { crypto: step.payment } });
+      }
       else if (step.kind === 'redirect') { window.location.assign(step.url); return; }
       else setFormError(t('checkout.err_no_url'));
       setPaying(false);

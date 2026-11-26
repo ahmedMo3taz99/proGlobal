@@ -6,6 +6,7 @@ import { PRODUCTS, type Product } from '../data/products';
 import { api } from './api';
 import { monthsOf, planKeyOf } from './format';
 import type { ApiPackage } from './types';
+import { STORE_ENABLED } from './store';
 
 export interface CatalogPlan {
   packageId: number;
@@ -64,6 +65,8 @@ async function fetchCatalog(): Promise<Catalog> {
 let cached: Promise<Catalog> | null = null;
 
 export function loadCatalog(): Promise<Catalog> {
+  // Store switched off at build time: behave exactly like an unreachable API.
+  if (!STORE_ENABLED) return Promise.reject(new Error('store disabled'));
   if (!cached) {
     cached = fetchCatalog().catch(err => { cached = null; throw err; });
   }
