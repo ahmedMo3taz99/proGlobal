@@ -149,21 +149,21 @@ export default function PaymentCallbackPage() {
           <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center mt-10">
             {view === 'success' && (
               isSignedIn
-                ? <Button variant="light" size="lg" onClick={() => navigate('/account')}>{t('payment.go_account')}</Button>
-                : !(isGuest && resetToken) && <Button variant="light" size="lg" onClick={() => navigate('/login?next=/account')}>{t('payment.sign_in_to_view')}</Button>
+                ? <Button variant="light" size="lg" onClick={() => navigate('/dashboard')}>{t('payment.go_account')}</Button>
+                : !(isGuest && resetToken) && <Button variant="light" size="lg" onClick={() => navigate('/login?next=/dashboard')}>{t('payment.sign_in_to_view')}</Button>
             )}
             {view === 'failure' && (
               <Button variant="light" size="lg" onClick={() => navigate(pkgId ? `/checkout/${pkgId}` : '/bots')}>{t('payment.try_again')}</Button>
             )}
             {(view === 'slow' || (view === 'unconfirmed' && orderId)) && <Button variant="light" size="lg" onClick={() => setRound(r => r + 1)}>{t('payment.check_again')}</Button>}
-            {view === 'unconfirmed' && isSignedIn && <Button variant="outline" size="lg" onClick={() => navigate('/account')}>{t('payment.go_account')}</Button>}
+            {view === 'unconfirmed' && isSignedIn && <Button variant="outline" size="lg" onClick={() => navigate('/dashboard')}>{t('payment.go_account')}</Button>}
             <Button variant="ghost" size="lg" onClick={() => navigate('/bots')}>{t('payment.back_to_bots')}</Button>
           </div>
         </Card>
       </FadeIn>
       {view !== 'success' && (
         <p className="text-xs text-muted text-center mt-6 leading-relaxed">
-          {t('payment.help')} <Link to="/account" className="text-lavender hover:text-ink underline-offset-4 hover:underline">{t('nav.account')}</Link>
+          {t('payment.help')} <Link to="/dashboard" className="text-lavender hover:text-ink underline-offset-4 hover:underline">{t('nav.account')}</Link>
         </p>
       )}
     </PageShell>
@@ -198,7 +198,7 @@ function GuestPassword({ token, onDone }: { token: string; onDone: (jwt: string)
     return (
       <div className="mt-8 text-start">
         <Alert tone="success">
-          {done === 'signed_in' ? t('payment.password_saved') : <>{t('payment.password_saved_login')} <Link to="/login?next=/account" className="text-lavender font-medium hover:text-ink">{t('auth.sign_in')}</Link></>}
+          {done === 'signed_in' ? t('payment.password_saved') : <>{t('payment.password_saved_login')} <Link to="/login?next=/dashboard" className="text-lavender font-medium hover:text-ink">{t('auth.sign_in')}</Link></>}
         </Alert>
       </div>
     );

@@ -25,7 +25,7 @@ function readUser(): ApiUser | null {
 
 function writeUser(u: ApiUser | null) {
   try {
-    if (u) localStorage.setItem(USER_KEY, JSON.stringify({ id: u.id, name: u.name, email: u.email, phone: u.phone }));
+    if (u) localStorage.setItem(USER_KEY, JSON.stringify({ id: u.id, name: u.name, email: u.email, phone: u.phone, avatar: u.avatar ?? null }));
     else localStorage.removeItem(USER_KEY);
   } catch { /* ignore */ }
 }

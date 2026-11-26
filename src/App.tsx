@@ -29,8 +29,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'))
 const CheckoutPage = lazy(() => import('./pages/store/CheckoutPage'));
 const CryptoPaymentPage = lazy(() => import('./pages/store/CryptoPaymentPage'));
 const PaymentCallbackPage = lazy(() => import('./pages/store/PaymentCallbackPage'));
-const AccountPage = lazy(() => import('./pages/store/AccountPage'));
-const InvoicePage = lazy(() => import('./pages/store/InvoicePage'));
+const DashboardApp = lazy(() => import('./pages/dashboard/DashboardApp'));
 
 function HomePage({ onOpenModal }: { onOpenModal: () => void }) {
   return (
@@ -55,6 +54,12 @@ function store(element: JSX.Element): JSX.Element {
 /** Register / forgot-password need the WhatsApp code sender (VITE_SIGNUP_ENABLED=1). */
 function signup(element: JSX.Element): JSX.Element {
   return SIGNUP_ENABLED ? store(element) : <Navigate to="/login" replace />;
+}
+
+/** Invoice links in older e-mails point at /account/orders/:id/invoice. */
+function LegacyInvoiceRedirect() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={`/dashboard/orders/${id ?? ''}/invoice`} replace />;
 }
 
 function LegacyBotRedirect() {
@@ -105,6 +110,8 @@ function ScrollToTop() {
 }
 
 const AUTH_PATHS = /^\/(login|register|forgot-password)\/?$/;
+// The customer dashboard is an app of its own (sidebar, top bar); /account* only redirects into it.
+const APP_PATHS = /^\/(dashboard|account)(\/|$)/;
 
 function Shell() {
   const { i18n } = useTranslation();
@@ -131,6 +138,20 @@ function Shell() {
     const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }), 120);
     return () => window.clearTimeout(t);
   }, [pathname, hash]);
+
+  // Dashboard: standalone app shell, no site header/footer/popup.
+  if (APP_PATHS.test(pathname)) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-bg" aria-busy="true" />}>
+        <Routes>
+          <Route path="/dashboard/*" element={store(<RequireAuth><DashboardApp /></RequireAuth>)} />
+          <Route path="/account" element={store(<Navigate to="/dashboard" replace />)} />
+          <Route path="/account/orders/:id/invoice" element={store(<LegacyInvoiceRedirect />)} />
+          <Route path="/account/*" element={store(<Navigate to="/dashboard" replace />)} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   // Auth pages are standalone: no header, footer, popup or ticker.
   if (AUTH_PATHS.test(pathname)) {
@@ -169,8 +190,6 @@ function Shell() {
           <Route path="/checkout/:packageId" element={store(<CheckoutPage />)} />
           <Route path="/payment/crypto" element={store(<CryptoPaymentPage />)} />
           <Route path="/payment/callback" element={store(<PaymentCallbackPage />)} />
-          <Route path="/account" element={store(<RequireAuth><AccountPage /></RequireAuth>)} />
-          <Route path="/account/orders/:id/invoice" element={store(<RequireAuth><InvoicePage /></RequireAuth>)} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>

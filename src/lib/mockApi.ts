@@ -13,7 +13,16 @@
 import type { RawResponse, Transport } from './api';
 import { API_BASE } from './api';
 
-interface MUser { id: number; name: string; email: string | null; phone: string; password: string }
+interface MUser {
+  id: number; name: string; email: string | null; phone: string; password: string;
+  username?: string | null; avatar?: string | null; created_at?: string;
+}
+interface MNotification {
+  id: string; user_id: number; title: { en: string; ar: string } | string; message: { en: string; ar: string } | string;
+  kind: 'info' | 'success' | 'warning' | 'error'; read_at: string | null; created_at: string;
+}
+/** package_subscriptions row (admin-granted); purchases write user_packages (MSub). */
+interface MModernSub { id: number; user_id: number; package_id: number; start_date: string; end_date: string; status: 'active' | 'expired' }
 interface MOrder {
   id: number; order_number: string; user_id: number; package_id: number; price: number; original_price: number;
   discount_amount: number; payment_method: 'ngenius' | 'arrows'; created: number; settle_after: number;
@@ -21,10 +30,13 @@ interface MOrder {
 }
 interface MSub { id: number; user_id: number; package_id: number; start_at: string; expire_at: string }
 interface DB {
+  v?: number;
   seq: number;
   users: MUser[];
   orders: MOrder[];
   subs: MSub[];
+  modern?: MModernSub[];
+  notifications?: MNotification[];
   tokens: Record<string, number>;
   pending: Record<string, { name: string; email: string | null; phone: string; password: string }>;
   resets: Record<string, number>;
@@ -32,6 +44,8 @@ interface DB {
 
 const OTP = '123456';
 const DB_KEY = 'pg_mock_db';
+/** Bump when the seed changes: older saved databases are replaced. */
+const DB_VERSION = 2;
 
 const PRODUCTS = [
   { id: 11, name: 'Aura Scalping', packages: [[101, '1month', 300], [102, '6month', 750], [103, '12month', 1200]] },
@@ -60,17 +74,61 @@ const pkg = (id: number) => allPackages().find(p => p.id === id);
 const toSql = (d: Date) => d.toISOString().slice(0, 19).replace('T', ' ');
 
 function seed(): DB {
-  const now = new Date();
-  const start = new Date(now.getTime() - 20 * 86_400_000);
-  const end = new Date(start.getTime() + 30 * 86_400_000);
+  const now = Date.now();
+  const DAY = 86_400_000;
+  const at = (daysAgo: number) => new Date(now - daysAgo * DAY);
+  const order = (id: number, pkgId: number, daysAgo: number, method: 'ngenius' | 'arrows', outcome: 'completed' | 'failed', discount = 0, pending = false): MOrder => {
+    const p = pkg(pkgId)!;
+    return {
+      id, order_number: `PKG-${Math.floor(at(daysAgo).getTime() / 1000)}-1-${4000 + id}`, user_id: 1, package_id: pkgId,
+      price: p.price - discount, original_price: p.price, discount_amount: discount, payment_method: method,
+      created: at(daysAgo).getTime(), settle_after: pending ? 365 * DAY : 0, outcome, activated: !pending,
+    };
+  };
   return {
+    v: DB_VERSION,
     seq: 1000,
-    users: [{ id: 1, name: 'Demo Trader', email: 'demo@proglobal.test', phone: '+966500000000', password: 'demo12345' }],
-    orders: [{
-      id: 900, order_number: 'PKG-1761000000-1-4821', user_id: 1, package_id: 201, price: 199, original_price: 199,
-      discount_amount: 0, payment_method: 'ngenius', created: start.getTime(), settle_after: 0, outcome: 'completed', activated: true,
+    users: [{
+      id: 1, name: 'Demo Trader', email: 'demo@proglobal.test', phone: '+966500000000', password: 'demo12345',
+      username: 'demo_trader', avatar: null, created_at: at(240).toISOString(),
     }],
-    subs: [{ id: 1, user_id: 1, package_id: 201, start_at: iso(start), expire_at: iso(end) }],
+    orders: [
+      // Currency Falcon 6 months, with the PG10 coupon — active, 152 days in.
+      order(901, 202, 28, 'ngenius', 'completed', 49.9),
+      // Aura Scalping monthly by crypto — active, ends in 9 days.
+      order(902, 101, 21, 'arrows', 'completed'),
+      // Royal Golden Hedge monthly — expired.
+      order(903, 301, 95, 'ngenius', 'completed'),
+      order(904, 303, 3, 'ngenius', 'failed'),
+      order(905, 103, 1, 'arrows', 'completed', 0, true),
+    ],
+    subs: [
+      { id: 1, user_id: 1, package_id: 202, start_at: iso(at(28)), expire_at: iso(new Date(at(28).getTime() + 180 * DAY)) },
+      { id: 2, user_id: 1, package_id: 101, start_at: iso(at(21)), expire_at: iso(new Date(at(21).getTime() + 30 * DAY)) },
+    ],
+    modern: [
+      { id: 31, user_id: 1, package_id: 301, start_date: iso(at(95)), end_date: iso(at(65)), status: 'expired' },
+    ],
+    notifications: [
+      { id: 'n-6', user_id: 1, kind: 'warning', read_at: null, created_at: iso(new Date(now - 2 * 3_600_000)),
+        title: { en: 'Aura Scalping renews soon', ar: 'اشتراك Aura Scalping يقترب من الانتهاء' },
+        message: { en: 'Your monthly plan ends in 9 days. Renew to keep the bot running without a gap.', ar: 'تنتهي باقتك الشهرية خلال 9 أيام. جدّد الآن ليستمر الروبوت في العمل دون انقطاع.' } },
+      { id: 'n-5', user_id: 1, kind: 'info', read_at: null, created_at: iso(at(1)),
+        title: { en: 'Crypto payment awaiting confirmation', ar: 'دفعة العملات الرقمية بانتظار التأكيد' },
+        message: { en: 'We are waiting for network confirmations on your Aura Scalping 12-month order.', ar: 'ننتظر تأكيدات الشبكة لطلب Aura Scalping لمدة 12 شهراً.' } },
+      { id: 'n-4', user_id: 1, kind: 'error', read_at: null, created_at: iso(at(3)),
+        title: { en: 'Payment failed', ar: 'فشلت عملية الدفع' },
+        message: { en: 'Your card payment for Royal Golden Hedge was declined. No amount was charged.', ar: 'تم رفض الدفع بالبطاقة لباقة Royal Golden Hedge، ولم يتم خصم أي مبلغ.' } },
+      { id: 'n-3', user_id: 1, kind: 'success', read_at: iso(at(20)), created_at: iso(at(21)),
+        title: { en: 'Aura Scalping is active', ar: 'تم تفعيل Aura Scalping' },
+        message: { en: 'Your subscription is live. Our team will contact you to connect the bot to your account.', ar: 'اشتراكك فعّال الآن، وسيتواصل معك فريقنا لربط الروبوت بحسابك.' } },
+      { id: 'n-2', user_id: 1, kind: 'success', read_at: iso(at(27)), created_at: iso(at(28)),
+        title: { en: 'Payment received', ar: 'تم استلام الدفعة' },
+        message: { en: 'Thank you! Your Currency Falcon 6-month plan is now active.', ar: 'شكراً لك! باقة Currency Falcon لمدة 6 أشهر أصبحت فعّالة.' } },
+      { id: 'n-1', user_id: 1, kind: 'info', read_at: iso(at(200)), created_at: iso(at(240)),
+        title: { en: 'Welcome to Pro Global Solutions', ar: 'مرحباً بك في Pro Global Solutions' },
+        message: { en: 'Your account is ready. Browse the bots to get started.', ar: 'حسابك جاهز. تصفّح الروبوتات للبدء.' } },
+    ],
     tokens: {}, pending: {}, resets: {},
   };
 }
@@ -78,7 +136,15 @@ function seed(): DB {
 function iso(d: Date) { return d.toISOString(); }
 
 function load(): DB {
-  try { const raw = localStorage.getItem(DB_KEY); if (raw) return JSON.parse(raw) as DB; } catch { /* reseed */ }
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) {
+      const db = JSON.parse(raw) as DB;
+      if (db.v === DB_VERSION) return db;
+      // Older seed: keep signed-in sessions, refresh the data.
+      const fresh = seed(); fresh.tokens = db.tokens ?? {}; save(fresh); return fresh;
+    }
+  } catch { /* reseed */ }
   const db = seed(); save(db); return db;
 }
 function save(db: DB) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch { /* ignore */ } }
@@ -87,7 +153,40 @@ const ok = (data: unknown, message?: string, status = 200): RawResponse => ({ st
 const fail = (status: number, message: string, errors?: Record<string, string[]>, extra?: Record<string, unknown>): RawResponse =>
   ({ status, json: { success: false, message, ...(errors ? { errors } : {}), ...extra } });
 
-const userOut = (u: MUser) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, avatar: null, type: 'user', role: 'user', created_at: '2026-01-01T00:00:00.000Z' });
+const userOut = (u: MUser) => ({
+  id: u.id, name: u.name, email: u.email, username: u.username ?? null, phone: u.phone, bio: null, avatar: u.avatar ?? null,
+  type: 'user', role: 'user', email_verified_at: null, created_at: u.created_at ?? '2026-01-01T00:00:00.000Z', updated_at: new Date().toISOString(),
+});
+
+function notificationOut(n: MNotification) {
+  return {
+    id: n.id, type: 'App\\Notifications\\GeneralNotification', title: n.title, message: n.message, image_url: null,
+    notification_type: n.kind, read: n.read_at !== null, read_at: n.read_at, created_at: n.created_at,
+  };
+}
+
+function modernOut(x: MModernSub) {
+  const p = pkg(x.package_id);
+  const end = new Date(x.end_date).getTime();
+  const future = end > Date.now();
+  return {
+    id: x.id, package: p ?? null, start_date: x.start_date, end_date: x.end_date, status: x.status,
+    is_active: x.status === 'active' && future, is_expired: x.status === 'expired' || !future,
+    days_remaining: future ? Math.floor((end - Date.now()) / 86_400_000) : 0,
+    package_price: p?.price ?? 0, paid_amount: p?.price ?? 0, original_price: p?.price ?? 0, discount_amount: 0,
+    created_at: x.start_date, updated_at: x.start_date,
+  };
+}
+
+/** Reads a File into a data: URL so the mock avatar survives a reload (small files only). */
+function fileToDataUrl(f: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(f);
+  });
+}
 
 function issueToken(db: DB, userId: number) {
   const tok = `mock.${userId}.${Math.random().toString(36).slice(2)}`;
@@ -140,7 +239,7 @@ const CRYPTO: Record<string, { scheme: string; address: string; rate: number }> 
   SOL: { scheme: 'solana', address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', rate: 1 / 190 },
 };
 
-async function handle(method: string, path: string, query: URLSearchParams, body: Record<string, unknown>, headers: Record<string, string>): Promise<RawResponse> {
+async function handle(method: string, path: string, query: URLSearchParams, body: Record<string, unknown>, headers: Record<string, string>, form?: FormData): Promise<RawResponse> {
   if (headers['X-Workspace'] !== 'proglobal') return fail(400, 'Unknown workspace');
   const lang = headers['Accept-Language'] === 'en' ? 'en' : 'ar';
   const L = (en: string, ar: string) => (lang === 'en' ? en : ar);
@@ -317,7 +416,103 @@ async function handle(method: string, path: string, query: URLSearchParams, body
   // ---------------------------------------------------------------- account
   if (path.startsWith('user/')) {
     if (!me) return needAuth();
-    if (method === 'GET' && path === 'user/profile') return ok({ user: userOut(me) });
+    const validation = (errors: Record<string, string[]>) => fail(422, 'Validation errors', errors);
+    if (method === 'GET' && path === 'user/profile') return ok({ user: userOut(me), chatbot_package: null, chatbot_status: { has_active_package: false, remaining_conversations: 0, is_admin: false } });
+    if (method === 'PUT' && path === 'user/profile') {
+      const errors: Record<string, string[]> = {};
+      if ('name' in body && !s('name')) errors.name = [L('The name field is required.', 'حقل الاسم مطلوب.')];
+      if ('name' in body && s('name').length > 255) errors.name = [L('The name may not be greater than 255 characters.', 'يجب ألا يزيد الاسم عن 255 حرفاً.')];
+      if ('email' in body) {
+        const em = s('email').toLowerCase();
+        if (!em) errors.email = [L('The email field is required.', 'حقل البريد الإلكتروني مطلوب.')];
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) errors.email = [L('The email must be a valid email address.', 'يجب أن يكون البريد الإلكتروني صالحاً.')];
+        else if (db.users.some(u => u.id !== me.id && u.email === em)) errors.email = [L('The email has already been taken.', 'البريد الإلكتروني مسجل مسبقاً.')];
+      }
+      if ('phone' in body && s('phone')) {
+        if (s('phone').length > 20) errors.phone = [L('The phone may not be greater than 20 characters.', 'يجب ألا يزيد رقم الهاتف عن 20 حرفاً.')];
+        else if (db.users.some(u => u.id !== me.id && u.phone === s('phone'))) errors.phone = [L('The phone has already been taken.', 'رقم الهاتف مسجل مسبقاً.')];
+      }
+      if (Object.keys(errors).length) return validation(errors);
+      if ('name' in body) me.name = s('name');
+      if ('email' in body) me.email = s('email').toLowerCase();
+      if ('phone' in body) me.phone = s('phone');
+      save(db);
+      return ok({ user: userOut(me) }, 'تم تحديث الملف الشخصي بنجاح');
+    }
+    if (method === 'PUT' && (path === 'user/username' || path === 'user/profile/username')) {
+      const un = s('username');
+      if (!/^[a-zA-Z0-9_]{3,30}$/.test(un)) return validation({ username: [L('The username format is invalid.', 'صيغة اسم المستخدم غير صحيحة.')] });
+      if (db.users.some(u => u.id !== me.id && u.username?.toLowerCase() === un.toLowerCase())) return validation({ username: [L('The username has already been taken.', 'اسم المستخدم مستخدم مسبقاً.')] });
+      me.username = un; save(db);
+      return ok({ user: userOut(me) }, 'تم تحديث اسم المستخدم بنجاح');
+    }
+    if (method === 'POST' && path === 'user/profile/password') {
+      const errors: Record<string, string[]> = {};
+      const oldP = String(body.old_password ?? ''); const newP = String(body.new_password ?? '');
+      if (oldP.length < 8) errors.old_password = [L('The old password must be at least 8 characters.', 'كلمة المرور القديمة يجب أن تكون 8 أحرف على الأقل.')];
+      if (newP.length < 8) errors.new_password = [L('The new password must be at least 8 characters.', 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.')];
+      if (body.new_password_confirmation !== newP) errors.new_password_confirmation = [L('The new password confirmation and new password must match.', 'تأكيد كلمة المرور غير مطابق.')];
+      if (Object.keys(errors).length) return validation(errors);
+      // The real API answers these two in Arabic only, with HTTP 400.
+      if (oldP !== me.password) return fail(400, 'كلمة المرور القديمة غير صحيحة');
+      if (newP === me.password) return fail(400, 'كلمة المرور الجديدة لا يمكن أن تكون نفس كلمة المرور القديمة');
+      me.password = newP; save(db);
+      return ok(undefined, 'تم تحديث كلمة المرور بنجاح');
+    }
+    if (method === 'POST' && path === 'user/profile/avatar') {
+      const f = form?.get('avatar');
+      if (!(f instanceof File)) return validation({ avatar: [L('The avatar field is required.', 'حقل الصورة مطلوب.')] });
+      if (!/^image\/(jpeg|png|jpg|gif|webp)$/.test(f.type)) return validation({ avatar: [L('The avatar must be a file of type: jpeg, png, jpg, gif, webp.', 'يجب أن تكون الصورة من نوع: jpeg, png, jpg, gif, webp.')] });
+      if (f.size > 5120 * 1024) return validation({ avatar: [L('The avatar may not be greater than 5120 kilobytes.', 'يجب ألا يزيد حجم الصورة عن 5 ميجابايت.')] });
+      // Data URL when small enough for localStorage, otherwise an object URL for this session.
+      me.avatar = f.size < 900 * 1024 ? await fileToDataUrl(f) : URL.createObjectURL(f);
+      save(db);
+      return ok({ avatar: me.avatar, user: userOut(me) }, 'تم تحديث الصورة الشخصية بنجاح');
+    }
+    if (method === 'GET' && path === 'user/files') {
+      return ok({
+        files: [], pagination: { current_page: 1, per_page: 50, total: 0, total_pages: 0, has_next_page: false, has_prev_page: false },
+        stats: { total_files: 0, total_size: 0, total_size_formatted: '0 bytes', images_count: 0, documents_count: 0, videos_count: 0, audio_count: 0, other_count: 0 },
+      }, L('Files retrieved successfully', 'تم جلب الملفات بنجاح'));
+    }
+    const mine = (db.notifications ?? []).filter(n => n.user_id === me.id);
+    if (method === 'GET' && path === 'user/notifications') {
+      const perPage = Math.min(Number(query.get('per_page') ?? 20) || 20, 100);
+      const page = Math.max(1, Number(query.get('page') ?? 1) || 1);
+      const list = mine.filter(n => query.get('unread_only') !== 'true' || !n.read_at).sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return { status: 200, json: {
+        success: true, data: list.slice((page - 1) * perPage, page * perPage).map(notificationOut),
+        meta: { current_page: page, last_page: Math.max(1, Math.ceil(list.length / perPage)), per_page: perPage, total: list.length },
+      } };
+    }
+    if (method === 'GET' && path === 'user/notifications/unread-count') return ok({ unread_count: mine.filter(n => !n.read_at).length });
+    if (method === 'PUT' && path === 'user/notifications/mark-all-read') {
+      let updated = 0;
+      mine.forEach(n => { if (!n.read_at) { n.read_at = new Date().toISOString(); updated++; } });
+      save(db);
+      return ok({ updated_count: updated }, 'All notifications marked as read');
+    }
+    m = /^user\/notifications\/([^/]+)\/read$/.exec(path);
+    if (method === 'PUT' && m) {
+      const n = mine.find(x => x.id === decodeURIComponent(m![1]));
+      if (!n) return fail(404, 'Notification not found');
+      if (!n.read_at) { n.read_at = new Date().toISOString(); save(db); }
+      return ok(undefined, 'Notification marked as read');
+    }
+    m = /^user\/notifications\/([^/]+)$/.exec(path);
+    if (m && (method === 'GET' || method === 'DELETE')) {
+      const id = decodeURIComponent(m[1]);
+      const n = mine.find(x => x.id === id);
+      if (!n) return fail(404, 'Notification not found');
+      if (method === 'GET') return ok(notificationOut(n));
+      db.notifications = (db.notifications ?? []).filter(x => x.id !== id); save(db);
+      return ok(undefined, 'Notification deleted');
+    }
+    m = /^user\/subscriptions\/(\d+)$/.exec(path);
+    if (method === 'GET' && m) {
+      const x = (db.modern ?? []).find(r => r.id === Number(m![1]) && r.user_id === me.id);
+      return x ? ok(modernOut(x)) : fail(404, L('Not found', 'غير موجود'));
+    }
     if (method === 'GET' && path === 'user/subscriptions') {
       db.orders.filter(o => o.user_id === me.id).forEach(o => settle(db, o));
       const legacy = db.subs.filter(x => x.user_id === me.id).map(x => {
@@ -326,10 +521,15 @@ async function handle(method: string, path: string, query: URLSearchParams, body
           // category.name is a JSON *string* here, as in the real API (contract §6).
           id: x.id, package_id: x.package_id, package: { id: x.package_id, price: p?.price ?? 0, category: p ? { id: p.category.id, name: JSON.stringify({ en: p.category.name, ar: p.category.name }) } : null },
           start_at: toSql(new Date(x.start_at)), expire_at: toSql(new Date(x.expire_at)), is_active: new Date(x.expire_at).getTime() > Date.now(),
-          package_price: p?.price ?? 0, paid_amount: p?.price ?? 0, original_price: p?.price ?? 0, discount_amount: 0,
+          ...(() => {
+            // COALESCE(package_orders.price, packages.price), as the API joins the completed order.
+            const o = db.orders.find(q => q.user_id === me.id && q.package_id === x.package_id && q.activated && q.outcome === 'completed');
+            return { package_price: p?.price ?? 0, paid_amount: o?.price ?? p?.price ?? 0, original_price: o?.original_price ?? p?.price ?? 0, discount_amount: o?.discount_amount ?? 0 };
+          })(),
         };
       });
-      return ok({ subscriptions: [], legacy_subscriptions: legacy, pagination: { current_page: 1, last_page: 1, per_page: 50, total: 0 } });
+      const modern = (db.modern ?? []).filter(x => x.user_id === me.id).map(modernOut);
+      return ok({ subscriptions: modern, legacy_subscriptions: legacy, pagination: { current_page: 1, last_page: 1, per_page: 50, total: modern.length } });
     }
     if (method === 'GET' && path === 'user/orders') {
       const items = db.orders.filter(o => o.user_id === me.id).sort((a, b) => b.created - a.created).map(o => orderOut(db, o));
@@ -351,8 +551,9 @@ export const mockTransport: Transport = async (url, init) => {
   const basePath = new URL(API_BASE).pathname.replace(/\/+$/, '');
   const path = u.pathname.slice(basePath.length).replace(/^\/+/, '');
   let body: Record<string, unknown> = {};
-  if (init.body) { try { body = JSON.parse(init.body) as Record<string, unknown>; } catch { body = {}; } }
+  const form = typeof FormData !== 'undefined' && init.body instanceof FormData ? init.body : undefined;
+  if (typeof init.body === 'string') { try { body = JSON.parse(init.body) as Record<string, unknown>; } catch { body = {}; } }
   // eslint-disable-next-line no-console
   console.info('[mock api]', init.method, path, init.headers['X-Workspace']);
-  return handle(init.method, path, u.searchParams, body, init.headers);
+  return handle(init.method, path, u.searchParams, body, init.headers, form);
 };

@@ -83,7 +83,7 @@ export default function CryptoPaymentPage() {
     return () => { alive = false; window.clearInterval(id); };
   }, [payment, navigate]);
 
-  if (!payment) return <Navigate to={isSignedIn ? '/account' : '/bots'} replace />;
+  if (!payment) return <Navigate to={isSignedIn ? '/dashboard' : '/bots'} replace />;
 
   const uri = cryptoUri(payment);
   const curLabel = meta ? `${meta.label} (${meta.net})` : payment.currency;

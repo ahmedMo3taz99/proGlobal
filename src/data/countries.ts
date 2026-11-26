@@ -1,67 +1,105 @@
 export interface Country { iso: string; dial: string; en: string; ar: string; flag: string }
 
-// MENA first (the site's main audience), then the rest alphabetically.
-export const COUNTRIES: Country[] = [
-  { iso: 'SA', dial: '966', en: 'Saudi Arabia', ar: 'السعودية', flag: '🇸🇦' },
-  { iso: 'AE', dial: '971', en: 'United Arab Emirates', ar: 'الإمارات', flag: '🇦🇪' },
-  { iso: 'EG', dial: '20', en: 'Egypt', ar: 'مصر', flag: '🇪🇬' },
-  { iso: 'KW', dial: '965', en: 'Kuwait', ar: 'الكويت', flag: '🇰🇼' },
-  { iso: 'QA', dial: '974', en: 'Qatar', ar: 'قطر', flag: '🇶🇦' },
-  { iso: 'BH', dial: '973', en: 'Bahrain', ar: 'البحرين', flag: '🇧🇭' },
-  { iso: 'OM', dial: '968', en: 'Oman', ar: 'عُمان', flag: '🇴🇲' },
-  { iso: 'JO', dial: '962', en: 'Jordan', ar: 'الأردن', flag: '🇯🇴' },
-  { iso: 'IQ', dial: '964', en: 'Iraq', ar: 'العراق', flag: '🇮🇶' },
-  { iso: 'LB', dial: '961', en: 'Lebanon', ar: 'لبنان', flag: '🇱🇧' },
-  { iso: 'PS', dial: '970', en: 'Palestine', ar: 'فلسطين', flag: '🇵🇸' },
-  { iso: 'SY', dial: '963', en: 'Syria', ar: 'سوريا', flag: '🇸🇾' },
-  { iso: 'YE', dial: '967', en: 'Yemen', ar: 'اليمن', flag: '🇾🇪' },
-  { iso: 'LY', dial: '218', en: 'Libya', ar: 'ليبيا', flag: '🇱🇾' },
-  { iso: 'TN', dial: '216', en: 'Tunisia', ar: 'تونس', flag: '🇹🇳' },
-  { iso: 'DZ', dial: '213', en: 'Algeria', ar: 'الجزائر', flag: '🇩🇿' },
-  { iso: 'MA', dial: '212', en: 'Morocco', ar: 'المغرب', flag: '🇲🇦' },
-  { iso: 'SD', dial: '249', en: 'Sudan', ar: 'السودان', flag: '🇸🇩' },
-  { iso: 'AU', dial: '61', en: 'Australia', ar: 'أستراليا', flag: '🇦🇺' },
-  { iso: 'AT', dial: '43', en: 'Austria', ar: 'النمسا', flag: '🇦🇹' },
-  { iso: 'BE', dial: '32', en: 'Belgium', ar: 'بلجيكا', flag: '🇧🇪' },
-  { iso: 'BR', dial: '55', en: 'Brazil', ar: 'البرازيل', flag: '🇧🇷' },
-  { iso: 'CA', dial: '1', en: 'Canada', ar: 'كندا', flag: '🇨🇦' },
-  { iso: 'CN', dial: '86', en: 'China', ar: 'الصين', flag: '🇨🇳' },
-  { iso: 'DK', dial: '45', en: 'Denmark', ar: 'الدنمارك', flag: '🇩🇰' },
-  { iso: 'FR', dial: '33', en: 'France', ar: 'فرنسا', flag: '🇫🇷' },
-  { iso: 'DE', dial: '49', en: 'Germany', ar: 'ألمانيا', flag: '🇩🇪' },
-  { iso: 'GR', dial: '30', en: 'Greece', ar: 'اليونان', flag: '🇬🇷' },
-  { iso: 'IN', dial: '91', en: 'India', ar: 'الهند', flag: '🇮🇳' },
-  { iso: 'ID', dial: '62', en: 'Indonesia', ar: 'إندونيسيا', flag: '🇮🇩' },
-  { iso: 'IE', dial: '353', en: 'Ireland', ar: 'أيرلندا', flag: '🇮🇪' },
-  { iso: 'IT', dial: '39', en: 'Italy', ar: 'إيطاليا', flag: '🇮🇹' },
-  { iso: 'MY', dial: '60', en: 'Malaysia', ar: 'ماليزيا', flag: '🇲🇾' },
-  { iso: 'NL', dial: '31', en: 'Netherlands', ar: 'هولندا', flag: '🇳🇱' },
-  { iso: 'NG', dial: '234', en: 'Nigeria', ar: 'نيجيريا', flag: '🇳🇬' },
-  { iso: 'NO', dial: '47', en: 'Norway', ar: 'النرويج', flag: '🇳🇴' },
-  { iso: 'PK', dial: '92', en: 'Pakistan', ar: 'باكستان', flag: '🇵🇰' },
-  { iso: 'PL', dial: '48', en: 'Poland', ar: 'بولندا', flag: '🇵🇱' },
-  { iso: 'PT', dial: '351', en: 'Portugal', ar: 'البرتغال', flag: '🇵🇹' },
-  { iso: 'RU', dial: '7', en: 'Russia', ar: 'روسيا', flag: '🇷🇺' },
-  { iso: 'SG', dial: '65', en: 'Singapore', ar: 'سنغافورة', flag: '🇸🇬' },
-  { iso: 'ZA', dial: '27', en: 'South Africa', ar: 'جنوب أفريقيا', flag: '🇿🇦' },
-  { iso: 'ES', dial: '34', en: 'Spain', ar: 'إسبانيا', flag: '🇪🇸' },
-  { iso: 'SE', dial: '46', en: 'Sweden', ar: 'السويد', flag: '🇸🇪' },
-  { iso: 'CH', dial: '41', en: 'Switzerland', ar: 'سويسرا', flag: '🇨🇭' },
-  { iso: 'TR', dial: '90', en: 'Turkey', ar: 'تركيا', flag: '🇹🇷' },
-  { iso: 'GB', dial: '44', en: 'United Kingdom', ar: 'المملكة المتحدة', flag: '🇬🇧' },
-  { iso: 'US', dial: '1', en: 'United States', ar: 'الولايات المتحدة', flag: '🇺🇸' },
-];
+// ISO 3166-1 alpha-2 → international dial code (NANP territories share +1).
+const DIALS = 'AF93 AX358 AL355 DZ213 AS1 AD376 AO244 AI1 AG1 AR54 AM374 AW297 AU61 AT43 AZ994 BS1 BH973 BD880 BB1 BY375 BE32 BZ501 BJ229 BM1 BT975 BO591 BA387 BW267 BR55 IO246 VG1 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 KY1 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CK682 CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FK500 FO298 FJ679 FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GI350 GR30 GL299 GD1 GP590 GU1 GT502 GG44 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IM44 IL972 IT39 JM1 JP81 JE44 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 MX52 FM691 MD373 MC377 MN976 ME382 MS1 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 NU683 KP850 MK389 MP1 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1 QA974 RE262 RO40 RU7 RW250 BL590 SH290 KN1 LC1 MF590 PM508 VC1 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SX1 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TK690 TO676 TT1 TN216 TR90 TM993 TC1 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA39 VE58 VN84 VI1 WF681 EH212 YE967 ZM260 ZW263';
 
-// Browser regions we trust as the default; everyone else starts on the UAE.
-const REGION_DEFAULTS = new Set(['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'EG', 'JO', 'GB', 'US']);
+// The site's main audience first (in this order), then everyone else alphabetically.
+const PRIORITY = ['AE', 'SA', 'KW', 'QA', 'BH', 'OM', 'EG', 'JO', 'IQ', 'LB', 'PS', 'SY', 'YE', 'LY', 'TN', 'DZ', 'MA', 'SD'];
+
+function displayNames(lang: string): ((iso: string) => string) {
+  try {
+    const dn = new Intl.DisplayNames([lang], { type: 'region' });
+    return iso => dn.of(iso) ?? iso;
+  } catch {
+    return iso => iso;
+  }
+}
+
+function flagOf(iso: string): string {
+  return String.fromCodePoint(...iso.split('').map(ch => 0x1f1e6 + ch.charCodeAt(0) - 65));
+}
+
+function buildCountries(): Country[] {
+  const en = displayNames('en');
+  const ar = displayNames('ar');
+  const all = DIALS.split(' ').map(tok => {
+    const iso = tok.slice(0, 2);
+    return { iso, dial: tok.slice(2), en: en(iso), ar: ar(iso), flag: flagOf(iso) };
+  });
+  const rank = (c: Country) => { const i = PRIORITY.indexOf(c.iso); return i === -1 ? PRIORITY.length : i; };
+  return all.sort((a, b) => rank(a) - rank(b) || a.en.localeCompare(b.en));
+}
+
+export const COUNTRIES: Country[] = buildCountries();
+
+// IANA time zone → country. The device time zone follows where the visitor is
+// (unlike the browser language), needs no network call and sends nothing anywhere.
+const TZ: Record<string, string> = {
+  'Asia/Dubai': 'AE', 'Asia/Riyadh': 'SA', 'Asia/Kuwait': 'KW', 'Asia/Qatar': 'QA', 'Asia/Bahrain': 'BH',
+  'Asia/Muscat': 'OM', 'Africa/Cairo': 'EG', 'Asia/Amman': 'JO', 'Asia/Baghdad': 'IQ', 'Asia/Beirut': 'LB',
+  'Asia/Gaza': 'PS', 'Asia/Hebron': 'PS', 'Asia/Damascus': 'SY', 'Asia/Aden': 'YE', 'Africa/Tripoli': 'LY',
+  'Africa/Tunis': 'TN', 'Africa/Algiers': 'DZ', 'Africa/Casablanca': 'MA', 'Africa/El_Aaiun': 'MA',
+  'Africa/Khartoum': 'SD', 'Africa/Juba': 'SS', 'Africa/Nouakchott': 'MR', 'Africa/Djibouti': 'DJ',
+  'Africa/Mogadishu': 'SO', 'Indian/Comoro': 'KM', 'Asia/Tehran': 'IR', 'Europe/Istanbul': 'TR', 'Asia/Istanbul': 'TR',
+  'Asia/Nicosia': 'CY', 'Europe/Nicosia': 'CY', 'Asia/Jerusalem': 'IL', 'Asia/Tel_Aviv': 'IL',
+  'Asia/Karachi': 'PK', 'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Dhaka': 'BD', 'Asia/Kathmandu': 'NP',
+  'Asia/Colombo': 'LK', 'Indian/Maldives': 'MV', 'Asia/Kabul': 'AF', 'Asia/Tashkent': 'UZ', 'Asia/Almaty': 'KZ',
+  'Asia/Bishkek': 'KG', 'Asia/Dushanbe': 'TJ', 'Asia/Ashgabat': 'TM', 'Asia/Baku': 'AZ', 'Asia/Tbilisi': 'GE',
+  'Asia/Yerevan': 'AM', 'Asia/Shanghai': 'CN', 'Asia/Hong_Kong': 'HK', 'Asia/Macau': 'MO', 'Asia/Taipei': 'TW',
+  'Asia/Tokyo': 'JP', 'Asia/Seoul': 'KR', 'Asia/Singapore': 'SG', 'Asia/Kuala_Lumpur': 'MY', 'Asia/Jakarta': 'ID',
+  'Asia/Makassar': 'ID', 'Asia/Jayapura': 'ID', 'Asia/Manila': 'PH', 'Asia/Bangkok': 'TH', 'Asia/Ho_Chi_Minh': 'VN',
+  'Asia/Saigon': 'VN', 'Asia/Phnom_Penh': 'KH', 'Asia/Vientiane': 'LA', 'Asia/Yangon': 'MM', 'Asia/Brunei': 'BN',
+  'Asia/Ulaanbaatar': 'MN',
+  'Europe/London': 'GB', 'Europe/Dublin': 'IE', 'Europe/Paris': 'FR', 'Europe/Berlin': 'DE', 'Europe/Madrid': 'ES',
+  'Europe/Lisbon': 'PT', 'Europe/Rome': 'IT', 'Europe/Amsterdam': 'NL', 'Europe/Brussels': 'BE', 'Europe/Luxembourg': 'LU',
+  'Europe/Zurich': 'CH', 'Europe/Vienna': 'AT', 'Europe/Stockholm': 'SE', 'Europe/Oslo': 'NO', 'Europe/Copenhagen': 'DK',
+  'Europe/Helsinki': 'FI', 'Europe/Warsaw': 'PL', 'Europe/Prague': 'CZ', 'Europe/Bratislava': 'SK', 'Europe/Budapest': 'HU',
+  'Europe/Bucharest': 'RO', 'Europe/Sofia': 'BG', 'Europe/Athens': 'GR', 'Europe/Belgrade': 'RS', 'Europe/Zagreb': 'HR',
+  'Europe/Ljubljana': 'SI', 'Europe/Sarajevo': 'BA', 'Europe/Skopje': 'MK', 'Europe/Tirane': 'AL', 'Europe/Podgorica': 'ME',
+  'Europe/Kiev': 'UA', 'Europe/Kyiv': 'UA', 'Europe/Minsk': 'BY', 'Europe/Chisinau': 'MD', 'Europe/Vilnius': 'LT',
+  'Europe/Riga': 'LV', 'Europe/Tallinn': 'EE', 'Europe/Moscow': 'RU', 'Europe/Malta': 'MT', 'Atlantic/Reykjavik': 'IS',
+  'Europe/Monaco': 'MC', 'Europe/Andorra': 'AD',
+  'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Phoenix': 'US',
+  'America/Los_Angeles': 'US', 'America/Anchorage': 'US', 'Pacific/Honolulu': 'US', 'America/Detroit': 'US',
+  'America/Toronto': 'CA', 'America/Vancouver': 'CA', 'America/Edmonton': 'CA', 'America/Winnipeg': 'CA',
+  'America/Halifax': 'CA', 'America/Mexico_City': 'MX', 'America/Bogota': 'CO', 'America/Lima': 'PE',
+  'America/Santiago': 'CL', 'America/Argentina/Buenos_Aires': 'AR', 'America/Buenos_Aires': 'AR',
+  'America/Sao_Paulo': 'BR', 'America/Caracas': 'VE', 'America/Montevideo': 'UY', 'America/Asuncion': 'PY',
+  'America/La_Paz': 'BO', 'America/Guayaquil': 'EC', 'America/Panama': 'PA', 'America/Costa_Rica': 'CR',
+  'America/Guatemala': 'GT', 'America/Santo_Domingo': 'DO', 'America/Havana': 'CU', 'America/Jamaica': 'JM',
+  'America/Puerto_Rico': 'PR',
+  'Australia/Sydney': 'AU', 'Australia/Melbourne': 'AU', 'Australia/Brisbane': 'AU', 'Australia/Perth': 'AU',
+  'Australia/Adelaide': 'AU', 'Pacific/Auckland': 'NZ',
+  'Africa/Lagos': 'NG', 'Africa/Accra': 'GH', 'Africa/Nairobi': 'KE', 'Africa/Addis_Ababa': 'ET',
+  'Africa/Johannesburg': 'ZA', 'Africa/Dar_es_Salaam': 'TZ', 'Africa/Kampala': 'UG', 'Africa/Kigali': 'RW',
+  'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Africa/Douala': 'CM', 'Africa/Luanda': 'AO', 'Africa/Harare': 'ZW',
+  'Africa/Lusaka': 'ZM', 'Africa/Maputo': 'MZ', 'Indian/Mauritius': 'MU',
+};
+
+const UAE = 'AE';
+
+/** Country of the visitor from the device time zone; the UAE when unknown. */
+export function detectCountryIso(): string {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && TZ[tz]) return TZ[tz];
+  } catch { /* old browser */ }
+  return UAE;
+}
+
+export function countryByIso(iso: string): Country | undefined {
+  return COUNTRIES.find(c => c.iso === iso);
+}
 
 export function defaultCountry(): Country {
-  const uae = COUNTRIES.find(c => c.iso === 'AE') as Country;
-  try {
-    const region = navigator.language.split('-')[1]?.toUpperCase();
-    if (region && REGION_DEFAULTS.has(region)) return COUNTRIES.find(c => c.iso === region) ?? uae;
-  } catch { /* ignore */ }
-  return uae;
+  return countryByIso(detectCountryIso()) ?? (countryByIso(UAE) as Country);
+}
+
+/** Match on Arabic/English name, ISO code or dial code ("+971", "971"). */
+export function matchesCountry(c: Country, query: string): boolean {
+  const q = query.trim().toLowerCase().replace(/^\+/, '');
+  if (!q) return true;
+  return c.en.toLowerCase().includes(q) || c.ar.includes(q) || c.iso.toLowerCase() === q || c.dial.startsWith(q);
 }
 
 /** Digits of a local number without trunk zeros: "050 123 4567" → "501234567". */

@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PRODUCTS } from '../data/products';
@@ -33,6 +33,14 @@ export default function ProductDetailPage({ onOpenModal }: Props) {
   useEffect(() => {
     if (!product) navigate('/bots', { replace: true });
   }, [slug, product, navigate]);
+
+  // "Renew" links from the dashboard land on /bots/<slug>#plans.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#plans') return;
+    const id = window.setTimeout(() => document.getElementById('plans')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    return () => window.clearTimeout(id);
+  }, [hash, slug]);
 
   if (!product) return null;
 

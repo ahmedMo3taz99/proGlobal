@@ -117,8 +117,8 @@ export default function CheckoutPage() {
     const e: Record<string, string> = {};
     if (!isSignedIn) {
       if (name.trim().length < 2) e.name = t('auth.err_name');
-      if (!EMAIL_RE.test(email.trim())) e.email = t('auth.err_email');
-      if (phone.trim() && !phoneDigitsOk(phone)) e.phone = t('auth.err_phone');
+      if (!phoneDigitsOk(phone)) e.phone = t('auth.err_phone');
+      if (email.trim() && !EMAIL_RE.test(email.trim())) e.email = t('auth.err_email');
     }
     if (!method) e.method = t('checkout.err_method');
     return e;
@@ -148,9 +148,10 @@ export default function CheckoutPage() {
           ? (user?.name ? { customer_name: user.name } : {})
           : {
               customer_name: name.trim(),
-              customer_email: email.trim().toLowerCase(),
-              // Contract §5: local number + country code with '+'.
-              ...(phone.trim() ? { customer_phone: localDigits(phone), customer_country_code: `+${country.dial}` } : {}),
+              // Contract §5: local number + country code with '+'. Phone is required; email is optional.
+              customer_phone: localDigits(phone),
+              customer_country_code: `+${country.dial}`,
+              ...(email.trim() ? { customer_email: email.trim().toLowerCase() } : {}),
             }),
       });
       rememberOrder(order.order_id);
@@ -285,8 +286,8 @@ export default function CheckoutPage() {
               <fieldset disabled={paying} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <legend className="sr-only">{t('checkout.your_details')}</legend>
                 <Field label={t('auth.name')} autoComplete="name" value={name} onChange={e => setName(e.target.value.slice(0, 120))} error={errors.name || undefined} required className="sm:col-span-2" />
-                <Field label={t('auth.email')} type="email" autoComplete="email" dir="ltr" value={email} onChange={e => setEmail(e.target.value)} error={errors.email || undefined} required hint={t('checkout.email_hint')} />
-                <PhoneField label={t('checkout.phone_optional')} country={country} onCountry={setCountry} value={phone} onChange={setPhone} error={errors.phone || undefined} />
+                <PhoneField label={t('checkout.phone_label')} country={country} onCountry={setCountry} value={phone} onChange={setPhone} error={errors.phone || undefined} required />
+                <Field label={t('checkout.email_optional')} type="email" autoComplete="email" dir="ltr" value={email} onChange={e => setEmail(e.target.value)} error={errors.email || undefined} hint={t('checkout.email_hint')} />
                 <p className="sm:col-span-2 text-xs text-muted/80 leading-relaxed">{t('checkout.guest_note')}</p>
               </fieldset>
             )}

@@ -13,7 +13,7 @@ export default function AccountButton({ onNavigate, large = false }: { onNavigat
 
   if (large) {
     return (
-      <Link to={isSignedIn ? '/account' : '/login'} onClick={onNavigate}
+      <Link to={isSignedIn ? '/dashboard' : '/login'} onClick={onNavigate}
         className="text-2xl font-medium text-ink/70 hover:text-lavender transition-colors">
         {isSignedIn ? t('nav.account') : t('nav.signin')}
       </Link>
@@ -21,7 +21,7 @@ export default function AccountButton({ onNavigate, large = false }: { onNavigat
   }
 
   return (
-    <Link to={isSignedIn ? '/account' : '/login'} onClick={onNavigate} aria-label={isSignedIn ? t('nav.account') : t('nav.signin')}
+    <Link to={isSignedIn ? '/dashboard' : '/login'} onClick={onNavigate} aria-label={isSignedIn ? t('nav.account') : t('nav.signin')}
       className="flex items-center gap-2 h-9 border border-white/10 rounded-full ps-1.5 pe-3 hover:border-lavender/50 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
       <span className="w-6 h-6 rounded-full flex items-center justify-center bg-gradient-to-br from-lavender to-primary text-white font-medium text-[11px]" aria-hidden="true">
         {isSignedIn && initial ? initial : (
@@ -47,7 +47,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 /** Only same-origin relative paths are honoured as a post-login destination. */
-export function safeNext(raw: string | null, fallback = '/account'): string {
+export function safeNext(raw: string | null, fallback = '/dashboard'): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
   // Backslashes ("/\\evil.com") and control characters can be read as another host.
   if (raw.includes('\\') || /[\u0000-\u001F\u007F]/.test(raw)) return fallback;

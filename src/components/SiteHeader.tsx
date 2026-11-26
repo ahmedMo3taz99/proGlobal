@@ -140,7 +140,7 @@ export default function SiteHeader({ onOpenModal }: Props) {
                   className="hidden xl:inline-flex text-[13px] text-muted hover:text-ink px-3 py-2 rounded-full transition-colors cursor-pointer whitespace-nowrap">
                   {t('nav.cta')}
                 </button>
-                <Link to={isSignedIn ? '/account' : '/login'} aria-label={accountLabel}
+                <Link to={isSignedIn ? '/dashboard' : '/login'} aria-label={accountLabel}
                   className="pg-btn pg-btn--outline pg-btn--sm !ps-1.5 !py-1.5">
                   <span className="w-6 h-6 rounded-full bg-primary/30 flex items-center justify-center text-[10px] font-semibold" aria-hidden="true">
                     {isSignedIn && initial ? initial : (
@@ -189,7 +189,7 @@ export default function SiteHeader({ onOpenModal }: Props) {
           </nav>
           <div className="pg-rise relative flex flex-col items-stretch gap-3 w-full max-w-xs mt-4" style={{ ['--d' as string]: `${items.length * 45}ms` }}>
             {STORE_ENABLED && (
-              <Link to={isSignedIn ? '/account' : '/login'} onClick={() => setMenuOpen(false)}
+              <Link to={isSignedIn ? '/dashboard' : '/login'} onClick={() => setMenuOpen(false)}
                 className="pg-btn pg-btn--light pg-btn--lg">
                 {accountLabel}
               </Link>

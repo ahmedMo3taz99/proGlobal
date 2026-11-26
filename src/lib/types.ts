@@ -45,9 +45,54 @@ export interface ApiUser {
   name: string;
   email: string | null;
   phone: string | null;
-  username?: string;
+  username?: string | null;
   avatar?: string | null;
+  bio?: string | null;
+  email_verified_at?: string | null;
   created_at?: string;
+  updated_at?: string;
+}
+
+/** GET user/profile → data (chatbot_* fields belong to another product and are ignored). */
+export interface ProfileResponse { user: ApiUser }
+
+/** PUT user/profile — every field is optional ("sometimes"). */
+export interface ProfileUpdate { name?: string; email?: string; phone?: string | null }
+
+/** POST user/profile/avatar → data */
+export interface AvatarResult { avatar: string | null; user: ApiUser }
+
+export interface PaginationMeta { current_page: number; last_page: number; per_page: number; total: number }
+
+/** GET user/notifications → data[] (title/message are a string or {ar,en}). */
+export interface ApiNotification {
+  id: string;
+  type: string;
+  title: string | Record<string, string>;
+  message: string | Record<string, string>;
+  image_url?: string | null;
+  /** info | success | warning | error … (free text from the notification payload) */
+  notification_type?: string;
+  read: boolean;
+  read_at: string | null;
+  created_at: string;
+}
+
+/** GET user/files → data (files attached in the AI chat; usually empty on this site). */
+export interface UserFile {
+  id: string;
+  original_name: string;
+  file_size: number;
+  file_size_formatted?: string;
+  mime_type?: string;
+  url?: string;
+  uploaded_at?: string;
+  file_type?: 'image' | 'document' | 'video' | 'audio' | 'other' | string;
+}
+export interface FilesResponse {
+  files: UserFile[];
+  pagination?: { total: number };
+  stats?: { total_files: number; total_size_formatted?: string };
 }
 
 export interface AuthResult {
@@ -163,8 +208,13 @@ export interface Subscription {
   end_date?: string | null;
   status?: string;
   is_active: boolean;
+  is_expired?: boolean;
   days_remaining?: number;
+  package_price?: number;
   paid_amount?: number;
+  original_price?: number;
+  discount_amount?: number;
+  created_at?: string | null;
 }
 
 /** Rows from user_packages — what a paid package order actually activates. */
@@ -176,6 +226,8 @@ export interface LegacySubscription {
   expire_at: string | null;
   is_active: boolean;
   paid_amount?: number;
+  original_price?: number;
+  discount_amount?: number;
 }
 
 export interface SubscriptionsResponse {

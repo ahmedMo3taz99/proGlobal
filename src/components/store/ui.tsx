@@ -3,7 +3,8 @@
 // pill buttons, .pg-field inputs. No animation library: entrances are CSS (.pg-rise).
 import { forwardRef, useId, useState, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { COUNTRIES, type Country } from '../../data/countries';
+import { type Country } from '../../data/countries';
+import { useCountryPicker } from './CountryPicker';
 import { isFailed, isPaid } from '../../lib/store';
 import { Beams, Frame } from '../ui';
 
@@ -152,33 +153,22 @@ interface PhoneFieldProps {
 }
 
 export function PhoneField({ label, country, onCountry, value, onChange, onBlur, error, required, disabled }: PhoneFieldProps) {
-  const { t, i18n } = useTranslation();
-  const isAr = i18n.language === 'ar';
   const id = useId();
   const msgId = `${id}-msg`;
+  const picker = useCountryPicker({ country, onCountry, disabled, id });
   return (
-    <div>
+    <div className="relative">
       <label htmlFor={id} className="pg-label">{label}</label>
       {/* Phone numbers always read left-to-right, also in Arabic. */}
       <div dir="ltr" className={`pg-field-wrap ${error ? 'is-error' : ''}`}>
-        <div className="relative shrink-0">
-          <select aria-label={t('auth.country_code')} value={country.iso} disabled={disabled}
-            onChange={e => { const c = COUNTRIES.find(x => x.iso === e.target.value); if (c) onCountry(c); }}
-            className="appearance-none h-full w-[7.5rem] sm:w-[9.5rem] truncate bg-transparent ps-3.5 pe-7 py-3 text-base sm:text-sm text-ink focus:outline-none cursor-pointer border-e border-white/10 rounded-s-[14px]">
-            {COUNTRIES.map(c => (
-              <option key={c.iso} value={c.iso}>
-                {c.flag} +{c.dial} {isAr ? c.ar : c.en}
-              </option>
-            ))}
-          </select>
-          <svg className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-muted" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </div>
+        {picker.button}
         <input id={id} type="tel" inputMode="tel" autoComplete="tel-national" required={required} disabled={disabled}
           value={value} onChange={e => onChange(e.target.value.replace(/[^\d\s-]/g, '').slice(0, 18))} onBlur={onBlur}
-          placeholder="5X XXX XXXX"
+          placeholder={country.iso === 'AE' ? '50 123 4567' : ''}
           aria-invalid={error ? true : undefined} aria-describedby={error ? msgId : undefined}
           className="flex-1 min-w-0 bg-transparent px-3.5 py-3 text-ink text-base sm:text-sm focus:outline-none" />
       </div>
+      {picker.panel}
       {error && <p id={msgId} className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );

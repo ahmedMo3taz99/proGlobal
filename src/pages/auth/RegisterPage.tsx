@@ -143,7 +143,7 @@ export default function RegisterPage() {
     }
   };
 
-  const nextQs = next !== '/account' ? `?next=${encodeURIComponent(next)}` : '';
+  const nextQs = next !== '/dashboard' ? `?next=${encodeURIComponent(next)}` : '';
 
   return (
     <AuthFrame

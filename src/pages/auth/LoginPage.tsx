@@ -68,7 +68,7 @@ export default function LoginPage() {
     }
   };
 
-  const nextQs = next !== '/account' ? `?next=${encodeURIComponent(next)}` : '';
+  const nextQs = next !== '/dashboard' ? `?next=${encodeURIComponent(next)}` : '';
   const tabs: [Mode, string][] = [['phone', t('auth.phone')], ['email', t('auth.email')]];
 
   return (

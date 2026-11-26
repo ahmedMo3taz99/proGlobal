@@ -96,3 +96,20 @@ would flip). Directional icons get `rtl:-scale-x-100`.
 - Visuals are CSS/SVG with fixed aspect ratios (no layout shift). The only raster images are the bot
   product shots (`BotImage`, lazy, 800w/1600w webp).
 - Keep the home critical path lean; check `dist/index.html` has a single entry script.
+
+## Customer dashboard (`/dashboard`, `src/pages/dashboard`)
+
+Standalone app shell (no site header/footer; `App.tsx` `APP_PATHS`), lazy chunk with its own strings
+(`src/locales/dashboard/{ar,en}.json`, merged under `dashboard.*` by `pages/dashboard/i18n.ts`) and CSS
+(`dashboard.css`). `/account*` redirects into it; `/account/orders/:id/invoice` → `/dashboard/orders/:id/invoice`.
+
+- Layout (`DashboardLayout`): collapsible sidebar ≥lg (264px / 84px, remembered in `pg_dash_collapsed`), active item =
+  purple wash + glowing lavender bar on the inline-start edge; sticky glass top bar (title, `LangToggle`, bell with
+  unread badge, avatar menu); < lg a glass bottom tab bar (Overview, Bots, Orders, Profile, More → bottom sheet).
+- Parts (`parts.tsx`): `PageHeader`, `Panel` (glow card section), `Kpi` (`accent` = solid purple), `DaysRing`
+  (remaining share of the period, turns danger at ≤7 days), `PeriodBar`, `Avatar`, `Skeleton`/`LoadingBlock`
+  (shimmer), `EmptyState` (with `BrowseCta` → /bots), `ErrorState` (retry), `FilterChips` (aria-pressed pills),
+  `Drawer` (slides from the inline end, focus trap, Escape), `Detail`, `NotificationIcon`, `MethodLabel`.
+- Data: `resource.ts` is a tiny shared cache (`useResource`, `mutate`, `invalidate`) so sections share one fetch;
+  `model.ts` normalises subscriptions (user_packages + package_subscriptions), names bots via the catalog.
+  Dashboard-only endpoints live in `src/lib/accountApi.ts` so they stay out of the home entry.

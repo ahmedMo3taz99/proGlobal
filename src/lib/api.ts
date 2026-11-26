@@ -7,7 +7,8 @@ import i18n from '../i18n';
 import type {
   ApiPackage, ApiProduct, AuthResult, CouponCheck, CouponOffer, CreateOrderBody, CreatedOrder, Envelope,
   ForgotSendResult, ForgotVerifyResult, Lang, OrderStatus, OrdersResponse, PackageOrder, Paginated,
-  PasswordSetResult, PaymentMethod, RegisterStart, SubscriptionsResponse, ApiUser,
+  PasswordSetResult, PaymentMethod, RegisterStart, SubscriptionsResponse,
+  PaginationMeta, ProfileResponse,
 } from './types';
 
 const DEFAULT_BASE = 'https://v2.api.pro-traders-group.com/api/v1';
@@ -89,7 +90,8 @@ function fallbackMessage(status: number): string {
 // ---------------------------------------------------------------- transport
 
 export interface RawResponse { status: number; json: unknown }
-export type Transport = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<RawResponse>;
+/** body is a JSON string, or FormData for multipart uploads (the browser sets the boundary). */
+export type Transport = (url: string, init: { method: string; headers: Record<string, string>; body?: string | FormData; signal?: AbortSignal }) => Promise<RawResponse>;
 
 const fetchTransport: Transport = async (url, init) => {
   const res = await fetch(url, init);
@@ -114,8 +116,10 @@ export function currentLang(): Lang {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
+  /** Multipart body (file uploads). Takes precedence over `body`. */
+  form?: FormData;
   query?: Record<string, string | number | undefined>;
   /** Override Accept-Language (the catalog is always read in English to match names). */
   lang?: Lang;
@@ -154,7 +158,14 @@ function baseHeaders(lang: Lang, token: string | null): Record<string, string> {
   return h;
 }
 
+/** Full Laravel envelope (some endpoints put pagination in a sibling `meta`). */
+export type FullEnvelope<T> = Envelope<T> & { meta?: PaginationMeta };
+
 export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  return (await requestEnvelope<T>(path, opts)).data as T;
+}
+
+export async function requestEnvelope<T>(path: string, opts: RequestOptions = {}): Promise<FullEnvelope<T>> {
   const transport = await getTransport();
   const method = opts.method ?? 'GET';
   const qs = opts.query
@@ -167,8 +178,10 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
 
   const send = (token: string | null) => {
     const headers = baseHeaders(opts.lang ?? currentLang(), token);
-    let body: string | undefined;
-    if (opts.body !== undefined) {
+    let body: string | FormData | undefined;
+    if (opts.form) {
+      body = opts.form;
+    } else if (opts.body !== undefined) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(opts.body);
     }
@@ -193,9 +206,9 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     throw new ApiError(0, fallbackMessage(0));
   }
 
-  const env = (res.json && typeof res.json === 'object' ? res.json : {}) as Envelope<T> & { error_code?: string };
+  const env = (res.json && typeof res.json === 'object' ? res.json : {}) as FullEnvelope<T> & { error_code?: string };
   if (res.status >= 200 && res.status < 300 && env.success !== false) {
-    return env.data as T;
+    return env;
   }
   // The ProGlobal workspace is not live yet: the API answers 404 "Unknown workspace.".
   if (env.message === 'Unknown workspace.') {
@@ -250,7 +263,7 @@ export const api = {
     request<unknown>(`public/orders/packages/${id}/ensure-invoice-email`, { auth: false }),
 
   // Account (routes/api/v1/user.php)
-  profile: () => request<{ user: ApiUser }>('user/profile'),
+  profile: () => request<ProfileResponse>('user/profile'),
   subscriptions: () => request<SubscriptionsResponse>('user/subscriptions', { query: { per_page: 50 } }),
   orders: () => request<OrdersResponse>('user/orders', { query: { type: 'packages', per_page: 50 } }),
   order: (id: string | number) => request<PackageOrder>(`user/orders/packages/${id}`),

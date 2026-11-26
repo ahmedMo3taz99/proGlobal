@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../lib/api';
@@ -16,7 +16,7 @@ import { Arrow } from '../../components/ui';
  * (The API's own /invoice/{slug} page needs the order's invoice_slug, which the
  * user endpoints do not expose.)
  */
-export default function InvoicePage() {
+export default function InvoicePage({ embedded = false }: { embedded?: boolean }) {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const lang: Lang = i18n.language === 'ar' ? 'ar' : 'en';
@@ -42,11 +42,15 @@ export default function InvoicePage() {
   const label = 'text-[11px] uppercase tracking-[0.18em] rtl:tracking-normal text-lavender print:text-black/50';
   const rule = 'border-line print:border-black/15';
 
-  return (
-    <PageShell width="max-w-3xl">
+  const wrap = (children: ReactNode) => (embedded
+    ? <div className="max-w-3xl mx-auto">{children}</div>
+    : <PageShell width="max-w-3xl">{children}</PageShell>);
+
+  return wrap(
+    <>
       <div className="flex items-center justify-between gap-3 mb-8 print:hidden">
-        <Link to="/account" className="inline-flex items-center gap-2 text-xs text-muted hover:text-ink transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
-          <Arrow className="rotate-180" /> {t('account.back')}
+        <Link to={embedded && id ? `/dashboard/orders/${id}` : '/dashboard/orders'} className="inline-flex items-center gap-2 text-xs text-muted hover:text-ink transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
+          <Arrow className="rotate-180" /> {embedded ? t('dashboard.orders.detail_title') : t('account.back')}
         </Link>
         {order && isPaid(order.payment_status) && <Button variant="outline" size="sm" onClick={() => window.print()}>{t('account.print')}</Button>}
       </div>
@@ -93,7 +97,7 @@ export default function InvoicePage() {
             </thead>
             <tbody>
               <tr className={`border-t ${rule}`}>
-                <td className="py-4 text-ink print:text-black">{item}</td>
+                <td className="py-4 text-ink print:text-black"><bdi>{item}</bdi></td>
                 <td className="py-4 text-end text-ink print:text-black"><bdi dir="ltr">{money(order.original_price || order.price)}</bdi></td>
               </tr>
             </tbody>
@@ -113,6 +117,6 @@ export default function InvoicePage() {
           <p className="text-[11px] text-muted/70 print:text-black/50 mt-12 leading-relaxed">{t('footer.disclaimer')}</p>
         </article>
       )}
-    </PageShell>
+    </>,
   );
 }
