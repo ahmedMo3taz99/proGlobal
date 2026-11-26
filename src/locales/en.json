@@ -338,5 +338,12 @@
     "item": "Item",
     "method": "Paid by",
     "invoice_after_payment": "The invoice will be available once the payment is completed."
+  },
+  "home_bots": {
+    "label": "Our Bots",
+    "heading": "Three bots. Gold and forex, on autopilot.",
+    "sub": "Pick the strategy that fits how you trade — each bot runs 24/5 on MT4 & MT5 with built-in risk management.",
+    "view": "View bot",
+    "compare": "Compare all bots"
   }
 }

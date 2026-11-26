@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import ParticleGlobe from '../components/ParticleGlobe';
 import LangToggle from '../components/LangToggle';
@@ -95,6 +96,10 @@ export default function HeroSection({ onOpenModal }: Props) {
 
         {/* Desktop links */}
         <div className="hidden md:flex items-center gap-8">
+          <Link to="/bots"
+            className="font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider uppercase transition-colors duration-300 cursor-pointer">
+            {t('nav.products')}
+          </Link>
           {navLinks.map(({ key, id }) => (
             <span key={key} onClick={() => scrollTo(id)}
               className="font-body text-xs text-[#F0F0FF]/50 hover:text-[#9333EA] tracking-wider uppercase transition-colors duration-300 cursor-pointer">
@@ -128,15 +133,21 @@ export default function HeroSection({ onOpenModal }: Props) {
             className="fixed inset-0 z-40 bg-[#030303]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-8 md:hidden"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}>
+            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3 }}>
+              <Link to="/bots" onClick={() => setMenuOpen(false)}
+                className="font-display font-bold text-2xl text-[#F0F0FF]/70 hover:text-[#9333EA] transition-colors cursor-pointer">
+                {t('nav.products')}
+              </Link>
+            </motion.div>
             {navLinks.map(({ key, id }, i) => (
               <motion.span key={key} onClick={() => { scrollTo(id); setMenuOpen(false); }}
                 initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: i * 0.06, duration: 0.3 }}
+                transition={{ delay: (i + 1) * 0.06, duration: 0.3 }}
                 className="font-display font-bold text-2xl text-[#F0F0FF]/70 hover:text-[#9333EA] transition-colors cursor-pointer">
                 {t(`nav.${key}`)}
               </motion.span>
             ))}
-            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: navLinks.length * 0.06, duration: 0.3 }}>
+            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: (navLinks.length + 1) * 0.06, duration: 0.3 }}>
               <AccountButton large onNavigate={() => setMenuOpen(false)} />
             </motion.div>
             <motion.button onClick={() => { onOpenModal(); setMenuOpen(false); }}
@@ -178,7 +189,7 @@ export default function HeroSection({ onOpenModal }: Props) {
               className="bg-[#9333EA] text-[#030303] font-body font-semibold text-xs px-5 py-3 sm:text-sm sm:px-7 sm:py-3.5 w-full sm:w-auto rounded-full hover:bg-[#F0F0FF] transition-all duration-300 tracking-wide cursor-pointer">
               {t('hero.cta_primary')}
             </button>
-            <button onClick={() => scrollTo('tools')}
+            <button onClick={() => scrollTo('bots')}
               className="border border-[#1A1A2E] text-[#F0F0FF]/60 font-body text-xs px-5 py-3 sm:text-sm sm:px-7 sm:py-3.5 w-full sm:w-auto rounded-full hover:border-[#9333EA]/50 hover:text-[#F0F0FF] transition-all duration-300 cursor-pointer">
               {t('hero.cta_secondary')}
             </button>

@@ -9,6 +9,7 @@ import LangToggle from './components/LangToggle';
 import Logo from './components/Logo';
 import HeroSection from './sections/HeroSection';
 import StatsSection from './sections/StatsSection';
+import BotsSection from './sections/BotsSection';
 import ServicesSection from './sections/ServicesSection';
 import ToolsSection from './sections/ToolsSection';
 import PlatformsSection from './sections/PlatformsSection';
@@ -37,6 +38,7 @@ function HomePage({ onOpenModal }: { onOpenModal: () => void }) {
     <>
       <HeroSection onOpenModal={onOpenModal} />
       <StatsSection />
+      <BotsSection onOpenModal={onOpenModal} />
       <ServicesSection onOpenModal={onOpenModal} />
       <ToolsSection />
       <PlatformsSection />
