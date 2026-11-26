@@ -3,7 +3,7 @@ import { date } from '../../lib/format';
 import type { Lang, UserFile } from '../../lib/types';
 import { Icon, type IconName } from './icons';
 import { useFiles } from './model';
-import { errorMessage } from './resource';
+import { errorMessage } from '../../lib/accountCache';
 import { EmptyState, ErrorState, LoadingBlock, PageHeader, Panel } from './parts';
 
 const TYPE_ICON: Record<string, IconName> = { image: 'camera', document: 'file', video: 'spark', audio: 'bell' };
@@ -26,10 +26,10 @@ export default function FilesPage() {
           : list.length === 0 ? <EmptyState icon="folder" title={t('dashboard.files.empty_title')} body={t('dashboard.files.empty_body')} />
           : (
             <ul className="divide-y divide-line">
-              {list.map(f => {
+              {list.map((f, i) => {
                 const url = safeUrl(f.url);
                 return (
-                  <li key={f.id} className="flex items-center gap-3 px-3 py-3.5">
+                  <li key={`${f.id}-${i}`} className="flex items-center gap-3 px-3 py-3.5">
                     <span className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 text-lavender flex items-center justify-center shrink-0">
                       <Icon name={TYPE_ICON[f.file_type ?? ''] ?? 'file'} size={18} />
                     </span>

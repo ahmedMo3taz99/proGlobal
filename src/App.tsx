@@ -59,7 +59,7 @@ function signup(element: JSX.Element): JSX.Element {
 /** Invoice links in older e-mails point at /account/orders/:id/invoice. */
 function LegacyInvoiceRedirect() {
   const { id } = useParams<{ id: string }>();
-  return <Navigate to={`/dashboard/orders/${id ?? ''}/invoice`} replace />;
+  return <Navigate to={id && /^[1-9]\d{0,18}$/.test(id) ? `/dashboard/orders/${id}/invoice` : '/dashboard/orders'} replace />;
 }
 
 function LegacyBotRedirect() {

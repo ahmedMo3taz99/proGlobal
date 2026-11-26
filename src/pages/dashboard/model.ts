@@ -4,17 +4,17 @@
 import { api } from '../../lib/api';
 import { accountApi } from '../../lib/accountApi';
 import { findPackage, type Catalog } from '../../lib/catalog';
-import { localized, monthsOf, planKeyOf, toNumber } from '../../lib/format';
+import { localized, monthsOf, parseApiDate, planKeyOf, toNumber } from '../../lib/format';
 import { isFailed, isPaid } from '../../lib/store';
 import { PRODUCTS, type Product } from '../../data/products';
 import type { ApiNotification, Lang, PackageOrder, SubscriptionsResponse } from '../../lib/types';
-import { useResource } from './resource';
+import { ACCOUNT_KEYS, useResource } from '../../lib/accountCache';
 
 const DAY = 86_400_000;
 
 // ---------------------------------------------------------------- shared reads
 
-export const KEYS = { profile: 'profile', subs: 'subs', orders: 'orders', unread: 'unread', notifications: 'notifications', files: 'files' } as const;
+export const KEYS = ACCOUNT_KEYS;
 
 export const useProfile = () => useResource(KEYS.profile, () => api.profile().then(r => r.user));
 export const useSubscriptions = () => useResource(KEYS.subs, api.subscriptions);
@@ -34,10 +34,8 @@ export const useNotifications = () => useResource<NotificationPage>(KEYS.notific
 
 // ---------------------------------------------------------------- dates
 
-export function parseDate(v: string | null | undefined): number {
-  if (!v) return NaN;
-  return new Date(v.includes('T') || v.includes('Z') ? v : v.replace(' ', 'T')).getTime();
-}
+/** API dates; zone-less "Y-m-d H:i:s" values are UTC (see parseApiDate). */
+export const parseDate = parseApiDate;
 
 export function daysLeft(end: string | null | undefined): number | null {
   const e = parseDate(end);

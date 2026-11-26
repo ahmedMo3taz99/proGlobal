@@ -10,7 +10,7 @@ import { date, money } from '../../lib/format';
 import type { Lang, Subscription } from '../../lib/types';
 import { Icon } from './icons';
 import { describePackage, orderDate, subRows, useOrders, useSubscriptions, type SubRow } from './model';
-import { errorMessage } from './resource';
+import { errorMessage } from '../../lib/accountCache';
 import { BrowseCta, DaysRing, Detail, Drawer, EmptyState, ErrorState, FilterChips, LoadingBlock, PageHeader, Panel, PeriodBar } from './parts';
 import SubscriptionCard, { SubscriptionCardSkeleton } from './SubscriptionCard';
 

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
-import { date, money } from '../../lib/format';
+import { date, isNumericId, money } from '../../lib/format';
 import { isPaid } from '../../lib/store';
 import type { Lang, PackageOrder } from '../../lib/types';
 import { CONTACT_EMAIL } from '../../config/contact';
@@ -26,7 +26,7 @@ export default function InvoicePage({ embedded = false }: { embedded?: boolean }
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!id) return;
+    if (!isNumericId(id)) { setError(t('dashboard.orders.not_found', { defaultValue: t('common.err_generic') })); return; }
     api.order(id).then(setOrder).catch(err => setError(err instanceof ApiError ? err.message : t('common.err_generic')));
   }, [id, t]);
 

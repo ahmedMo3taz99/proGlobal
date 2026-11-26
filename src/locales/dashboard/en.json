@@ -146,8 +146,7 @@
     "personal_sub": "Used on your invoices and to contact you about your bots.",
     "name": "Full name",
     "email": "Email",
-    "phone": "Phone (with country code)",
-    "phone_hint": "International format, e.g. +966 5X XXX XXXX. You sign in with this number.",
+    "phone": "Phone",
     "save": "Save changes",
     "saved": "Your profile has been updated.",
     "no_changes": "Nothing to save — no field was changed.",
@@ -181,7 +180,9 @@
     "email_status": "Email",
     "verified": "Verified",
     "not_verified": "Not verified",
-    "account_id": "Account number"
+    "account_id": "Account number",
+    "phone_locked": "To change your phone number, contact support —",
+    "phone_locked_cta": "Support"
   },
   "notifications": {
     "title": "Notifications",

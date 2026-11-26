@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, getToken, onTokenChange, setToken } from './api';
+import { api, getToken, onTokenChange, setToken, tokenChangedElsewhere } from './api';
 import type { ApiUser, AuthResult } from './types';
 
 const USER_KEY = 'pg_user';
@@ -43,7 +43,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Other tabs.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === 'pg_token') { setTok(e.newValue); if (!e.newValue) setUserState(null); }
+      if (e.key !== 'pg_token' || e.newValue === e.oldValue) return;
+      // Another tab signed in / out / as someone else: drop cached account data too.
+      tokenChangedElsewhere(e.newValue);
+      setTok(e.newValue);
+      setUserState(e.newValue ? readUser() : null);
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);

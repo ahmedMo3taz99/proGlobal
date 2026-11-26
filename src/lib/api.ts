@@ -20,7 +20,8 @@ const TOKEN_KEY = 'pg_token';
 
 // ---------------------------------------------------------------- token store
 
-type Listener = (token: string | null) => void;
+/** source 'storage' = the token was changed by another tab. */
+type Listener = (token: string | null, source?: 'storage') => void;
 const listeners = new Set<Listener>();
 
 export function getToken(): string | null {
@@ -33,6 +34,11 @@ export function setToken(token: string | null): void {
     else localStorage.removeItem(TOKEN_KEY);
   } catch { /* storage blocked: session-only sign-in */ }
   listeners.forEach(l => l(token));
+}
+
+/** Another tab signed in, out or as someone else (storage event): tell listeners. */
+export function tokenChangedElsewhere(token: string | null): void {
+  listeners.forEach(l => l(token, 'storage'));
 }
 
 export function onTokenChange(l: Listener): () => void {
@@ -266,5 +272,5 @@ export const api = {
   profile: () => request<ProfileResponse>('user/profile'),
   subscriptions: () => request<SubscriptionsResponse>('user/subscriptions', { query: { per_page: 50 } }),
   orders: () => request<OrdersResponse>('user/orders', { query: { type: 'packages', per_page: 50 } }),
-  order: (id: string | number) => request<PackageOrder>(`user/orders/packages/${id}`),
+  order: (id: string | number) => request<PackageOrder>(`user/orders/packages/${encodeURIComponent(String(id))}`),
 };

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import BotImage from '../../components/BotImage';
+import BotThumb from '../../components/BotThumb';
 import { StatusPill } from '../../components/store/ui';
 import { useCatalog } from '../../lib/catalog';
 import { date, money } from '../../lib/format';
@@ -9,7 +9,7 @@ import { isPaid } from '../../lib/store';
 import type { Lang, PackageOrder } from '../../lib/types';
 import { Icon } from './icons';
 import { bucketOf, orderDate, orderInfo, useOrders, type OrderBucket } from './model';
-import { errorMessage } from './resource';
+import { errorMessage } from '../../lib/accountCache';
 import { BrowseCta, EmptyState, ErrorState, FilterChips, LoadingBlock, MethodLabel, PageHeader, Panel } from './parts';
 
 type Filter = 'all' | OrderBucket;
@@ -76,7 +76,7 @@ export default function OrdersPage() {
                             <td className="px-5 py-3.5">
                               <div className="flex items-center gap-3 min-w-0">
                                 {info.product
-                                  ? <BotImage product={info.product} ratio={false} sizes="48px" className="w-12 h-9 rounded-lg shrink-0 border border-line" />
+                                  ? <BotThumb product={info.product} className="w-12 h-9 rounded-lg shrink-0 border border-line" />
                                   : <span className="w-12 h-9 rounded-lg bg-primary/10 border border-line flex items-center justify-center text-lavender shrink-0"><Icon name="bot" size={16} /></span>}
                                 <div className="min-w-0">
                                   <Link to={`/dashboard/orders/${o.id}`} className="block text-ink font-medium truncate hover:text-lavender transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
@@ -112,7 +112,7 @@ export default function OrdersPage() {
                       <li key={o.id} className="pg-glow-card p-4">
                         <Link to={`/dashboard/orders/${o.id}`} className="flex items-start gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
                           {info.product
-                            ? <BotImage product={info.product} ratio={false} sizes="56px" className="w-14 h-11 rounded-lg shrink-0 border border-line" />
+                            ? <BotThumb product={info.product} className="w-14 h-11 rounded-lg shrink-0 border border-line" />
                             : <span className="w-14 h-11 rounded-lg bg-primary/10 border border-line flex items-center justify-center text-lavender shrink-0"><Icon name="bot" size={18} /></span>}
                           <span className="flex-1 min-w-0">
                             <span className="block text-sm text-ink font-medium truncate"><bdi>{name}</bdi></span>

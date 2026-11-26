@@ -83,6 +83,8 @@ export function detectCountryIso(): string {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (tz && TZ[tz]) return TZ[tz];
+    if (tz && /^America\/(Indiana|Kentucky|North_Dakota)\//.test(tz)) return 'US';
+    if (tz?.startsWith('Australia/')) return 'AU';
   } catch { /* old browser */ }
   return UAE;
 }
@@ -110,4 +112,42 @@ export function localDigits(local: string): string {
 /** "+966501234567" from a dial code and a local number. */
 export function toE164(dial: string, local: string): string {
   return `+${dial}${localDigits(local)}`;
+}
+
+// Countries that share a dial code: the one a bare "+code" means.
+const DIAL_DEFAULT: Record<string, string> = {
+  '1': 'US', '7': 'RU', '44': 'GB', '971': 'AE', '358': 'FI', '590': 'GP', '262': 'RE', '39': 'IT', '61': 'AU', '47': 'NO', '212': 'MA',
+};
+
+/** Country whose dial code is the longest prefix of an international number's digits ("971501234567" → AE). */
+export function countryForDigits(digits: string): Country | null {
+  let best: Country | null = null;
+  for (const c of COUNTRIES) {
+    if (!digits.startsWith(c.dial)) continue;
+    if (!best || c.dial.length > best.dial.length || (c.dial.length === best.dial.length && DIAL_DEFAULT[c.dial] === c.iso)) best = c;
+  }
+  return best;
+}
+
+/**
+ * Normalises what was typed or pasted into a phone field with a country picker.
+ * "+971 50 123 4567" / "00971501234567" → { country: AE, local: "501234567" }.
+ * A local number that repeats the selected country's code ("971501234567" with AE
+ * selected) loses it once. An incomplete code while typing ("+9") keeps its "+".
+ */
+export function splitInternational(raw: string, selected: Country): { country: Country | null; local: string } {
+  const trimmed = raw.trim();
+  const digits = trimmed.replace(/\D/g, '');
+  const intl = trimmed.startsWith('+') || trimmed.startsWith('00');
+  if (intl) {
+    const d = trimmed.startsWith('00') ? digits.slice(2) : digits;
+    // ITU dial codes are prefix-free, so the first full code typed is the country.
+    const c = d ? countryForDigits(d) : null;
+    if (c) return { country: c, local: d.slice(c.dial.length) };
+    return { country: null, local: `+${d}` };
+  }
+  if (digits.length > 10 && digits.startsWith(selected.dial)) {
+    return { country: null, local: digits.slice(selected.dial.length) };
+  }
+  return { country: null, local: raw };
 }

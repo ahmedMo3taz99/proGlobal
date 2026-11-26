@@ -1,5 +1,8 @@
 import type { Lang, PackageTime } from './types';
 
+/** Route ids must be plain positive integers ("12"), anything else is a not-found. */
+export const isNumericId = (v: string | null | undefined): v is string => !!v && /^[1-9]\d{0,18}$/.test(v);
+
 export function toNumber(v: unknown): number {
   const n = typeof v === 'number' ? v : parseFloat(String(v ?? ''));
   return Number.isFinite(n) ? n : 0;
@@ -16,10 +19,23 @@ export function ltr(s: string): string {
   return `\u2066${s}\u2069`;
 }
 
+/**
+ * Epoch ms for an API date. The API runs in UTC and sends "Y-m-d H:i:s" without a
+ * zone for some columns (user_packages.start_at/expire_at): read those as UTC.
+ * ISO strings with Z or ±hh:mm keep their zone; a bare "Y-m-d" is UTC in JS already.
+ */
+export function parseApiDate(v: string | null | undefined): number {
+  if (!v) return NaN;
+  const s = v.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s).getTime();
+  const iso = s.replace(' ', 'T');
+  return new Date(/(Z|[+-]\d{2}:?\d{2})$/i.test(iso) ? iso : `${iso}Z`).getTime();
+}
+
 export function date(v: string | null | undefined, lang: Lang): string {
-  if (!v) return '—';
-  const d = new Date(v.includes('T') || v.includes('Z') ? v : v.replace(' ', 'T'));
-  if (Number.isNaN(d.getTime())) return '—';
+  const t = parseApiDate(v);
+  if (Number.isNaN(t)) return '—';
+  const d = new Date(t);
   return d.toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
@@ -38,6 +54,7 @@ export function planKeyOf(time: PackageTime): 'monthly' | 'semi' | 'annual' | nu
 /** Localised plain-text value of a {ar,en} or string field. */
 export function localized(v: string | Record<string, string> | null | undefined, lang: Lang): string {
   if (!v) return '';
+  if (typeof v !== 'object' && typeof v !== 'string') return String(v);
   if (typeof v === 'string') {
     // user/subscriptions legacy rows carry the category name as a JSON string.
     if (v.trim().startsWith('{')) {
@@ -45,5 +62,7 @@ export function localized(v: string | Record<string, string> | null | undefined,
     }
     return v;
   }
-  return v[lang] ?? v.en ?? v.ar ?? '';
+  const out = v[lang] ?? v.en ?? v.ar;
+  // Never hand an object (nested translations, bad payloads) to React.
+  return typeof out === 'string' ? out : '';
 }

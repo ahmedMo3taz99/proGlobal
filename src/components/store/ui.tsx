@@ -3,7 +3,7 @@
 // pill buttons, .pg-field inputs. No animation library: entrances are CSS (.pg-rise).
 import { forwardRef, useId, useState, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Country } from '../../data/countries';
+import { splitInternational, type Country } from '../../data/countries';
 import { useCountryPicker } from './CountryPicker';
 import { isFailed, isPaid } from '../../lib/store';
 import { Beams, Frame } from '../ui';
@@ -163,7 +163,13 @@ export function PhoneField({ label, country, onCountry, value, onChange, onBlur,
       <div dir="ltr" className={`pg-field-wrap ${error ? 'is-error' : ''}`}>
         {picker.button}
         <input id={id} type="tel" inputMode="tel" autoComplete="tel-national" required={required} disabled={disabled}
-          value={value} onChange={e => onChange(e.target.value.replace(/[^\d\s-]/g, '').slice(0, 18))} onBlur={onBlur}
+          value={value} onChange={e => {
+            // A full international number ("+971 50…", "00971…") picks its country and keeps the rest.
+            const r = splitInternational(e.target.value, country);
+            if (r.country && r.country.iso !== country.iso) onCountry(r.country);
+            const keepPlus = r.local.startsWith('+');
+            onChange((keepPlus ? '+' : '') + r.local.replace(/[^\d\s-]/g, '').slice(0, 18));
+          }} onBlur={onBlur}
           placeholder={country.iso === 'AE' ? '50 123 4567' : ''}
           aria-invalid={error ? true : undefined} aria-describedby={error ? msgId : undefined}
           className="flex-1 min-w-0 bg-transparent px-3.5 py-3 text-ink text-base sm:text-sm focus:outline-none" />

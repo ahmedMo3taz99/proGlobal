@@ -5,8 +5,8 @@ import { localized } from '../../lib/format';
 import type { ApiNotification, Lang } from '../../lib/types';
 import { Alert } from '../../components/store/ui';
 import { Icon } from './icons';
-import { KEYS, fetchNotifications, relativeTime, useNotifications, useUnread, type NotificationPage } from './model';
-import { errorMessage, invalidate, mutate } from './resource';
+import { KEYS, NOTIFICATIONS_PER_PAGE, fetchNotifications, relativeTime, useNotifications, useUnread, type NotificationPage } from './model';
+import { errorMessage, invalidate, mutate } from '../../lib/accountCache';
 import { EmptyState, ErrorState, FilterChips, LoadingBlock, NotificationIcon, PageHeader, Panel, useFlash } from './parts';
 
 type Filter = 'all' | 'unread';
@@ -27,7 +27,7 @@ export default function NotificationsPage() {
 
   const items = notes.data?.items ?? [];
   const shown = filter === 'unread' ? items.filter(n => !n.read) : items;
-  const hasMore = !!notes.data && notes.data.page < notes.data.lastPage;
+  const hasMore = !!notes.data && notes.data.items.length < notes.data.total;
 
   const run = async (key: string, fn: () => Promise<unknown>, optimistic: () => void, rollback: () => void) => {
     setBusy(key); setError('');
@@ -59,7 +59,10 @@ export default function NotificationsPage() {
     if (!notes.data) return;
     setMore(true);
     try {
-      const next = await fetchNotifications(notes.data.page + 1);
+      // Deletes shift the server's pages: ask for the page that follows what we hold
+      // (possibly overlapping) and drop duplicates by id.
+      const nextPage = Math.floor(notes.data.items.length / NOTIFICATIONS_PER_PAGE) + 1;
+      const next = await fetchNotifications(nextPage);
       mutate<NotificationPage>(KEYS.notifications, prev => prev && ({
         ...next, items: [...prev.items, ...next.items.filter(n => !prev.items.some(p => p.id === n.id))],
       }));

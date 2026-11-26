@@ -56,8 +56,8 @@ export interface ApiUser {
 /** GET user/profile → data (chatbot_* fields belong to another product and are ignored). */
 export interface ProfileResponse { user: ApiUser }
 
-/** PUT user/profile — every field is optional ("sometimes"). */
-export interface ProfileUpdate { name?: string; email?: string; phone?: string | null }
+/** PUT user/profile — every field is optional ("sometimes"). The phone is never sent: it is the sign-in key, changed via support. */
+export interface ProfileUpdate { name?: string; email?: string }
 
 /** POST user/profile/avatar → data */
 export interface AvatarResult { avatar: string | null; user: ApiUser }

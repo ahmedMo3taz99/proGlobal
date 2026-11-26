@@ -16,7 +16,7 @@ export const accountApi = {
     return request<AvatarResult>('user/profile/avatar', { method: 'POST', form });
   },
   /** Only package_subscriptions rows (not user_packages) can be fetched one by one. */
-  subscription: (id: string | number) => request<Subscription>(`user/subscriptions/${id}`),
+  subscription: (id: string | number) => request<Subscription>(`user/subscriptions/${encodeURIComponent(String(id))}`),
   files: () => request<FilesResponse>('user/files', { query: { per_page: 50 } }),
 
   // Notifications: data is the array itself, pagination is in the sibling `meta`.

@@ -5,19 +5,20 @@ import { Alert, StatusPill } from '../../components/store/ui';
 import { PillButton } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { useCatalog } from '../../lib/catalog';
-import { date, money, toNumber } from '../../lib/format';
+import { date, isNumericId, money, toNumber } from '../../lib/format';
 import { isFailed, isPaid } from '../../lib/store';
 import type { Lang } from '../../lib/types';
 import { Icon } from './icons';
 import { orderDate, orderInfo } from './model';
-import { errorMessage, useResource } from './resource';
+import { errorMessage, orderKey, useResource } from '../../lib/accountCache';
 import { Detail, EmptyState, ErrorState, MethodLabel, Panel, Skeleton } from './parts';
 
 export default function OrderDetailPage() {
   const { id = '' } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const lang: Lang = i18n.language === 'ar' ? 'ar' : 'en';
-  const order = useResource(`order:${id}`, () => api.order(id));
+  const valid = isNumericId(id);
+  const order = useResource(orderKey(valid ? id : 'invalid'), () => (valid ? api.order(id) : Promise.reject(new ApiError(404, t('dashboard.orders.not_found')))));
   const catalog = useCatalog();
   const bots = catalog.status === 'ready' ? catalog.bots : null;
 

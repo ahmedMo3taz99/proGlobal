@@ -22,16 +22,16 @@ export default function SubscriptionCard({ row, bots, onDetails, detailsHref }: 
 
   return (
     <article className={`pg-glow-card overflow-hidden flex flex-col ${row.active ? '' : 'opacity-80'}`}>
-      <div className="relative h-32 sm:h-36">
+      <div className="relative aspect-[16/10]">
         {info.product
           ? <div className={`absolute inset-0 ${row.active ? '' : 'grayscale-[0.6]'}`}><BotImage product={info.product} ratio={false} className="h-full w-full" sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw" /></div>
           : <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_42%,rgb(125_36_241/0.22),transparent_72%),#0B0912]" aria-hidden="true" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-card to-transparent" aria-hidden="true" />
         <div className="absolute top-3 start-3"><StatusPill status={row.active ? 'active' : 'expired'} /></div>
         {!info.product && <div className="absolute inset-0 flex items-center justify-center text-lavender/50" aria-hidden="true"><Icon name="bot" size={40} /></div>}
       </div>
 
-      <div className="relative -mt-8 px-5 pb-5 flex-1 flex flex-col">
+      <div className="relative -mt-6 px-5 pb-5 flex-1 flex flex-col">
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0 pb-1">
             <h3 className="text-lg font-medium text-ink leading-tight truncate"><bdi>{name}</bdi></h3>
@@ -71,7 +71,7 @@ export default function SubscriptionCard({ row, bots, onDetails, detailsHref }: 
 export function SubscriptionCardSkeleton() {
   return (
     <div className="pg-glow-card overflow-hidden" aria-hidden="true">
-      <span className="pg-skeleton block h-32 sm:h-36 !rounded-none" />
+      <span className="pg-skeleton block aspect-[16/10] !rounded-none" />
       <div className="p-5 flex flex-col gap-3">
         <span className="pg-skeleton block h-4 w-1/2 rounded-lg" />
         <span className="pg-skeleton block h-3 w-1/4 rounded-lg" />

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, Field, PasswordField, PhoneField } from '../../components/store/ui';
-import { COUNTRIES, defaultCountry, detectCountryIso, localDigits, toE164, type Country } from '../../data/countries';
+import { Link } from 'react-router-dom';
+import { Alert, Button, Field, PasswordField } from '../../components/store/ui';
 import { ApiError } from '../../lib/api';
 import { accountApi } from '../../lib/accountApi';
 import { useAuth } from '../../lib/auth';
@@ -9,7 +9,7 @@ import { date } from '../../lib/format';
 import type { ApiUser, Lang, ProfileUpdate } from '../../lib/types';
 import { Icon } from './icons';
 import { KEYS, useProfile } from './model';
-import { errorMessage, mutate } from './resource';
+import { errorMessage, mutate } from '../../lib/accountCache';
 import { Avatar, Detail, ErrorState, PageHeader, Panel, Skeleton, useFlash } from './parts';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -18,19 +18,6 @@ const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const AVATAR_MAX = 5 * 1024 * 1024;
 
 const isGuestEmail = (e: string | null | undefined) => !!e && e.endsWith('@guest.temp');
-
-/** "+966501234567" → Saudi Arabia + "501234567" (longest matching dial code; the visitor's own country wins ties). */
-function splitPhone(phone: string | null | undefined): { country: Country; local: string } {
-  const digits = (phone ?? '').replace(/\D/g, '');
-  if (!digits || !(phone ?? '').trim().startsWith('+')) return { country: defaultCountry(), local: phone ? localDigits(phone) : '' };
-  const home = detectCountryIso();
-  let best: Country | null = null;
-  for (const c of COUNTRIES) {
-    if (!digits.startsWith(c.dial)) continue;
-    if (!best || c.dial.length > best.dial.length || (c.dial.length === best.dial.length && c.iso === home)) best = c;
-  }
-  return best ? { country: best, local: digits.slice(best.dial.length) } : { country: defaultCountry(), local: digits };
-}
 
 function useSaveUser() {
   const { setUser } = useAuth();
@@ -50,14 +37,14 @@ export default function ProfilePage() {
     <>
       <PageHeader title={t('dashboard.profile.title')} sub={t('dashboard.profile.sub')} />
       {profile.loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6" role="status" aria-label={t('dashboard.common.loading')}>
+        <div className="grid grid-cols-1 xl:grid-cols-[320px_1fr] gap-6" role="status" aria-label={t('dashboard.common.loading')}>
           <Skeleton className="h-80 !rounded-card" /><Skeleton className="h-96 !rounded-card" />
         </div>
       ) : profile.error || !me ? (
         <Panel><ErrorState message={errorMessage(profile.error, '')} onRetry={profile.reload} /></Panel>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-start">
-          <div className="flex flex-col gap-6 lg:sticky lg:top-24">
+        <div className="grid grid-cols-1 xl:grid-cols-[320px_minmax(0,1fr)] gap-6 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6 items-start xl:sticky xl:top-24">
             <IdentityCard me={me} />
             <Panel title={t('dashboard.profile.account_info')} bodyClass="px-5 sm:px-6 pb-4 pt-2">
               <dl>
@@ -158,11 +145,8 @@ function IdentityCard({ me }: { me: ApiUser }) {
 function PersonalForm({ me }: { me: ApiUser }) {
   const { t } = useTranslation();
   const save = useSaveUser();
-  const initialPhone = splitPhone(me.phone);
   const [name, setName] = useState(me.name ?? '');
   const [email, setEmail] = useState(isGuestEmail(me.email) ? '' : me.email ?? '');
-  const [country, setCountry] = useState<Country>(initialPhone.country);
-  const [phone, setPhone] = useState(initialPhone.local);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -175,21 +159,17 @@ function PersonalForm({ me }: { me: ApiUser }) {
     const e: Record<string, string> = {};
     const n = name.trim();
     const em = email.trim().toLowerCase();
-    const digits = localDigits(phone);
     if (!n) e.name = t('dashboard.profile.err_required');
     if (em && !EMAIL_RE.test(em)) e.email = t('dashboard.profile.err_email');
     if (!em && me.email && !isGuestEmail(me.email)) e.email = t('dashboard.profile.err_required');
-    if (!digits) e.phone = t('dashboard.profile.err_required');
-    else if (digits.length < 6 || digits.length > 14) e.phone = t('dashboard.profile.err_phone');
     setErrors(e);
     if (Object.keys(e).length) return;
 
-    // Only send what changed ("sometimes" rules on the API).
+    // Only send what changed ("sometimes" rules on the API). The phone is the
+    // account's sign-in key and is changed through support, so it is never sent.
     const body: ProfileUpdate = {};
     if (n !== me.name) body.name = n;
     if (em && em !== (me.email ?? '').toLowerCase()) body.email = em;
-    const e164 = toE164(country.dial, phone);
-    if (e164 !== (me.phone ?? '')) body.phone = e164;
     if (!Object.keys(body).length) { setOk(t('dashboard.profile.no_changes')); return; }
 
     setBusy(true);
@@ -208,21 +188,29 @@ function PersonalForm({ me }: { me: ApiUser }) {
   return (
     <Panel title={t('dashboard.profile.personal')}>
       <p className="text-xs text-muted -mt-2 mb-5">{t('dashboard.profile.personal_sub')}</p>
-      <form onSubmit={submit} noValidate className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 2xl:grid-cols-2 gap-5">
         <Field label={t('dashboard.profile.name')} value={name} onChange={e => setName(e.target.value)} autoComplete="name" maxLength={255}
-          required error={errors.name} className="md:col-span-2" />
+          required error={errors.name} className="2xl:col-span-2" />
         <Field label={t('dashboard.profile.email')} type="email" dir="ltr" value={email} onChange={e => setEmail(e.target.value)}
           autoComplete="email" inputMode="email" maxLength={255} error={errors.email} />
         <div>
-          <PhoneField label={t('dashboard.profile.phone')} country={country} onCountry={setCountry} value={phone} onChange={setPhone}
-            error={errors.phone} required />
-          {!errors.phone && <p className="mt-1.5 text-xs text-muted/80">{t('dashboard.profile.phone_hint')}</p>}
+          <p className="pg-label" id="profile-phone-label">{t('dashboard.profile.phone')}</p>
+          <div className="pg-field flex items-center gap-2 !cursor-default opacity-80" aria-labelledby="profile-phone-label" role="group">
+            <Icon name="lock" size={15} className="text-muted shrink-0" />
+            <bdi dir="ltr" className="text-ink/90 truncate">{me.phone || '—'}</bdi>
+          </div>
+          <p className="mt-1.5 text-xs text-muted/80">
+            {t('dashboard.profile.phone_locked')}{' '}
+            <Link to="/dashboard/support" className="text-lavender hover:text-ink underline-offset-4 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender/60">
+              {t('dashboard.profile.phone_locked_cta')}
+            </Link>
+          </p>
         </div>
-        <div className="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center gap-3" aria-live="polite">
+        <div className="2xl:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center gap-3" aria-live="polite">
           <Button type="submit" loading={busy}>{t('dashboard.profile.save')}</Button>
           {ok && <p className="text-sm text-success inline-flex items-center gap-1.5"><Icon name="check" size={16} />{ok}</p>}
         </div>
-        {formError && <div className="md:col-span-2"><Alert>{formError}</Alert></div>}
+        {formError && <div className="2xl:col-span-2"><Alert>{formError}</Alert></div>}
       </form>
     </Panel>
   );
@@ -309,18 +297,18 @@ function PasswordForm() {
   return (
     <Panel title={t('dashboard.profile.password')}>
       <p className="text-xs text-muted -mt-2 mb-5">{t('dashboard.profile.password_sub')}</p>
-      <form onSubmit={submit} noValidate className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 2xl:grid-cols-2 gap-5">
         <PasswordField label={t('dashboard.profile.old_password')} value={oldP} onChange={e => setOldP(e.target.value)}
-          autoComplete="current-password" error={errors.old_password} className="md:col-span-2" />
+          autoComplete="current-password" error={errors.old_password} className="2xl:col-span-2" />
         <PasswordField label={t('dashboard.profile.new_password')} value={newP} onChange={e => setNewP(e.target.value)}
           autoComplete="new-password" error={errors.new_password} />
         <PasswordField label={t('dashboard.profile.confirm_password')} value={confirm} onChange={e => setConfirm(e.target.value)}
           autoComplete="new-password" error={errors.new_password_confirmation} />
-        <div className="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center gap-3" aria-live="polite">
+        <div className="2xl:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center gap-3" aria-live="polite">
           <Button type="submit" variant="outline" loading={busy}><Icon name="lock" size={16} />{t('dashboard.profile.password_save')}</Button>
           {ok && <p className="text-sm text-success inline-flex items-center gap-1.5"><Icon name="check" size={16} />{ok}</p>}
         </div>
-        {formError && <div className="md:col-span-2"><Alert>{formError}</Alert></div>}
+        {formError && <div className="2xl:col-span-2"><Alert>{formError}</Alert></div>}
       </form>
     </Panel>
   );

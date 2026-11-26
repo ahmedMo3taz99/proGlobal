@@ -110,6 +110,9 @@ Standalone app shell (no site header/footer; `App.tsx` `APP_PATHS`), lazy chunk 
   (remaining share of the period, turns danger at ≤7 days), `PeriodBar`, `Avatar`, `Skeleton`/`LoadingBlock`
   (shimmer), `EmptyState` (with `BrowseCta` → /bots), `ErrorState` (retry), `FilterChips` (aria-pressed pills),
   `Drawer` (slides from the inline end, focus trap, Escape), `Detail`, `NotificationIcon`, `MethodLabel`.
-- Data: `resource.ts` is a tiny shared cache (`useResource`, `mutate`, `invalidate`) so sections share one fetch;
+- Data: `src/lib/accountCache.ts` is a tiny shared stale-while-revalidate cache (`useResource`, `mutate`,
+  `invalidate`; refetch on mount after 30 s; checkout / payment callback invalidate orders + subscriptions);
   `model.ts` normalises subscriptions (user_packages + package_subscriptions), names bots via the catalog.
   Dashboard-only endpoints live in `src/lib/accountApi.ts` so they stay out of the home entry.
+- Lists and tables use `BotThumb` (eager 800w shot, no fade); cards use `BotImage`. The profile phone is
+  read-only (it is the sign-in key; changes go through support). API dates without a zone are UTC (`parseApiDate`).

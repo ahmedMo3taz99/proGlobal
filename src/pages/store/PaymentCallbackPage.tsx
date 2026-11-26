@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { lastOrder } from '../../lib/checkout';
+import { ACCOUNT_KEYS, invalidate, orderKey } from '../../lib/accountCache';
 import { localized, money } from '../../lib/format';
 import { isFailed, isPaid } from '../../lib/store';
 import type { OrderStatus } from '../../lib/types';
@@ -84,6 +85,11 @@ export default function PaymentCallbackPage() {
     }, POLL_MS);
     return () => window.clearInterval(id);
   }, [orderId, fetchStatus, round]);
+
+  // Settled: the dashboard's cached orders / subscriptions are out of date now.
+  useEffect(() => {
+    if ((view === 'success' || view === 'failure') && orderId) invalidate(ACCOUNT_KEYS.orders, ACCOUNT_KEYS.subs, orderKey(orderId));
+  }, [view, orderId]);
 
   useEffect(() => {
     if (view === 'success' && orderId && !invoiceAsked.current) {

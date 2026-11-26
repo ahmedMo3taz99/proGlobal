@@ -1,3 +1,4 @@
+import { ACCOUNT_KEYS, invalidate, orderKey } from './accountCache';
 import { clearClaim } from './offer';
 import type { CreatedOrder } from './types';
 import { toNumber } from './format';
@@ -74,6 +75,8 @@ const CRYPTO_KEY = (orderId: number | string) => `pg_crypto_${orderId}`;
 export function rememberOrder(id: number) {
   try { sessionStorage.setItem(LAST_ORDER, String(id)); } catch { /* ignore */ }
   clearClaim();
+  // The dashboard must show the new order (and, once paid, the subscription) without a reload.
+  invalidate(ACCOUNT_KEYS.orders, ACCOUNT_KEYS.subs, orderKey(id));
 }
 export function lastOrder(): string | null { try { return sessionStorage.getItem(LAST_ORDER); } catch { return null; } }
 

@@ -11,7 +11,7 @@ import {
   describePackage, orderDate, orderInfo, orderTotals, relativeTime, subRows,
   useNotifications, useOrders, useProfile, useSubscriptions,
 } from './model';
-import { errorMessage } from './resource';
+import { errorMessage } from '../../lib/accountCache';
 import { Avatar, BrowseCta, DaysRing, EmptyState, ErrorState, Kpi, LoadingBlock, NotificationIcon, Panel, PanelLink, Skeleton } from './parts';
 import SubscriptionCard, { SubscriptionCardSkeleton } from './SubscriptionCard';
 
@@ -51,12 +51,12 @@ export default function OverviewPage() {
       <section className="pg-glow-card overflow-hidden pg-rise" aria-labelledby="dash-hello">
         <div className="absolute inset-0 pg-violet-wash opacity-90" aria-hidden="true" />
         <div className="absolute -bottom-24 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[140%] h-40 rounded-[50%] border-t border-lavender/40 shadow-[0_-18px_60px_-12px_rgba(165,124,251,0.55)]" aria-hidden="true" />
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6 p-5 sm:p-7 lg:p-8">
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+        <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-6 p-5 sm:p-7 lg:p-8">
+          <div className="flex items-center gap-4 sm:gap-5 min-w-0 flex-1">
             <Avatar name={me?.name} src={me?.avatar} size={64} className="sm:!w-[76px] sm:!h-[76px]" />
             <div className="min-w-0">
               <p className="text-xs text-lavender uppercase tracking-[0.18em] rtl:tracking-normal mb-1.5">{t('dashboard.overview.eyebrow')}</p>
-              <h1 id="dash-hello" className="pg-display text-2xl sm:text-3xl lg:text-[2.4rem] text-ink truncate">
+              <h1 id="dash-hello" className="pg-display text-2xl sm:text-3xl lg:text-[2.4rem] text-ink break-words [overflow-wrap:anywhere]">
                 {firstName ? t('dashboard.overview.hello', { name: firstName }) : t('dashboard.overview.hello_anon')}
               </h1>
               <p className="mt-2 text-xs sm:text-sm text-muted flex flex-wrap gap-x-4 gap-y-1">
