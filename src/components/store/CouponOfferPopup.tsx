@@ -57,6 +57,11 @@ export default function CouponOfferPopup() {
     return () => { alive = false; window.clearTimeout(timer); };
   }, [pathname]);
 
+  // Never stay open over checkout/payment/account pages (e.g. after Back/Forward).
+  useEffect(() => {
+    if (PRIVATE_PATHS.test(pathname)) setOffer(null);
+  }, [pathname]);
+
   if (!offer) return null;
   return createPortal(<OfferCard offer={offer} onClosed={() => setOffer(null)} />, document.body);
 }

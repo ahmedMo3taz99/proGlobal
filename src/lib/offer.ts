@@ -15,6 +15,11 @@ export function claimOffer(o: CouponOffer) {
 }
 
 /** The claimed code while its offer is still running, else null (and the stale claim is dropped). */
+/** The offer is single-use: forget the claimed code once an order has been placed with it. */
+export function clearClaim() {
+  try { localStorage.removeItem(CLAIM_KEY); } catch { /* blocked */ }
+}
+
 export function claimedCode(): string | null {
   try {
     const raw = localStorage.getItem(CLAIM_KEY);

@@ -1,3 +1,4 @@
+import { clearClaim } from './offer';
 import type { CreatedOrder } from './types';
 import { toNumber } from './format';
 
@@ -70,7 +71,10 @@ export function nextStepFor(order: CreatedOrder, currency: string): OrderNext {
 const LAST_ORDER = 'pg_last_order';
 const CRYPTO_KEY = (orderId: number | string) => `pg_crypto_${orderId}`;
 
-export function rememberOrder(id: number) { try { sessionStorage.setItem(LAST_ORDER, String(id)); } catch { /* ignore */ } }
+export function rememberOrder(id: number) {
+  try { sessionStorage.setItem(LAST_ORDER, String(id)); } catch { /* ignore */ }
+  clearClaim();
+}
 export function lastOrder(): string | null { try { return sessionStorage.getItem(LAST_ORDER); } catch { return null; } }
 
 /** Written only by the checkout, so a refresh of /payment/crypto keeps working. */
