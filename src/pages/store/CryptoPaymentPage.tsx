@@ -9,6 +9,8 @@ import { money } from '../../lib/format';
 import { encodeQr } from '../../lib/qr';
 import { isFailed, isPaid } from '../../lib/store';
 import { CoinIcon } from '../../components/store/PaymentMarks';
+import { FlowStepper } from '../../components/store/CryptoFlow';
+import { loadDraft } from '../../lib/cryptoDraft';
 import { Button, Card, Eyebrow, FadeIn, PageShell, PageTitle } from '../../components/store/ui';
 import { PillButton } from '../../components/ui';
 
@@ -106,39 +108,6 @@ function QrCode({ value, label, coin }: { value: string; label: string; coin?: s
         </div>
       </div>
     </div>
-  );
-}
-
-/** 1 Coin ✓ → 2 Network ✓ → 3 Send payment → 4 Confirmation. */
-function DepositStepper({ phase }: { phase: Phase }) {
-  const { t } = useTranslation();
-  const current = phase === 'waiting' || phase === 'failed' ? 3 : phase === 'confirming' ? 4 : 5;
-  const steps = [t('cpay.s_coin'), t('cpay.s_network'), t('cpay.s_send'), t('cpay.s_confirm')];
-  return (
-    <ol className="grid grid-cols-4 list-none" aria-label={t('cpay.progress')}>
-      {steps.map((label, i) => {
-        const n = i + 1;
-        const done = n < current;
-        const active = n === current;
-        return (
-          <li key={label} className="relative flex flex-col items-center text-center" aria-current={active ? 'step' : undefined}>
-            {i > 0 && (
-              <span aria-hidden="true" className="absolute top-4 end-1/2 w-full h-px -z-0">
-                <span className={`block h-full mx-5 transition-colors duration-500 ${n <= current ? 'bg-primary' : 'bg-white/10'}`} />
-              </span>
-            )}
-            <span className={`relative z-[1] flex h-8 w-8 items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-colors duration-500 ${
-              done ? 'border-primary bg-primary text-white'
-                : active ? 'border-lavender bg-bg text-lavender shadow-[0_0_0_4px_rgb(var(--pg-primary)/0.22)]'
-                  : 'border-white/15 bg-bg text-muted'}`}>
-              {done ? <CheckIcon /> : n}
-              <span className="sr-only">{done ? ` — ${t('cpay.step_done')}` : ''}</span>
-            </span>
-            <span className={`mt-2 px-1 text-[11px] sm:text-xs leading-tight ${active ? 'text-ink font-medium' : done ? 'text-ink/75' : 'text-muted'}`}>{label}</span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 
@@ -262,7 +231,9 @@ export default function CryptoPaymentPage() {
   const addr = payment.address;
   const shortAddr = addr.length > 16 ? `${addr.slice(0, 8)}…${addr.slice(-8)}` : addr;
   const callback = `/payment/callback?order_id=${payment.orderId}`;
-  const changeTo = packageId ? `/checkout/${packageId}` : null;
+  // Back to the coin page while a checkout draft for this package still exists;
+  // otherwise to the checkout with crypto preselected (the draft is used up by the order).
+  const changeTo = packageId ? (loadDraft(packageId) ? `/checkout/${packageId}/crypto` : `/checkout/${packageId}`) : null;
 
   return (
     <PageShell width="max-w-5xl">
@@ -274,7 +245,7 @@ export default function CryptoPaymentPage() {
           </div>
           <p className="text-xs text-muted" dir="ltr">#{payment.orderId}</p>
         </div>
-        <div className="mb-8 sm:mb-10 max-w-2xl mx-auto"><DepositStepper phase={phase} /></div>
+        <div className="mb-8 sm:mb-10 max-w-2xl mx-auto"><FlowStepper current={phase === 'waiting' || phase === 'failed' ? 3 : phase === 'confirming' ? 4 : 5} /></div>
       </FadeIn>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 lg:gap-6 items-start">
@@ -393,7 +364,7 @@ export default function CryptoPaymentPage() {
               </Button>
             )}
             {changeTo ? (
-              <Link to={changeTo} state={{ currency: meta?.network.code ?? payment.currency }}
+              <Link to={changeTo} state={{ coin: meta?.coin.coin, method: 'arrows' }}
                 className="pg-btn pg-btn--ghost pg-btn--md w-full">
                 {t('cpay.change')}
               </Link>

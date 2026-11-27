@@ -28,6 +28,8 @@ const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage'));
 const CheckoutPage = lazy(() => import('./pages/store/CheckoutPage'));
 const CryptoPaymentPage = lazy(() => import('./pages/store/CryptoPaymentPage'));
+const CryptoCoinPage = lazy(() => import('./pages/store/CryptoCoinPage'));
+const CryptoNetworkPage = lazy(() => import('./pages/store/CryptoNetworkPage'));
 const PaymentCallbackPage = lazy(() => import('./pages/store/PaymentCallbackPage'));
 const DashboardApp = lazy(() => import('./pages/dashboard/DashboardApp'));
 
@@ -188,6 +190,8 @@ function Shell() {
           <Route path="/register" element={signup(<RegisterPage />)} />
           <Route path="/forgot-password" element={signup(<ForgotPasswordPage />)} />
           <Route path="/checkout/:packageId" element={store(<CheckoutPage />)} />
+          <Route path="/checkout/:packageId/crypto" element={store(<CryptoCoinPage />)} />
+          <Route path="/checkout/:packageId/crypto/:coin" element={store(<CryptoNetworkPage />)} />
           <Route path="/payment/crypto" element={store(<CryptoPaymentPage />)} />
           <Route path="/payment/callback" element={store(<PaymentCallbackPage />)} />
           <Route path="*" element={<Navigate to="/" replace />} />

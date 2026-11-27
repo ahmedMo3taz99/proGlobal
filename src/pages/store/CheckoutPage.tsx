@@ -5,13 +5,12 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
-import { lookupCurrency, networkShort, rememberOrderPackage } from '../../lib/cryptoNetworks';
-import CryptoPicker from '../../components/store/CryptoPicker';
-import { CARD_BRANDS, CardBadge, CoinIcon, CoinStack } from '../../components/store/PaymentMarks';
+import { buildOrderBody, loadDraft, saveDraft } from '../../lib/cryptoDraft';
+import { CARD_BRANDS, CardBadge, CoinStack } from '../../components/store/PaymentMarks';
 import { ltr, money } from '../../lib/format';
 import { claimedCode } from '../../lib/offer';
 import type { CouponCheck, PaymentMethodCode } from '../../lib/types';
-import { defaultCountry, localDigits } from '../../data/countries';
+import { countryByIso, defaultCountry } from '../../data/countries';
 import BotImage from '../../components/BotImage';
 import { Alert, Button, Card, Eyebrow, FadeIn, Field, PageShell, PageTitle, PhoneField, Row, Spinner } from '../../components/store/ui';
 import { Arrow, PillButton } from '../../components/ui';
@@ -47,22 +46,20 @@ export default function CheckoutPage() {
 
   const [methods, setMethods] = useState<MethodsState>({ status: 'loading' });
   const [method, setMethod] = useState<PaymentMethodCode | null>(null);
-  // Coming back from the deposit screen ("Change coin / network") keeps the previous choice.
-  const [returnCurrency] = useState(() => {
-    const c = (location.state as { currency?: unknown } | null)?.currency;
-    return typeof c === 'string' ? lookupCurrency(c)?.network.code ?? null : null;
-  });
-  const [currency, setCurrency] = useState<string | null>(returnCurrency);
+  // Back from the coin/network pages: the crypto draft refills the form. The deposit
+  // screen's "Change coin / network" (draft already used) asks for crypto again.
+  const [draft] = useState(() => (Number.isFinite(packageId) ? loadDraft(packageId) : null));
+  const preferCrypto = !!draft || (location.state as { method?: unknown } | null)?.method === 'arrows';
 
-  const [couponInput, setCouponInput] = useState('');
-  const [coupon, setCoupon] = useState<(CouponCheck & { code: string }) | null>(null);
+  const [couponInput, setCouponInput] = useState(draft?.coupon?.code ?? '');
+  const [coupon, setCoupon] = useState<(CouponCheck & { code: string }) | null>(draft?.coupon ?? null);
   const [couponError, setCouponError] = useState('');
   const [couponBusy, setCouponBusy] = useState(false);
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [country, setCountry] = useState(defaultCountry);
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(draft?.guest?.name ?? '');
+  const [email, setEmail] = useState(draft?.guest?.email ?? '');
+  const [country, setCountry] = useState(() => (draft?.guest && countryByIso(draft.guest.countryIso)) || defaultCountry());
+  const [phone, setPhone] = useState(draft?.guest?.phone ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [paying, setPaying] = useState(false);
@@ -79,7 +76,7 @@ export default function CheckoutPage() {
         const rank = (c: PaymentMethodCode) => (c === 'ngenius' ? 0 : 1);
         const uniq = Array.from(new Set(codes)).sort((a, b) => rank(a) - rank(b));
         setMethods({ status: 'ready', codes: uniq });
-        setMethod(returnCurrency && uniq.includes('arrows') ? 'arrows' : uniq[0] ?? null);
+        setMethod(preferCrypto && uniq.includes('arrows') ? 'arrows' : uniq[0] ?? null);
       })
       .catch(() => { if (alive) setMethods({ status: 'error' }); });
     return () => { alive = false; };
@@ -116,6 +113,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (autoApplied.current || !hit) return;
     autoApplied.current = true;
+    if (draft?.coupon) return; // already validated on the way out
     const code = claimedCode();
     if (!code) return;
     setCouponInput(code);
@@ -131,7 +129,6 @@ export default function CheckoutPage() {
       if (email.trim() && !EMAIL_RE.test(email.trim())) e.email = t('auth.err_email');
     }
     if (!method) e.method = t('checkout.err_method');
-    if (method === 'arrows' && !currency) e.currency = t('cpay.err_currency');
     return e;
   };
 
@@ -152,33 +149,29 @@ export default function CheckoutPage() {
       });
       return;
     }
+    // Crypto: the order is created on the network page, after coin + network are chosen.
+    if (method === 'arrows') {
+      saveDraft({
+        packageId,
+        guest: isSignedIn ? null : { name: name.trim(), phone, countryIso: country.iso, email: email.trim() },
+        coupon,
+      });
+      navigate(`/checkout/${packageId}/crypto`);
+      return;
+    }
     setPaying(true);
     try {
-      const origin = window.location.origin;
-      const order = await api.createOrder({
-        package_id: packageId,
-        payment_method: method,
-        coupon_code: coupon?.code ?? null,
-        ...(method === 'arrows' && currency ? { currency } : {}),
-        // The API keeps only the host and appends /payment/callback itself.
-        ...(origin.startsWith('https://') ? { return_url: origin } : {}),
-        ...(isSignedIn
-          ? (user?.name ? { customer_name: user.name } : {})
-          : {
-              customer_name: name.trim(),
-              // Contract §5: local number + country code with '+'. Phone is required; email is optional.
-              customer_phone: localDigits(phone),
-              customer_country_code: `+${country.dial}`,
-              ...(email.trim() ? { customer_email: email.trim().toLowerCase() } : {}),
-            }),
-      });
+      const order = await api.createOrder(buildOrderBody({
+        packageId, method, currency: null, couponCode: coupon?.code ?? null,
+        signedIn: isSignedIn, userName: user?.name,
+        guest: isSignedIn ? null : { name, phone, dial: country.dial, email },
+      }));
       rememberOrder(order.order_id);
-      const step = nextStepFor(order, method === 'arrows' ? currency ?? '' : '');
+      const step = nextStepFor(order, '');
       if (step.kind === 'activated') navigate(`/payment/callback?status=success&order_id=${step.orderId}`);
       else if (step.kind === 'crypto') {
         // Payment details travel in router state + sessionStorage, never in the URL.
         storeCryptoPayment(step.payment);
-        rememberOrderPackage(step.payment.orderId, packageId);
         navigate(`/payment/crypto?order_id=${step.payment.orderId}`, { state: { crypto: step.payment } });
       }
       else if (step.kind === 'redirect') { window.location.assign(step.url); return; }
@@ -270,8 +263,7 @@ export default function CheckoutPage() {
     );
   };
 
-  const choice = method === 'arrows' ? lookupCurrency(currency) : null;
-  const payLabel = paying ? t('checkout.redirecting') : t('checkout.pay', { amount: ltr(money(total)) });
+  const payLabel = paying ? t('checkout.redirecting') : method === 'arrows' ? t('cpay.continue') : t('checkout.pay', { amount: ltr(money(total)) });
 
   return (
     <PageShell width="max-w-6xl">
@@ -337,8 +329,10 @@ export default function CheckoutPage() {
             {method === 'ngenius' && <p className="mt-3 text-xs text-muted/80 leading-relaxed">{t('checkout.card_aed')}</p>}
 
             {method === 'arrows' && (
-              <CryptoPicker value={currency} disabled={paying} error={errors.currency || undefined}
-                onChange={c => { setCurrency(c); if (c) setErrors(prev => { const next = { ...prev }; delete next.currency; return next; }); }} />
+              <p className="pg-rise mt-4 flex items-center gap-2.5 rounded-2xl border border-lavender/25 bg-lavender/[0.06] px-4 py-3 text-xs text-ink/80 leading-relaxed">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/25 text-lavender" aria-hidden="true"><Arrow /></span>
+                {t('cpay.next_hint')}
+              </p>
             )}
           </Section>
 
@@ -395,29 +389,11 @@ export default function CheckoutPage() {
                 </div>
               </dl>
 
-              {method === 'arrows' && (
-                <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-surface px-3.5 py-2.5">
-                  <span className="text-xs text-muted">{t('checkout.pick_currency')}</span>
-                  {choice ? (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/15 py-1 ps-1 pe-3 text-xs font-medium text-ink" dir="ltr">
-                      <span className="relative inline-flex">
-                        <CoinIcon code={choice.coin.coin} className="h-5 w-5" />
-                        {choice.network.icon !== choice.coin.coin && (
-                          <span className="absolute -bottom-1 -right-1 rounded-full ring-2 ring-card"><CoinIcon code={choice.network.icon} className="h-2.5 w-2.5" /></span>
-                        )}
-                      </span>
-                      {choice.coin.coin} <span className="text-lavender">·</span> {networkShort(choice.network)}
-                    </span>
-                  ) : (
-                    <span className={`text-xs ${errors.currency ? 'text-danger' : 'text-muted/80'}`}>{t('cpay.choose_prompt')}</span>
-                  )}
-                </div>
-              )}
-
               {formError && <div className="mt-5"><Alert>{formError}</Alert></div>}
 
               <Button type="submit" variant="light" size="lg" loading={paying} disabled={!method || noMethods || methods.status === 'loading'} className="w-full mt-6">
                 {payLabel}
+                {method === 'arrows' && !paying && <Arrow />}
               </Button>
               <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted mt-4 text-center">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
