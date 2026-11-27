@@ -258,8 +258,11 @@ export default function CryptoPaymentPage() {
   const changeTo = packageId ? (loadDraft(packageId) ? `/checkout/${packageId}/crypto` : `/checkout/${packageId}`) : null;
   // Only while nothing has arrived: after that a new coin/network means a second order.
   const canChange = phase === 'waiting' && !touched && !!changeTo;
-  const remaining = amounts.required !== null && amounts.paid !== null ? Math.max(0, amounts.required - amounts.paid) : null;
-  const underpaidText = amounts.paid !== null && amounts.paid > 0 && remaining !== null && remaining > 0
+  // required_amount is the order price in USD, but paid_amount comes from the provider in the
+  // coin's own units — only comparable for USD stablecoins. Other coins get the generic text.
+  const stable = /^(USDT|USDC)(_|$)/.test(payment.currency);
+  const remaining = stable && amounts.required !== null && amounts.paid !== null ? Math.max(0, amounts.required - amounts.paid) : null;
+  const underpaidText = stable && amounts.paid !== null && amounts.paid > 0 && remaining !== null && remaining > 0
     ? t('cpay.underpaid_body', { paid: ltr(money(amounts.paid)), remaining: ltr(money(remaining)), coin, network: netName })
     : t('cpay.underpaid_body_generic', { coin, network: netName });
 
