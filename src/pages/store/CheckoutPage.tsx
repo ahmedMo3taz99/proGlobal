@@ -5,6 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { CRYPTO_CURRENCIES, nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
+import { CARD_BRANDS, CardBadge, CoinIcon, CoinStack } from '../../components/store/PaymentMarks';
 import { ltr, money } from '../../lib/format';
 import { claimedCode } from '../../lib/offer';
 import type { CouponCheck, PaymentMethodCode } from '../../lib/types';
@@ -227,15 +228,25 @@ export default function CheckoutPage() {
           {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
         </span>
         <span className="flex-1 min-w-0">
-          <span className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-medium text-ink">{card ? t('checkout.card') : t('checkout.crypto')}</span>
-            <span className="flex items-center gap-1" aria-hidden="true" dir="ltr">
-              {(card ? ['VISA', 'MC', 'AMEX'] : ['USDT', 'BTC', 'ETH']).map(b => (
-                <span key={b} className="rounded-full border border-white/15 px-1.5 py-px text-[9px] font-medium tracking-wide text-muted">{b}</span>
-              ))}
+          <span className="flex items-center gap-3">
+            <span aria-hidden="true"
+              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${selected ? 'border-lavender/50 bg-primary/20 text-lavender' : 'border-white/10 bg-white/[0.04] text-muted'}`}>
+              {card ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9.5h19M6.5 15h4" /></svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="9" r="5.5" /><path d="M14.6 9.6a5.5 5.5 0 1 1-5 5" /><path d="M9 6.8v4.4M7.6 8h2.2a1 1 0 0 1 0 2H7.8" /></svg>
+              )}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-ink">{card ? t('checkout.card') : t('checkout.crypto')}</span>
+              <span className="block text-xs text-muted mt-0.5 leading-relaxed">{card ? t('checkout.card_desc') : t('checkout.crypto_desc')}</span>
             </span>
           </span>
-          <span className="block text-xs text-muted mt-1.5 leading-relaxed">{card ? t('checkout.card_desc') : t('checkout.crypto_desc')}</span>
+          <span className="mt-3.5 flex flex-wrap items-center gap-1.5" dir="ltr">
+            {card
+              ? <>{CARD_BRANDS.map(b => <CardBadge key={b} brand={b} />)}<span className="ms-1 inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-[3px] text-[9px] font-semibold tracking-wide text-muted"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" /></svg>3-D SECURE</span></>
+              : <><CoinStack /><span className="ms-1.5 text-[11px] text-muted">USDT · USDC · BTC · ETH</span></>}
+          </span>
         </span>
       </label>
     );
@@ -315,6 +326,7 @@ export default function CheckoutPage() {
                     return (
                       <button type="button" role="radio" aria-checked={on} key={c.code} onClick={() => setCurrency(c.code)} aria-label={`${c.label} ${c.net}`}
                         className={`pg-option px-2 py-3 text-center focus-visible:outline-none ${on ? 'is-on' : ''}`}>
+                        <CoinIcon code={c.label} className="h-6 w-6 mx-auto mb-1.5" />
                         <span className={`block text-sm font-medium ${on ? 'text-ink' : 'text-ink/80'}`}>{c.label}</span>
                         <span className={`block text-[10px] mt-0.5 ${on ? 'text-lavender' : 'text-muted'}`}>{c.net}</span>
                       </button>
@@ -387,6 +399,11 @@ export default function CheckoutPage() {
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                 {method === 'arrows' ? t('checkout.secure_crypto') : t('checkout.secure_card')}
               </p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" dir="ltr">
+                {CARD_BRANDS.map(b => <CardBadge key={b} brand={b} className="h-[18px]" />)}
+                <span className="mx-1 h-3 w-px bg-white/15" aria-hidden="true" />
+                <CoinStack size="h-[18px] w-[18px]" />
+              </div>
             </div>
           </Card>
           <p className="text-[10px] text-muted/60 text-center mt-4 leading-relaxed px-4">{t('pricing.disclaimer')}</p>
