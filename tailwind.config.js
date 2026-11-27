@@ -20,6 +20,7 @@ export default {
         line:     'rgba(255,255,255,0.08)',
         danger:   '#FF5C7A',
         success:  '#34D399',
+        warn:     '#F5B748', // crypto network / loss warnings only
       },
       fontFamily: {
         // One family for headings and body. Arabic glyphs fall through to IBM Plex Sans Arabic,

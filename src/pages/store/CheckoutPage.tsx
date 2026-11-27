@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
-import { CRYPTO_CURRENCIES, nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
+import { nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
+import { lookupCurrency, networkShort, rememberOrderPackage } from '../../lib/cryptoNetworks';
+import CryptoPicker from '../../components/store/CryptoPicker';
 import { CARD_BRANDS, CardBadge, CoinIcon, CoinStack } from '../../components/store/PaymentMarks';
 import { ltr, money } from '../../lib/format';
 import { claimedCode } from '../../lib/offer';
@@ -39,12 +41,18 @@ export default function CheckoutPage() {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === 'ar';
   const navigate = useNavigate();
+  const location = useLocation();
   const { isSignedIn, user } = useAuth();
   const catalog = useCatalog();
 
   const [methods, setMethods] = useState<MethodsState>({ status: 'loading' });
   const [method, setMethod] = useState<PaymentMethodCode | null>(null);
-  const [currency, setCurrency] = useState(CRYPTO_CURRENCIES[0].code);
+  // Coming back from the deposit screen ("Change coin / network") keeps the previous choice.
+  const [returnCurrency] = useState(() => {
+    const c = (location.state as { currency?: unknown } | null)?.currency;
+    return typeof c === 'string' ? lookupCurrency(c)?.network.code ?? null : null;
+  });
+  const [currency, setCurrency] = useState<string | null>(returnCurrency);
 
   const [couponInput, setCouponInput] = useState('');
   const [coupon, setCoupon] = useState<(CouponCheck & { code: string }) | null>(null);
@@ -71,10 +79,11 @@ export default function CheckoutPage() {
         const rank = (c: PaymentMethodCode) => (c === 'ngenius' ? 0 : 1);
         const uniq = Array.from(new Set(codes)).sort((a, b) => rank(a) - rank(b));
         setMethods({ status: 'ready', codes: uniq });
-        setMethod(uniq[0] ?? null);
+        setMethod(returnCurrency && uniq.includes('arrows') ? 'arrows' : uniq[0] ?? null);
       })
       .catch(() => { if (alive) setMethods({ status: 'error' }); });
     return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const hit = useMemo(
@@ -122,6 +131,7 @@ export default function CheckoutPage() {
       if (email.trim() && !EMAIL_RE.test(email.trim())) e.email = t('auth.err_email');
     }
     if (!method) e.method = t('checkout.err_method');
+    if (method === 'arrows' && !currency) e.currency = t('cpay.err_currency');
     return e;
   };
 
@@ -132,7 +142,14 @@ export default function CheckoutPage() {
     setErrors(e);
     setFormError('');
     if (Object.keys(e).length) {
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      // Radio groups are not focusable themselves: focus their checked (or first) radio.
+      // Wait one frame so the aria-invalid flags from this render are in the DOM.
+      requestAnimationFrame(() => {
+        const bad = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+        const target = bad?.matches('input, select, textarea, button') ? bad : bad?.querySelector<HTMLElement>('input:checked, input');
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
       return;
     }
     setPaying(true);
@@ -142,7 +159,7 @@ export default function CheckoutPage() {
         package_id: packageId,
         payment_method: method,
         coupon_code: coupon?.code ?? null,
-        ...(method === 'arrows' ? { currency } : {}),
+        ...(method === 'arrows' && currency ? { currency } : {}),
         // The API keeps only the host and appends /payment/callback itself.
         ...(origin.startsWith('https://') ? { return_url: origin } : {}),
         ...(isSignedIn
@@ -156,11 +173,12 @@ export default function CheckoutPage() {
             }),
       });
       rememberOrder(order.order_id);
-      const step = nextStepFor(order, method === 'arrows' ? currency : '');
+      const step = nextStepFor(order, method === 'arrows' ? currency ?? '' : '');
       if (step.kind === 'activated') navigate(`/payment/callback?status=success&order_id=${step.orderId}`);
       else if (step.kind === 'crypto') {
         // Payment details travel in router state + sessionStorage, never in the URL.
         storeCryptoPayment(step.payment);
+        rememberOrderPackage(step.payment.orderId, packageId);
         navigate(`/payment/crypto?order_id=${step.payment.orderId}`, { state: { crypto: step.payment } });
       }
       else if (step.kind === 'redirect') { window.location.assign(step.url); return; }
@@ -252,6 +270,7 @@ export default function CheckoutPage() {
     );
   };
 
+  const choice = method === 'arrows' ? lookupCurrency(currency) : null;
   const payLabel = paying ? t('checkout.redirecting') : t('checkout.pay', { amount: ltr(money(total)) });
 
   return (
@@ -318,22 +337,8 @@ export default function CheckoutPage() {
             {method === 'ngenius' && <p className="mt-3 text-xs text-muted/80 leading-relaxed">{t('checkout.card_aed')}</p>}
 
             {method === 'arrows' && (
-              <div className="pg-rise">
-                <p className="pg-label mt-6 !mb-3">{t('checkout.pick_currency')}</p>
-                <div role="radiogroup" aria-label={t('checkout.pick_currency')} className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2" dir="ltr">
-                  {CRYPTO_CURRENCIES.map(c => {
-                    const on = currency === c.code;
-                    return (
-                      <button type="button" role="radio" aria-checked={on} key={c.code} onClick={() => setCurrency(c.code)} aria-label={`${c.label} ${c.net}`}
-                        className={`pg-option px-2 py-3 text-center focus-visible:outline-none ${on ? 'is-on' : ''}`}>
-                        <CoinIcon code={c.label} className="h-6 w-6 mx-auto mb-1.5" />
-                        <span className={`block text-sm font-medium ${on ? 'text-ink' : 'text-ink/80'}`}>{c.label}</span>
-                        <span className={`block text-[10px] mt-0.5 ${on ? 'text-lavender' : 'text-muted'}`}>{c.net}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <CryptoPicker value={currency} disabled={paying} error={errors.currency || undefined}
+                onChange={c => { setCurrency(c); if (c) setErrors(prev => { const next = { ...prev }; delete next.currency; return next; }); }} />
             )}
           </Section>
 
@@ -389,6 +394,25 @@ export default function CheckoutPage() {
                   <dd className="text-4xl font-medium tracking-tight text-lavender" dir="ltr">{money(total)}</dd>
                 </div>
               </dl>
+
+              {method === 'arrows' && (
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-surface px-3.5 py-2.5">
+                  <span className="text-xs text-muted">{t('checkout.pick_currency')}</span>
+                  {choice ? (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/15 py-1 ps-1 pe-3 text-xs font-medium text-ink" dir="ltr">
+                      <span className="relative inline-flex">
+                        <CoinIcon code={choice.coin.coin} className="h-5 w-5" />
+                        {choice.network.icon !== choice.coin.coin && (
+                          <span className="absolute -bottom-1 -right-1 rounded-full ring-2 ring-card"><CoinIcon code={choice.network.icon} className="h-2.5 w-2.5" /></span>
+                        )}
+                      </span>
+                      {choice.coin.coin} <span className="text-lavender">·</span> {networkShort(choice.network)}
+                    </span>
+                  ) : (
+                    <span className={`text-xs ${errors.currency ? 'text-danger' : 'text-muted/80'}`}>{t('cpay.choose_prompt')}</span>
+                  )}
+                </div>
+              )}
 
               {formError && <div className="mt-5"><Alert>{formError}</Alert></div>}
 

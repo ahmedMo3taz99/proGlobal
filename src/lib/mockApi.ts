@@ -401,7 +401,9 @@ async function handle(method: string, path: string, query: URLSearchParams, body
   if (method === 'GET' && m) {
     const o = db.orders.find(x => x.id === Number(m![1]));
     if (!o) return fail(404, 'Order not found');
-    const st = settle(db, o);
+    const settled = settle(db, o);
+    // Crypto: report the transfer as seen on-chain for the second half of the wait, like a real gateway.
+    const st = settled === 'pending' && o.payment_method === 'arrows' && Date.now() - o.created > o.settle_after / 2 ? 'processing' : settled;
     const p = pkg(o.package_id);
     return ok({
       id: o.id, order_number: o.order_number, payment_status: st, payment_method: o.payment_method,

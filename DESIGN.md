@@ -28,6 +28,7 @@ Defined once as CSS variables in `src/index.css` (`:root`, RGB channels) and map
 | ink        | `#F5F3FA`               | `text-ink`         | primary text                          |
 | muted      | `#A9A3B8`               | `text-muted`       | secondary text                        |
 | danger / success | `#FF5C7A` / `#34D399` | `text-danger` … | status only                           |
+| warn       | `#F5B748`               | `*-warn`           | crypto network / loss warnings only   |
 
 Radii: `rounded-card` 20px, `rounded-frame` 32px; pills are `rounded-full`.
 Easing: `ease-out` = `cubic-bezier(.22,1,.36,1)` (`--pg-ease`).
@@ -72,6 +73,13 @@ Store/auth primitives live in `src/components/store/ui.tsx`: `PageShell` (full-b
 `Eyebrow`, `PageTitle`, `Card` (glow card; `plain` = hairline), `Button` (pill `<button>` with `loading`),
 `Field` / `PasswordField` / `PhoneField` (`.pg-label` + `.pg-field`), `Alert`, `StatusPill`, `FadeIn`
 (`.pg-rise`), `Row`. Selectable tiles (payment method, currency) use `.pg-option` + `is-on`.
+
+Crypto checkout: `CryptoPicker` (store) is an exchange-style two-step picker — 1 coin (searchable native radio
+grid), 2 network (native radios with arrival time, relative fee, "Recommended" on USDT TRC20; single-network
+coins auto-select). Coin/network metadata lives in `src/lib/cryptoNetworks.ts` and maps 1:1 to the API
+currency codes in `CRYPTO_CURRENCIES`. `/payment/crypto` is a deposit screen: 4-step stepper, "Send exactly"
+amount, QR with the coin in a cleared centre (≤5% of the symbol, level M), address with network chip, warn box,
+live status tracker (waiting → detected/confirming → completed) fed by the existing poll.
 
 ## Motion
 
