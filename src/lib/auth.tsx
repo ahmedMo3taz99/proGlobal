@@ -71,6 +71,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     if (getToken()) { try { await api.logout(); } catch { /* token may already be invalid */ } }
     setToken(null);
+    // Drop any half-finished crypto checkout (guest name/phone) with the session.
+    try { sessionStorage.removeItem('pg_checkout_draft'); } catch { /* storage blocked */ }
   }, []);
 
   const value = useMemo<AuthValue>(() => ({

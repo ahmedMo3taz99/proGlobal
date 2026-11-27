@@ -10,7 +10,6 @@ import { encodeQr } from '../../lib/qr';
 import { isFailed, isPaid } from '../../lib/store';
 import { CoinIcon } from '../../components/store/PaymentMarks';
 import { FlowStepper } from '../../components/store/CryptoFlow';
-import { loadDraft } from '../../lib/cryptoDraft';
 import { Button, Card, Eyebrow, FadeIn, PageShell, PageTitle } from '../../components/store/ui';
 import { PillButton } from '../../components/ui';
 
@@ -88,9 +87,9 @@ function QrCode({ value, label, coin }: { value: string; label: string; coin?: s
   const n = matrix.length;
   const q = 4; // quiet zone: the 4 modules the standard asks for
   const size = n + q * 2;
-  let hole = coin ? Math.floor(n * 0.2) : 0;
+  // No logo from version 7 (n ≥ 45): the hole would cover the centre alignment pattern.
+  let hole = coin && n < 45 ? Math.floor(n * 0.2) : 0;
   if (hole && hole % 2 !== n % 2) hole -= 1; // keep it centred on the module grid, never larger
-  if (hole && hole % 2 !== n % 2) hole += 1; // keep it centred on the module grid
   const h0 = (n - hole) / 2;
   const inHole = (x: number, y: number) => hole > 0 && x >= h0 && x < h0 + hole && y >= h0 && y < h0 + hole;
   let d = '';
@@ -255,12 +254,12 @@ export default function CryptoPaymentPage() {
   const callback = `/payment/callback?order_id=${payment.orderId}`;
   // Back to the coin page while a checkout draft for this package still exists;
   // otherwise to the checkout with crypto preselected (the draft is used up by the order).
-  const changeTo = packageId ? (loadDraft(packageId) ? `/checkout/${packageId}/crypto` : `/checkout/${packageId}`) : null;
+  const changeTo = packageId ? `/checkout/${packageId}` : null;
   // Only while nothing has arrived: after that a new coin/network means a second order.
   const canChange = phase === 'waiting' && !touched && !!changeTo;
   // required_amount is the order price in USD, but paid_amount comes from the provider in the
   // coin's own units — only comparable for USD stablecoins. Other coins get the generic text.
-  const stable = /^(USDT|USDC)(_|$)/.test(payment.currency);
+  const stable = /^(USDT|USDC)(_|$)/i.test(payment.currency);
   const remaining = stable && amounts.required !== null && amounts.paid !== null ? Math.max(0, amounts.required - amounts.paid) : null;
   const underpaidText = stable && amounts.paid !== null && amounts.paid > 0 && remaining !== null && remaining > 0
     ? t('cpay.underpaid_body', { paid: ltr(money(amounts.paid)), remaining: ltr(money(remaining)), coin, network: netName })

@@ -5,7 +5,7 @@ import { api, ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
-import { buildOrderBody, loadDraft, saveDraft } from '../../lib/cryptoDraft';
+import { buildOrderBody, clearDraft, loadDraft, saveDraft } from '../../lib/cryptoDraft';
 import { CARD_BRANDS, CardBadge, CoinStack } from '../../components/store/PaymentMarks';
 import { ltr, money } from '../../lib/format';
 import { claimedCode } from '../../lib/offer';
@@ -167,6 +167,7 @@ export default function CheckoutPage() {
         guest: isSignedIn ? null : { name, phone, dial: country.dial, email },
       }));
       rememberOrder(order.order_id);
+      clearDraft();
       const step = nextStepFor(order, '');
       if (step.kind === 'activated') navigate(`/payment/callback?status=success&order_id=${step.orderId}`);
       else if (step.kind === 'crypto') {
