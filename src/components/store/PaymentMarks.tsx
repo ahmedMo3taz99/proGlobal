@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 // Payment-method marks shown at checkout (card networks + crypto coins).
 // Card marks are white "acceptance badges" (40×26) like real checkouts; coins are round 24×24 icons.
 // Brand paths: Simple Icons (CC0) — Visa, Apple Pay, American Express, Bitcoin, Ethereum, Solana.
@@ -44,7 +46,10 @@ export const CARD_BRANDS: CardBrand[] = ['visa', 'mastercard', 'applepay'];
 export const COIN_BRANDS: CoinCode[] = ['USDT', 'USDC', 'BTC', 'ETH'];
 
 /** White acceptance badge for a card network (40×26 ratio). */
+const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+
 export function CardBadge({ brand, className = 'h-[22px]' }: { brand: CardBrand; className?: string }) {
+  if (!own(CARDS, brand)) return null;
   const b = CARDS[brand];
   return (
     <span role="img" aria-label={b.label} title={b.label}
@@ -55,12 +60,15 @@ export function CardBadge({ brand, className = 'h-[22px]' }: { brand: CardBrand;
 
 /** Round coin icon. Unknown codes render nothing. */
 export function CoinIcon({ code, className = 'h-5 w-5' }: { code: string; className?: string }) {
+  // Gradient ids must be unique per instance (several SOL icons can share a page).
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  if (!own(COINS, code)) return null;
   const c = COINS[code as CoinCode];
-  if (!c) return null;
+  const svg = c.svg.includes('pg-sol') ? c.svg.split('pg-sol').join(`pg-sol-${uid}`) : c.svg;
   return (
     <span role="img" aria-label={c.label} title={c.label}
       className={`inline-block shrink-0 rounded-full [&>svg]:block [&>svg]:w-full [&>svg]:h-full ${className}`}
-      dangerouslySetInnerHTML={{ __html: c.svg }} />
+      dangerouslySetInnerHTML={{ __html: svg }} />
   );
 }
 

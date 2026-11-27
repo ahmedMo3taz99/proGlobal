@@ -1,5 +1,5 @@
-// Minimal QR code encoder (byte mode, error correction level M, versions 1–10,
-// i.e. up to 213 bytes) — enough for a wallet URI, with no dependency.
+// Minimal QR code encoder (byte mode, error correction level M or H, versions 1–10,
+// i.e. up to 213 bytes at M / 119 at H) — enough for a wallet URI, with no dependency.
 // Structure follows the reference algorithm in ISO/IEC 18004 (and Nayuki's
 // well-known implementation): data bits → Reed–Solomon blocks → interleave →
 // place in the matrix → pick the mask with the lowest penalty.
@@ -11,7 +11,18 @@ const EC_M: [number, [number, number][]][] = [
 ];
 const ALIGN: number[][] = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
 
-const dataCapacity = (ver: number) => EC_M[ver - 1][1].reduce((n, [count, len]) => n + count * len, 0);
+// Same for level H (~30% recovery) — used when a logo covers the centre of the symbol.
+const EC_H: [number, [number, number][]][] = [
+  [17, [[1, 9]]], [28, [[1, 16]]], [22, [[2, 13]]], [16, [[4, 9]]], [22, [[2, 11], [2, 12]]],
+  [28, [[4, 15]]], [26, [[4, 13], [1, 14]]], [26, [[4, 14], [2, 15]]], [24, [[4, 12], [4, 13]]], [28, [[6, 15], [2, 16]]],
+];
+
+export type QrLevel = 'M' | 'H';
+const TABLE: Record<QrLevel, typeof EC_M> = { M: EC_M, H: EC_H };
+// Format-information bits for the level (ISO/IEC 18004 table 12): M = 00, H = 10.
+const LEVEL_BITS: Record<QrLevel, number> = { M: 0b00, H: 0b10 };
+
+const dataCapacity = (ver: number, level: QrLevel) => TABLE[level][ver - 1][1].reduce((n, [count, len]) => n + count * len, 0);
 
 function gfMul(x: number, y: number): number {
   let z = 0;
@@ -49,11 +60,11 @@ function rsRemainder(data: number[], divisor: number[]): number[] {
 const bit = (x: number, i: number) => ((x >>> i) & 1) !== 0;
 
 /** Returns the module matrix ([row][col], true = dark) or null if the text is too long. */
-export function encodeQr(text: string): boolean[][] | null {
+export function encodeQr(text: string, level: QrLevel = 'M'): boolean[][] | null {
   const bytes = Array.from(new TextEncoder().encode(text));
   let ver = 1;
   for (; ver <= 10; ver++) {
-    if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= dataCapacity(ver) * 8) break;
+    if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= dataCapacity(ver, level) * 8) break;
   }
   if (ver > 10) return null;
 
@@ -63,7 +74,7 @@ export function encodeQr(text: string): boolean[][] | null {
   push(0b0100, 4);
   push(bytes.length, ver < 10 ? 8 : 16);
   bytes.forEach(b => push(b, 8));
-  const capBits = dataCapacity(ver) * 8;
+  const capBits = dataCapacity(ver, level) * 8;
   push(0, Math.min(4, capBits - bits.length));
   push(0, (8 - (bits.length % 8)) % 8);
   for (let pad = 0xec; bits.length < capBits; pad ^= 0xec ^ 0x11) push(pad, 8);
@@ -71,7 +82,7 @@ export function encodeQr(text: string): boolean[][] | null {
   for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
 
   // ---- error correction + interleaving
-  const [ecLen, groups] = EC_M[ver - 1];
+  const [ecLen, groups] = TABLE[level][ver - 1];
   const divisor = rsDivisor(ecLen);
   const blocks: number[][] = [];
   const ecBlocks: number[][] = [];
@@ -110,7 +121,7 @@ export function encodeQr(text: string): boolean[][] | null {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFn(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
   }
   const drawFormat = (mask: number) => {
-    const d = (0b00 << 3) | mask; // level M = 00
+    const d = (LEVEL_BITS[level] << 3) | mask;
     let rem = d;
     for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
     const f = ((d << 10) | rem) ^ 0x5412;

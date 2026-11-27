@@ -74,12 +74,14 @@ Store/auth primitives live in `src/components/store/ui.tsx`: `PageShell` (full-b
 `Field` / `PasswordField` / `PhoneField` (`.pg-label` + `.pg-field`), `Alert`, `StatusPill`, `FadeIn`
 (`.pg-rise`), `Row`. Selectable tiles (payment method, currency) use `.pg-option` + `is-on`.
 
-Crypto checkout: `CryptoPicker` (store) is an exchange-style two-step picker — 1 coin (searchable native radio
-grid), 2 network (native radios with arrival time, relative fee, "Recommended" on USDT TRC20; single-network
-coins auto-select). Coin/network metadata lives in `src/lib/cryptoNetworks.ts` and maps 1:1 to the API
-currency codes in `CRYPTO_CURRENCIES`. `/payment/crypto` is a deposit screen: 4-step stepper, "Send exactly"
-amount, QR with the coin in a cleared centre (≤5% of the symbol, level M), address with network chip, warn box,
-live status tracker (waiting → detected/confirming → completed) fed by the existing poll.
+Crypto checkout is one page per step (owner decision): `/checkout/:id` (details, method, coupon; with Crypto the
+button is "Continue" and a validated draft is saved — `src/lib/cryptoDraft.ts`, one sessionStorage key, 30 min) →
+`/checkout/:id/crypto` (coin list, `CoinList`) → `/checkout/:id/crypto/:coin` (`NetworkList`; creates the order via
+the shared `buildOrderBody`) → `/payment/crypto` (deposit) → `/payment/callback`. `CryptoFlowShell` + `FlowStepper`
+(store/CryptoFlow.tsx) frame the steps. Coin/network metadata lives in `src/lib/cryptoNetworks.ts` (1:1 with the API
+currency codes). Deposit QR: level H with the coin in a cleared centre (≤20% of the width) when the coin is known,
+plain level M otherwise; tokens (USDT/USDC) encode the bare address and get no wallet deep link. Statuses:
+waiting → detected/confirming → completed, plus underpaid (insufficient_amount: top up, keep polling).
 
 ## Motion
 

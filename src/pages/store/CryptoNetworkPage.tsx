@@ -7,7 +7,7 @@ import { nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checko
 import { buildOrderBody, clearDraft, draftCountry, loadDraft, parsePackageId } from '../../lib/cryptoDraft';
 import { COINS, networkShort, rememberOrderPackage } from '../../lib/cryptoNetworks';
 import { findPackage, useCatalog } from '../../lib/catalog';
-import { money } from '../../lib/format';
+import { ltr, money } from '../../lib/format';
 import { NetworkList } from '../../components/store/CryptoPicker';
 import { CryptoFlowShell } from '../../components/store/CryptoFlow';
 import { Alert, Button } from '../../components/store/ui';
@@ -83,7 +83,7 @@ export default function CryptoNetworkPage() {
     }
   };
 
-  const amount = total !== null ? money(total) : '';
+  const amount = total !== null ? ltr(money(total)) : '';
 
   return (
     <CryptoFlowShell step={2} draft={draft} coin={coin.coin} network={net ? networkShort(net) : undefined}

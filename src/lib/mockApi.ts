@@ -27,6 +27,8 @@ interface MOrder {
   id: number; order_number: string; user_id: number; package_id: number; price: number; original_price: number;
   discount_amount: number; payment_method: 'ngenius' | 'arrows'; created: number; settle_after: number;
   outcome: 'completed' | 'failed'; activated: boolean;
+  /** Crypto only: simulate a short transfer (insufficient_amount, never settles). */
+  underpay?: boolean;
 }
 interface MSub { id: number; user_id: number; package_id: number; start_at: string; expire_at: string }
 interface DB {
@@ -381,6 +383,7 @@ async function handle(method: string, path: string, query: URLSearchParams, body
       user_id: user.id, package_id: p.id, price: total, original_price: p.price, discount_amount: d.discount,
       payment_method: methodCode, created: Date.now(), settle_after: total <= 0 ? 0 : methodCode === 'arrows' ? 20_000 : 6_000,
       outcome: failing && methodCode === 'ngenius' ? 'failed' : 'completed', activated: false,
+      underpay: methodCode === 'arrows' && /underpay/i.test(s('customer_name')),
     };
     db.orders.push(o);
     save(db);
@@ -403,13 +406,16 @@ async function handle(method: string, path: string, query: URLSearchParams, body
     if (!o) return fail(404, 'Order not found');
     const settled = settle(db, o);
     // Crypto: report the transfer as seen on-chain for the second half of the wait, like a real gateway.
-    const st = settled === 'pending' && o.payment_method === 'arrows' && Date.now() - o.created > o.settle_after / 2 ? 'processing' : settled;
+    const half = o.payment_method === 'arrows' && Date.now() - o.created > o.settle_after / 2;
+    // Guest names containing "underpay" simulate a short crypto transfer (half the total, never settles).
+    const underpay = !!o.underpay;
+    const st = underpay && half ? 'insufficient_amount' : underpay ? 'pending' : settled === 'pending' && half ? 'processing' : settled;
     const p = pkg(o.package_id);
     return ok({
       id: o.id, order_number: o.order_number, payment_status: st, payment_method: o.payment_method,
       price: o.price, original_price: o.original_price, discount_amount: o.discount_amount,
       package: p ? { id: p.id, name: null, category: { id: p.category.id, name: { en: p.category.name, ar: p.category.name } } } : null,
-      required_amount: o.price, paid_amount: st === 'completed' ? o.price : 0,
+      required_amount: o.price, paid_amount: st === 'completed' ? o.price : st === 'insufficient_amount' ? Math.round(o.price / 2) : 0,
     });
   }
   m = /^public\/orders\/packages\/(\d+)\/ensure-invoice-email$/.exec(path);

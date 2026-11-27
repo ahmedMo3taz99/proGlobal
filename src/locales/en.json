@@ -367,7 +367,10 @@
     "err_network": "Choose a network for {{coin}} to continue.",
     "get_address": "Get deposit address · {{amount}} in {{coin}}",
     "address_note": "Your order is created when you continue; the deposit address and exact amount appear on the next step.",
-    "edit_details": "Edit details"
+    "edit_details": "Edit details",
+    "st_underpaid": "Partial payment received",
+    "underpaid_body": "We received {{paid}} — please send the remaining {{remaining}} in {{coin}} to the same address on the {{network}} network.",
+    "underpaid_body_generic": "We received part of the payment — please send the remaining amount in {{coin}} to the same address on the {{network}} network."
   },
   "payment": {
     "pending_title": "Confirming your payment",
