@@ -16,6 +16,12 @@ const MADA = '<svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg"><rect 
 
 const AMEX = '<svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="26" rx="4.5" fill="#2E77BC"/><text x="20" y="16.4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.6" font-weight="700" fill="#fff" letter-spacing=".3">AMEX</text></svg>';
 
+const TABBY = '<svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="26" rx="4.5" fill="#3CFFB4"/><text x="20" y="17" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="800" letter-spacing="-0.4" fill="#292929">tabby</text></svg>';
+
+const PAYPAL = '<svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="26" rx="4.5" fill="#fff"/><text x="20" y="16.6" text-anchor="middle" font-family="Verdana,Arial,Helvetica,sans-serif" font-size="9.2" font-weight="700" font-style="italic" letter-spacing="-0.3"><tspan fill="#003087">Pay</tspan><tspan fill="#009CDE">Pal</tspan></text></svg>';
+
+const SAMSUNG_PAY = '<svg viewBox="0 0 40 26" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="26" rx="4.5" fill="#1428A0"/><text x="20" y="11" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="5.2" font-weight="700" letter-spacing="0.9" fill="#fff">SAMSUNG</text><text x="20" y="20.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="8.4" font-weight="700" fill="#fff">Pay</text></svg>';
+
 const USDT = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" fill="#26A17B"/><path fill="#fff" d="M13.2 10.4V9h3.6V6.6H7.2V9h3.6v1.4c-2.9.13-5.1.7-5.1 1.4s2.2 1.27 5.1 1.4v4.6h2.4v-4.6c2.9-.13 5.1-.7 5.1-1.4s-2.2-1.27-5.1-1.4zm0 2.27v-.01c-.07 0-.42.03-1.19.03-.62 0-1.06-.02-1.21-.03-2.36-.1-4.12-.52-4.12-1.01s1.76-.9 4.12-1v1.6c.15.01.6.04 1.22.04.74 0 1.12-.03 1.18-.04v-1.6c2.36.1 4.11.52 4.11 1s-1.75.91-4.11 1.02z"/></svg>';
 
 const USDC = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" fill="#2775CA"/><path fill="none" stroke="#fff" stroke-width="1.3" d="M8.6 5.3a7.4 7.4 0 0 0 0 13.4M15.4 5.3a7.4 7.4 0 0 1 0 13.4"/><path fill="#fff" d="M14.3 13.6c0-1.2-.73-1.62-2.2-1.8-1.05-.14-1.26-.42-1.26-.9s.35-.8 1.05-.8c.63 0 .98.21 1.15.74a.27.27 0 0 0 .25.18h.56a.24.24 0 0 0 .24-.25v-.03a1.76 1.76 0 0 0-1.58-1.45v-.84a.29.29 0 0 0-.28-.28h-.53a.29.29 0 0 0-.28.28v.8c-1.06.14-1.72.84-1.72 1.72 0 1.15.7 1.6 2.17 1.77.98.18 1.3.39 1.3.94s-.49.94-1.16.94c-.9 0-1.22-.38-1.33-.9a.26.26 0 0 0-.25-.21h-.6a.24.24 0 0 0-.25.25v.03c.14.88.7 1.51 1.86 1.68v.84a.29.29 0 0 0 .28.28h.53a.29.29 0 0 0 .28-.28v-.84c1.05-.17 1.76-.9 1.76-1.86z"/></svg>';
@@ -28,7 +34,7 @@ const TRX = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle
 
 const SOL = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pg-sol" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><circle cx="12" cy="12" r="12" fill="#0b0b12"/><svg x="5.5" y="5.5" width="13" height="13" viewBox="0 0 24 24"><path fill="url(#pg-sol)" d="m23.8764 18.0313-3.962 4.1393a.9201.9201 0 0 1-.306.2106.9407.9407 0 0 1-.367.0742H.4599a.4689.4689 0 0 1-.2522-.0733.4513.4513 0 0 1-.1696-.1962.4375.4375 0 0 1-.0314-.2545.4438.4438 0 0 1 .117-.2298l3.9649-4.1393a.92.92 0 0 1 .3052-.2102.9407.9407 0 0 1 .3658-.0746H23.54a.4692.4692 0 0 1 .2523.0734.4531.4531 0 0 1 .1697.196.438.438 0 0 1 .0313.2547.4442.4442 0 0 1-.1169.2297zm-3.962-8.3355a.9202.9202 0 0 0-.306-.2106.941.941 0 0 0-.367-.0742H.4599a.4687.4687 0 0 0-.2522.0734.4513.4513 0 0 0-.1696.1961.4376.4376 0 0 0-.0314.2546.444.444 0 0 0 .117.2297l3.9649 4.1394a.9204.9204 0 0 0 .3052.2102c.1154.049.24.0744.3658.0746H23.54a.469.469 0 0 0 .2523-.0734.453.453 0 0 0 .1697-.1961.4382.4382 0 0 0 .0313-.2546.4444.4444 0 0 0-.1169-.2297zM.46 6.7225h18.7815a.9411.9411 0 0 0 .367-.0742.9202.9202 0 0 0 .306-.2106l3.962-4.1394a.4442.4442 0 0 0 .117-.2297.4378.4378 0 0 0-.0314-.2546.453.453 0 0 0-.1697-.196.469.469 0 0 0-.2523-.0734H4.7596a.941.941 0 0 0-.3658.0745.9203.9203 0 0 0-.3052.2102L.1246 5.9687a.4438.4438 0 0 0-.1169.2295.4375.4375 0 0 0 .0312.2544.4512.4512 0 0 0 .1692.196.4689.4689 0 0 0 .2518.0739z"/></svg></svg>';
 
-export type CardBrand = 'visa' | 'mastercard' | 'applepay' | 'mada' | 'amex';
+export type CardBrand = 'visa' | 'mastercard' | 'applepay' | 'mada' | 'amex' | 'samsungpay' | 'tabby' | 'paypal';
 export type CoinCode = 'USDT' | 'USDC' | 'BTC' | 'ETH' | 'TRX' | 'SOL';
 
 const CARDS: Record<CardBrand, { svg: string; label: string }> = {
@@ -37,6 +43,9 @@ const CARDS: Record<CardBrand, { svg: string; label: string }> = {
   applepay: { svg: APPLE_PAY, label: 'Apple Pay' },
   mada: { svg: MADA, label: 'mada' },
   amex: { svg: AMEX, label: 'American Express' },
+  samsungpay: { svg: SAMSUNG_PAY, label: 'Samsung Pay' },
+  tabby: { svg: TABBY, label: 'tabby' },
+  paypal: { svg: PAYPAL, label: 'PayPal' },
 };
 
 const COINS: Record<CoinCode, { svg: string; label: string }> = {

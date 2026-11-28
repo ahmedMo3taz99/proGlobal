@@ -232,40 +232,56 @@ export default function CheckoutPage() {
   const planLabel = plan.key ? t(`pricing.${plan.key}`) : t('pricing.months', { count: plan.months ?? 1 });
   const noMethods = methods.status === 'error' || (methods.status === 'ready' && methods.codes.length === 0);
 
-  const methodCard = (code: PaymentMethodCode) => {
+  const shieldIcon = <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" /><path d="M9 12l2 2 4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+  // One full-width row per payment method, stacked vertically. The row shows the
+  // gateway, what it accepts and its marks; the selected row opens a details strip.
+  const methodCard = (code: PaymentMethodCode, index: number) => {
     const selected = method === code;
     const card = code !== 'arrows';
+    const gateway = code === 'ngenius' ? 'N\u2011Genius' : code === 'tap' ? 'Tap' : null;
     const title = code === 'ngenius' ? t('checkout.pay_ngenius') : code === 'tap' ? t('checkout.pay_tap') : t('checkout.crypto');
+    const desc = code === 'ngenius' ? t('checkout.ngenius_desc') : code === 'tap' ? t('checkout.tap_desc') : t('checkout.crypto_desc');
     const marks = methods.status === 'ready' ? cardBrandsFor(methods.brands[code]) : CARD_BRANDS;
     return (
-      <label key={code} className={`pg-option relative flex items-start gap-3 p-4 ${selected ? 'is-on' : ''}`}>
+      <label key={code}
+        className={`pg-option pg-method relative block p-4 sm:p-5 ${selected ? 'is-on' : ''}`}>
         <input type="radio" name="method" value={code} checked={selected} onChange={() => setMethod(code)} className="sr-only"
           aria-label={title} />
-        <span aria-hidden="true"
-          className={`mt-0.5 w-[18px] h-[18px] rounded-full border shrink-0 flex items-center justify-center transition-colors ${selected ? 'border-lavender bg-primary' : 'border-white/25'}`}>
-          {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-        </span>
-        <span className="flex-1 min-w-0">
-          <span className="flex items-center gap-3">
-            <span aria-hidden="true"
-              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${selected ? 'border-lavender/50 bg-primary/20 text-lavender' : 'border-white/10 bg-white/[0.04] text-muted'}`}>
-              {card ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9.5h19M6.5 15h4" /></svg>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="9" r="5.5" /><path d="M14.6 9.6a5.5 5.5 0 1 1-5 5" /><path d="M9 6.8v4.4M7.6 8h2.2a1 1 0 0 1 0 2H7.8" /></svg>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <span aria-hidden="true"
+            className={`w-5 h-5 rounded-full border-2 shrink-0 flex items-center justify-center transition-colors ${selected ? 'border-lavender bg-primary' : 'border-white/25'}`}>
+            {selected && <span className="w-2 h-2 rounded-full bg-white" />}
+          </span>
+          <span aria-hidden="true"
+            className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-colors ${selected ? 'border-lavender/50 bg-primary/25 text-lavender' : 'border-white/10 bg-white/[0.04] text-muted'}`}>
+            {card ? (
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 9.5h19M6.5 15h4" /></svg>
+            ) : (
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="9" r="5.5" /><path d="M14.6 9.6a5.5 5.5 0 1 1-5 5" /><path d="M9 6.8v4.4M7.6 8h2.2a1 1 0 0 1 0 2H7.8" /></svg>
+            )}
+          </span>
+          <span className="flex-1 min-w-[11rem]">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="text-[15px] font-medium text-ink">{title}</span>
+              {index === 0 && methods.status === 'ready' && methods.codes.length > 1 && (
+                <span className="rounded-full border border-lavender/30 bg-lavender/10 px-2 py-0.5 text-[10px] font-medium text-lavender">{t('checkout.recommended')}</span>
               )}
             </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-ink">{title}</span>
-              <span className="block text-xs text-muted mt-0.5 leading-relaxed">{card ? t('checkout.card_desc') : t('checkout.crypto_desc')}</span>
-            </span>
+            <span className="block text-xs text-muted mt-1 leading-relaxed">{desc}</span>
           </span>
-          <span className="mt-3.5 flex flex-wrap items-center gap-1.5" dir="ltr">
+          <span className="w-full sm:w-auto flex flex-wrap items-center gap-1.5 ps-9 sm:ps-0 sm:justify-end sm:max-w-[17.5rem]" dir="ltr">
             {card
-              ? <>{marks.map(b => <CardBadge key={b} brand={b} />)}<span className="ms-1 inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-[3px] text-[9px] font-semibold tracking-wide text-muted"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" /></svg>3-D SECURE</span></>
-              : <><CoinStack /><span className="ms-1.5 text-[11px] text-muted">USDT · USDC · BTC · ETH</span></>}
+              ? marks.map(b => <CardBadge key={b} brand={b} className="h-6" />)
+              : <><CoinStack size="h-6 w-6" /><span className="ms-1.5 text-[11px] text-muted">USDT · USDC · BTC · ETH</span></>}
           </span>
         </span>
+        {selected && card && gateway && (
+          <span className="pg-rise mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.08] pt-3.5 text-[11px] text-muted">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-400/[0.07] px-2 py-1 font-semibold tracking-wide text-emerald-300" dir="ltr">{shieldIcon}3-D SECURE</span>
+            <span className="leading-relaxed">{t('checkout.secure_redirect', { name: gateway })}</span>
+          </span>
+        )}
       </label>
     );
   };
@@ -328,7 +344,7 @@ export default function CheckoutPage() {
             )}
             {noMethods && <Alert>{t('checkout.no_methods')}</Alert>}
             {methods.status === 'ready' && methods.codes.length > 0 && (
-              <div role="radiogroup" aria-label={t('checkout.payment_method')} className={`grid grid-cols-1 gap-3 ${methods.codes.length >= 3 ? 'lg:grid-cols-3' : methods.codes.length === 2 ? 'sm:grid-cols-2' : ''}`}>
+              <div role="radiogroup" aria-label={t('checkout.payment_method')} className="flex flex-col gap-3">
                 {methods.codes.map(methodCard)}
               </div>
             )}

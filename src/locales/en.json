@@ -291,7 +291,12 @@
     "secure_card": "Encrypted payment. We never see your card details.",
     "secure_crypto": "Paid directly from your wallet to ours.",
     "err_no_url": "We couldn't start the payment. Please try again or choose another method.",
-    "card_aed": "Card payments are charged in AED at the equivalent amount (USD × 3.67)."
+    "card_aed": "Card payments are charged in AED at the equivalent amount (USD × 3.67).",
+    "ngenius_desc": "Visa, Mastercard and Apple Pay on the bank's secure page.",
+    "tap_desc": "Cards, Apple Pay and Samsung Pay, pay later with tabby, and PayPal.",
+    "secure_redirect": "You finish on {{name}}'s secure page and come straight back.",
+    "recommended": "Most used",
+    "more_options": "More options"
   },
   "crypto": {
     "eyebrow": "Crypto payment",

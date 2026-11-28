@@ -349,7 +349,7 @@ async function handle(method: string, path: string, query: URLSearchParams, body
   if (method === 'GET' && path === 'public/payment-methods') {
     return ok([
       { id: 1, code: 'ngenius', name: { en: 'N-Genius', ar: 'إن-جينيوس' }, is_active: true, brands: ['visa', 'mastercard', 'applepay'] },
-      { id: 3, code: 'tap', name: { en: 'Tap', ar: 'تاب' }, is_active: true, brands: ['visa', 'mastercard', 'applepay', 'mada', 'amex'] },
+      { id: 3, code: 'tap', name: { en: 'Tap', ar: 'تاب' }, is_active: true, brands: ['visa', 'mastercard', 'applepay', 'samsungpay', 'tabby', 'paypal'] },
       { id: 2, code: 'arrows', name: { en: 'Crypto', ar: 'عملات رقمية' }, is_active: true },
     ]);
   }
