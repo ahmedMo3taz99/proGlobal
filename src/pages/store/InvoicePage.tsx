@@ -111,7 +111,7 @@ export default function InvoicePage({ embedded = false }: { embedded?: boolean }
               <dt className="font-medium text-ink print:text-black">{t('checkout.total')}</dt>
               <dd dir="ltr" className="text-3xl font-medium text-lavender print:text-black">{money(order.price)}</dd>
             </div>
-            <div className="flex justify-between"><dt className={muted}>{t('account.method')}</dt><dd className="text-ink/90 print:text-black">{order.payment_method === 'arrows' ? t('checkout.crypto') : t('checkout.card')}</dd></div>
+            <div className="flex justify-between"><dt className={muted}>{t('account.method')}</dt><dd className="text-ink/90 print:text-black">{order.payment_method === 'arrows' ? t('checkout.crypto') : order.payment_method === 'tap' ? 'Tap' : t('checkout.card')}</dd></div>
           </dl>
 
           <p className="text-[11px] text-muted/70 print:text-black/50 mt-12 leading-relaxed">{t('footer.disclaimer')}</p>

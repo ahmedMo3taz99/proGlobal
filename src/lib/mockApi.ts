@@ -25,7 +25,7 @@ interface MNotification {
 interface MModernSub { id: number; user_id: number; package_id: number; start_date: string; end_date: string; status: 'active' | 'expired' }
 interface MOrder {
   id: number; order_number: string; user_id: number; package_id: number; price: number; original_price: number;
-  discount_amount: number; payment_method: 'ngenius' | 'arrows'; created: number; settle_after: number;
+  discount_amount: number; payment_method: 'ngenius' | 'tap' | 'arrows'; created: number; settle_after: number;
   outcome: 'completed' | 'failed'; activated: boolean;
   /** Crypto only: simulate a short transfer (insufficient_amount, never settles). */
   underpay?: boolean;
@@ -79,7 +79,7 @@ function seed(): DB {
   const now = Date.now();
   const DAY = 86_400_000;
   const at = (daysAgo: number) => new Date(now - daysAgo * DAY);
-  const order = (id: number, pkgId: number, daysAgo: number, method: 'ngenius' | 'arrows', outcome: 'completed' | 'failed', discount = 0, pending = false): MOrder => {
+  const order = (id: number, pkgId: number, daysAgo: number, method: 'ngenius' | 'tap' | 'arrows', outcome: 'completed' | 'failed', discount = 0, pending = false): MOrder => {
     const p = pkg(pkgId)!;
     return {
       id, order_number: `PKG-${Math.floor(at(daysAgo).getTime() / 1000)}-1-${4000 + id}`, user_id: 1, package_id: pkgId,
@@ -348,7 +348,8 @@ async function handle(method: string, path: string, query: URLSearchParams, body
   // ---------------------------------------------------------------- payments
   if (method === 'GET' && path === 'public/payment-methods') {
     return ok([
-      { id: 1, code: 'ngenius', name: { en: 'Card', ar: 'بطاقة' }, is_active: true },
+      { id: 1, code: 'ngenius', name: { en: 'N-Genius', ar: 'إن-جينيوس' }, is_active: true, brands: ['visa', 'mastercard', 'applepay'] },
+      { id: 3, code: 'tap', name: { en: 'Tap', ar: 'تاب' }, is_active: true, brands: ['visa', 'mastercard', 'applepay', 'mada', 'amex'] },
       { id: 2, code: 'arrows', name: { en: 'Crypto', ar: 'عملات رقمية' }, is_active: true },
     ]);
   }
@@ -376,13 +377,13 @@ async function handle(method: string, path: string, query: URLSearchParams, body
     const d = discountFor(s('coupon_code') || undefined, p.price);
     if (d.error) return fail(422, L('Invalid or expired coupon code', 'كود الخصم غير صحيح أو منتهي الصلاحية'), undefined, { error_code: 'coupon_invalid' });
     const total = Math.max(0, p.price - d.discount);
-    const methodCode = body.payment_method === 'arrows' ? 'arrows' : 'ngenius';
+    const methodCode = body.payment_method === 'arrows' ? 'arrows' : body.payment_method === 'tap' ? 'tap' : 'ngenius';
     const failing = /fail/i.test(`${s('customer_name')} ${s('customer_email')}`);
     const o: MOrder = {
       id: ++db.seq, order_number: `PKG-${Math.floor(Date.now() / 1000)}-${user.id}-${1000 + Math.floor(Math.random() * 9000)}`,
       user_id: user.id, package_id: p.id, price: total, original_price: p.price, discount_amount: d.discount,
       payment_method: methodCode, created: Date.now(), settle_after: total <= 0 ? 0 : methodCode === 'arrows' ? 20_000 : 6_000,
-      outcome: failing && methodCode === 'ngenius' ? 'failed' : 'completed', activated: false,
+      outcome: failing && methodCode !== 'arrows' ? 'failed' : 'completed', activated: false,
       underpay: methodCode === 'arrows' && /underpay/i.test(s('customer_name')),
     };
     db.orders.push(o);

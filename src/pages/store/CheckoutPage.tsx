@@ -6,7 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { findPackage, useCatalog } from '../../lib/catalog';
 import { nextStepFor, rememberOrder, storeCryptoPayment } from '../../lib/checkout';
 import { buildOrderBody, clearDraft, loadDraft, saveDraft } from '../../lib/cryptoDraft';
-import { CARD_BRANDS, CardBadge, CoinStack } from '../../components/store/PaymentMarks';
+import { CARD_BRANDS, CardBadge, CoinStack, cardBrandsFor } from '../../components/store/PaymentMarks';
 import { ltr, money } from '../../lib/format';
 import { claimedCode } from '../../lib/offer';
 import type { CouponCheck, PaymentMethodCode } from '../../lib/types';
@@ -16,7 +16,7 @@ import { Alert, Button, Card, Eyebrow, FadeIn, Field, PageShell, PageTitle, Phon
 import { Arrow, PillButton } from '../../components/ui';
 import { EMAIL_RE, phoneDigitsOk } from '../auth/AuthFrame';
 
-type MethodsState = { status: 'loading' } | { status: 'ready'; codes: PaymentMethodCode[] } | { status: 'error' };
+type MethodsState = { status: 'loading' } | { status: 'ready'; codes: PaymentMethodCode[]; brands: Partial<Record<PaymentMethodCode, string[]>> } | { status: 'error' };
 
 /** Numbered form step: big lavender number, title, optional link at the end. */
 function Section({ n, title, children, aside }: { n: number; title: string; children: ReactNode; aside?: ReactNode }) {
@@ -70,12 +70,13 @@ export default function CheckoutPage() {
     api.paymentMethods()
       .then(list => {
         if (!alive) return;
-        const codes = (list ?? [])
-          .filter(m => m.is_active && (m.code === 'ngenius' || m.code === 'arrows'))
-          .map(m => m.code as PaymentMethodCode);
-        const rank = (c: PaymentMethodCode) => (c === 'ngenius' ? 0 : 1);
+        const active = (list ?? []).filter(m => m.is_active && (m.code === 'ngenius' || m.code === 'tap' || m.code === 'arrows'));
+        const codes = active.map(m => m.code as PaymentMethodCode);
+        const brands: Partial<Record<PaymentMethodCode, string[]>> = {};
+        for (const m of active) if (Array.isArray(m.brands)) brands[m.code as PaymentMethodCode] = m.brands;
+        const rank = (c: PaymentMethodCode) => (c === 'ngenius' ? 0 : c === 'tap' ? 1 : 2);
         const uniq = Array.from(new Set(codes)).sort((a, b) => rank(a) - rank(b));
-        setMethods({ status: 'ready', codes: uniq });
+        setMethods({ status: 'ready', codes: uniq, brands });
         setMethod(preferCrypto && uniq.includes('arrows') ? 'arrows' : uniq[0] ?? null);
       })
       .catch(() => { if (alive) setMethods({ status: 'error' }); });
@@ -230,11 +231,13 @@ export default function CheckoutPage() {
 
   const methodCard = (code: PaymentMethodCode) => {
     const selected = method === code;
-    const card = code === 'ngenius';
+    const card = code !== 'arrows';
+    const title = code === 'ngenius' ? t('checkout.pay_ngenius') : code === 'tap' ? t('checkout.pay_tap') : t('checkout.crypto');
+    const marks = methods.status === 'ready' ? cardBrandsFor(methods.brands[code]) : CARD_BRANDS;
     return (
       <label key={code} className={`pg-option relative flex items-start gap-3 p-4 ${selected ? 'is-on' : ''}`}>
         <input type="radio" name="method" value={code} checked={selected} onChange={() => setMethod(code)} className="sr-only"
-          aria-label={card ? t('checkout.card') : t('checkout.crypto')} />
+          aria-label={title} />
         <span aria-hidden="true"
           className={`mt-0.5 w-[18px] h-[18px] rounded-full border shrink-0 flex items-center justify-center transition-colors ${selected ? 'border-lavender bg-primary' : 'border-white/25'}`}>
           {selected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
@@ -250,13 +253,13 @@ export default function CheckoutPage() {
               )}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-ink">{card ? t('checkout.card') : t('checkout.crypto')}</span>
+              <span className="block text-sm font-medium text-ink">{title}</span>
               <span className="block text-xs text-muted mt-0.5 leading-relaxed">{card ? t('checkout.card_desc') : t('checkout.crypto_desc')}</span>
             </span>
           </span>
           <span className="mt-3.5 flex flex-wrap items-center gap-1.5" dir="ltr">
             {card
-              ? <>{CARD_BRANDS.map(b => <CardBadge key={b} brand={b} />)}<span className="ms-1 inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-[3px] text-[9px] font-semibold tracking-wide text-muted"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" /></svg>3-D SECURE</span></>
+              ? <>{marks.map(b => <CardBadge key={b} brand={b} />)}<span className="ms-1 inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-[3px] text-[9px] font-semibold tracking-wide text-muted"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z" /></svg>3-D SECURE</span></>
               : <><CoinStack /><span className="ms-1.5 text-[11px] text-muted">USDT · USDC · BTC · ETH</span></>}
           </span>
         </span>
@@ -322,12 +325,12 @@ export default function CheckoutPage() {
             )}
             {noMethods && <Alert>{t('checkout.no_methods')}</Alert>}
             {methods.status === 'ready' && methods.codes.length > 0 && (
-              <div role="radiogroup" aria-label={t('checkout.payment_method')} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div role="radiogroup" aria-label={t('checkout.payment_method')} className={`grid grid-cols-1 gap-3 ${methods.codes.length >= 3 ? 'lg:grid-cols-3' : methods.codes.length === 2 ? 'sm:grid-cols-2' : ''}`}>
                 {methods.codes.map(methodCard)}
               </div>
             )}
             {errors.method && <p className="mt-2 text-xs text-danger">{errors.method}</p>}
-            {method === 'ngenius' && <p className="mt-3 text-xs text-muted/80 leading-relaxed">{t('checkout.card_aed')}</p>}
+            {(method === 'ngenius' || method === 'tap') && <p className="mt-3 text-xs text-muted/80 leading-relaxed">{t('checkout.card_aed')}</p>}
 
             {method === 'arrows' && (
               <p className="pg-rise mt-4 flex items-center gap-2.5 rounded-2xl border border-lavender/25 bg-lavender/[0.06] px-4 py-3 text-xs text-ink/80 leading-relaxed">

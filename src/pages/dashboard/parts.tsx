@@ -329,7 +329,7 @@ export function MethodLabel({ method }: { method: string | null | undefined }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <Icon name={k === 'crypto' ? 'spark' : 'wallet'} size={14} className="text-lavender/80" />
-      {t(`dashboard.orders.method_${k}`)}
+      {method === 'tap' ? 'Tap' : t(`dashboard.orders.method_${k}`)}
     </span>
   );
 }

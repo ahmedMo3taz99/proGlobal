@@ -272,6 +272,8 @@
     "err_method": "Choose a payment method",
     "card": "Card",
     "card_desc": "Visa, Mastercard and more — on our payment partner's secure page.",
+    "pay_ngenius": "Pay with N-Genius",
+    "pay_tap": "Pay with Tap",
     "crypto": "Crypto",
     "crypto_desc": "Pay from your wallet in USDT, BTC, ETH and more.",
     "pick_currency": "Pay with",

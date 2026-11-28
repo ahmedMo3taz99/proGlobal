@@ -112,13 +112,15 @@ export interface ForgotSendResult { verification_id: string; debug_otp?: string 
 export interface ForgotVerifyResult { reset_token: string }
 export interface PasswordSetResult { token: string }
 
-export type PaymentMethodCode = 'ngenius' | 'arrows';
+export type PaymentMethodCode = 'ngenius' | 'tap' | 'arrows';
 
 export interface PaymentMethod {
   id: number;
   code: PaymentMethodCode | string;
   name: string | Record<string, string>;
   is_active: boolean;
+  /** Accepted payment methods of this gateway (lowercase ids); absent on an old API. */
+  brands?: string[];
 }
 
 /** GET public/promotion-popup → data.coupon_offer (null when no live offer). */
