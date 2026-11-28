@@ -121,6 +121,8 @@ export interface PaymentMethod {
   is_active: boolean;
   /** Accepted payment methods of this gateway (lowercase ids); absent on an old API. */
   brands?: string[];
+  /** 'tap' on a legacy 'ngenius' row that Tap actually serves. */
+  via?: string;
 }
 
 /** GET public/promotion-popup → data.coupon_offer (null when no live offer). */

@@ -70,7 +70,10 @@ export default function CheckoutPage() {
     api.paymentMethods()
       .then(list => {
         if (!alive) return;
-        const active = (list ?? []).filter(m => m.is_active && (m.code === 'ngenius' || m.code === 'tap' || m.code === 'arrows'));
+        // A 'ngenius' row with via='tap' exists only for older clients (N-Genius off,
+        // Tap serving "Card"); the real 'tap' row is listed too, so skip it.
+        const active = (list ?? []).filter(m => m.is_active && !(m.code === 'ngenius' && m.via === 'tap')
+          && (m.code === 'ngenius' || m.code === 'tap' || m.code === 'arrows'));
         const codes = active.map(m => m.code as PaymentMethodCode);
         const brands: Partial<Record<PaymentMethodCode, string[]>> = {};
         for (const m of active) if (Array.isArray(m.brands)) brands[m.code as PaymentMethodCode] = m.brands;
